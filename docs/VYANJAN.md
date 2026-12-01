@@ -9,6 +9,9 @@ and the phone) and `public/vyanjan.js` (the screens, `window.KOVyanjan`).
 ## The letters
 - **Hindi:** 33 consonants in 7 rows (क-वर्ग … श ष स ह) plus the row क्ष त्र ज्ञ: 36 letters.
 - **Kannada:** 34 consonants in 7 rows (ಕ ವರ್ಗ … ಶ ಷ ಸ ಹ ಳ).
+- **Vowels** (`VOWELS` in `shared/vyanjan.js`): Hindi 13 (अ to औ, अं, अः) and Kannada 15 (ಅ to ಔ, ಅಂ, ಅಃ), two rows each. They are
+  part of Class 1. Their rows come **after** the consonant rows (so row numbers and saved stars from before did not move), but
+  the course teaches them first. ऋ / ಋ and अः / ಅಃ have no picture word.
 - Each letter has its sound in English letters (`r`: ka, kha, ṭa…) and, when there is a common word that starts with
   the plain letter, a picture word (`w`, `wr`, `e` emoji, `m` meaning). Letters with no such word (ङ ञ ण ठ ष, ಙ ಞ ಣ ಝ
   ಠ ಥ ಷ ಳ, and the conjuncts) are asked by sound only.
@@ -21,7 +24,7 @@ The tab has three classes, chosen with the **Class** buttons above the letter ro
 
 | Class | Hindi | Kannada | Rows | Picture question |
 |---|---|---|---|---|
-| 1 | व्यंजन (36) | ವ್ಯಂಜನ (34) | the vargas above | the word starts with the letter |
+| 1 | वर्णमाला: 13 vowels + 36 consonants | ವರ್ಣಮಾಲೆ: 15 vowels + 34 consonants | the vargas above, then two vowel rows | the word starts with the letter |
 | 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
 | 3 | संयुक्ताक्षर: 15 (doubled, then mixed) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
 
@@ -30,6 +33,19 @@ The owner chose to grow the tab by class instead. **The split is our reading of 
 the NCERT or Karnataka textbooks** (the owner's share.google links to them could not be opened): a teacher should check it.
 Class 2 and 3 words are in `SIGN_WORDS` and `JOINED` in `shared/vyanjan.js`. Stars are kept per class (`lang:c2:set:act`;
 Class 1 keeps the older `lang:set:act` keys), and the chosen class in `ko-vy-cls`.
+
+## Course (per class and language)
+The home shows a **course card** under the Class buttons: the rows of the class as lessons in teaching order
+(`lessonOrder`: in Class 1 the vowels first, then the consonant rows; Classes 2 and 3 in row order). Each lesson is four
+steps, the four practice activities in order (Hear & pick, Picture match, Trace, Memory pairs). A step is done once it has
+a star, a lesson when all four are. The card's button starts the next step; the end screen of a round started from the
+card offers **Next: …** (or **Lesson n ›**). Finished rows get a ✓ on their chip. Nothing is locked: any row and activity
+can still be picked by hand. Progress is worked out from the saved stars (`courseOf` in `shared/vyanjan.js`), so stars
+earned before the course existed count. Courses: Hindi 10 / 12 / 2 lessons, Kannada 9 / 14 / 2.
+
+**Classes 4 and 5 are not built.** They wait for the school's textbooks (the owner is finding them, Dec 2026): from Class 3
+on NCERT's Veena books are stories and poems, and the letter work per chapter is not available online. It is also open
+whether the school uses Sarangi/Veena at all (Hindi may be a second or third language there), and which Kannada book.
 
 ## Practice (on the phone, no server)
 | Activity | What happens | Stars |

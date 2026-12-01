@@ -29,7 +29,31 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
     ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
   }
 }
-ok(V.letters('hi').length === 36 && V.letters('kn').length === 34, 'letter counts: Hindi 33 + 3, Kannada 34');
+ok(V.letters('hi').length === 49 && V.letters('kn').length === 49, 'letter counts: Hindi 33 + 3 + 13 vowels, Kannada 34 + 15 vowels');
+// vowels come after the consonant rows (row numbers from before vowels are unchanged), but are taught first
+ok(V.rowsOf('hi', 0)[0][1][0].ch === 'क' && V.rowsOf('kn', 0)[0][1][0].ch === 'ಕ', 'row 0 is still the ka row');
+ok(V.rowsOf('hi', 0)[V.lessonOrder('hi', 0)[0]][1][0].ch === 'अ' && V.rowsOf('kn', 0)[V.lessonOrder('kn', 0)[0]][1][0].ch === 'ಅ', 'lesson 1 is the vowels');
+
+// ── course: lessons in order, four steps each ──
+for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
+  const order = V.lessonOrder(l, c), n = V.rowsOf(l, c).length;
+  ok(order.length === n && new Set(order).size === n, `${l} class ${c + 1}: every row is a lesson once`);
+  const st = {};
+  let co = V.courseOf(l, c, st);
+  ok(co.done === 0 && co.total === n && co.next.lesson === 0 && co.next.act === 'hear', 'course starts at lesson 1, Hear & pick');
+  let steps = 0;
+  while (co.next && steps < 500) {
+    const before = co.next;
+    st[V.starKey(l, c, before.set, before.act)] = 1 + (steps % 3);
+    co = V.courseOf(l, c, st); steps++;
+    if (co.next) ok(co.next.lesson > before.lesson || (co.next.lesson === before.lesson && V.STEPS.indexOf(co.next.act) > V.STEPS.indexOf(before.act)), 'course moves forward');
+  }
+  ok(steps === n * 4 && co.done === n && !co.next, `${l} class ${c + 1}: ${n} lessons × 4 steps finish the course`);
+  // a step with no stars (a poor round) is not done; stars of another class or language do not count
+  ok(V.courseOf(l, c, { [V.starKey(l, c, order[0], 'hear')]: 0 }).next.act === 'hear', 'no stars: step not done');
+  ok(V.courseOf(l, c, { [V.starKey(l === 'hi' ? 'kn' : 'hi', c, order[0], 'hear')]: 3, [V.starKey(l, (c + 1) % 3, order[0], 'hear')]: 3 }).next.act === 'hear', 'other class or language: not counted');
+}
+ok(V.starKey('hi', 0, 2, 'trace') === 'hi:2:trace' && V.starKey('kn', 1, -1, 'hear') === 'kn:c1:-1:hear', 'star keys as before');
 
 // ── questions ──
 let qn = 0;

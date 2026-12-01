@@ -51,7 +51,7 @@
 
   const font = l => (l === 'kn' ? 'vy-kn' : 'vy-hi'); // CSS class with the right letter font
   const L = () => V.letters(lang, cls);
-  const starKey = act => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`); // (Class 1 keeps the keys from before classes)
+  const starKey = act => V.starKey(lang, cls, set, act); // (Class 1 keeps the keys from before classes)
   // the label of a row of letters: its letters (Classes 1 and 3), or the vowel sign on क (Class 2)
   const rowLabel = (row, c = cls) => (c === 1 ? row[0] : row[1].map(x => x.ch).join(' '));
   const allLabel = c => ['All letters', 'All signs', 'All joined letters'][c];
@@ -84,9 +84,12 @@
       return b;
     }));
     const rows = V.rowsOf(lang, cls);
+    const course = V.courseOf(lang, cls, stars);
+    courseRender(course, rows);
+    const doneSets = new Set(course.lessons.filter(l => l.done).map(l => l.set));
     const chips = [[allLabel(cls), -1], ...rows.map((row, i) => [rowLabel(row), i])];
     $('vySets').replaceChildren(...chips.map(([label, i]) => {
-      const b = el('button', 'vy-set ' + (i >= 0 ? font(lang) : '') + (i === set ? ' on' : ''), label);
+      const b = el('button', 'vy-set ' + (i >= 0 ? font(lang) : '') + (i === set ? ' on' : '') + (doneSets.has(i) ? ' done' : ''), label);
       b.type = 'button';
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === set ? 'true' : 'false');
       b.onclick = () => { set = i; KO.store.set(SET_KEY, set); homeRender(); };
@@ -103,6 +106,30 @@
     const noVoice = !canSpeak(lang);
     $('vyVoiceNote').classList.toggle('hidden', !noVoice);
     $('vyVoiceNote').textContent = noVoice ? `This phone has no ${V.LANGS[lang].label} voice, so sounds are written in English letters (ka, kha…). To hear them, add the ${V.LANGS[lang].label} voice in the phone's text-to-speech settings.` : '';
+  }
+
+  // The course card: the rows of this class as lessons in teaching order, and one button for the next step
+  function courseRender(course, rows) {
+    const box = $('vyCourse');
+    const head = el('div', 'vy-course-head');
+    head.append(el('b', '', `Class ${cls + 1} course`), el('span', 'muted small-text', `${course.done} of ${course.total} lessons done`));
+    const bar = el('div', 'sc-bar vy-course-bar'); const fill = el('i'); fill.style.width = `${(course.done / course.total) * 100}%`; bar.append(fill);
+    box.replaceChildren(head, bar);
+    const nx = course.next;
+    if (!nx) { box.append(el('p', 'vy-course-line', '🎉 Course finished! Play any row again for more stars.')); return; }
+    const a = ACTS.find(x => x.id === nx.act);
+    const line = el('p', 'vy-course-line');
+    line.append(el('span', '', `Lesson ${nx.lesson + 1}: `), el('b', font(lang), rowLabel(rows[nx.set])));
+    const dots = el('span', 'vy-course-steps');
+    course.lessons[nx.lesson].steps.forEach((n, k) => dots.append(el('i', n ? 'got' : (V.STEPS[k] === nx.act ? 'now' : ''), ACTS[k].ico)));
+    const go = el('button', 'primary big vy-course-go', `${course.done || course.lessons[nx.lesson].steps.some(Boolean) ? 'Continue' : 'Start'}: ${a.name} ›`);
+    go.type = 'button'; go.id = 'vyCourseGo';
+    go.onclick = () => courseStep(nx);
+    box.append(line, dots, go);
+  }
+  function courseStep(nx) {
+    set = nx.set; KO.store.set(SET_KEY, set);
+    startPractice(nx.act, true);
   }
 
   // ── Practice screen ──
@@ -124,7 +151,7 @@
     KO.show('home');
     homeRender();
   }
-  async function startPractice(act) {
+  async function startPractice(act, inCourse = false) {
     await engine();
     const a = ACTS.find(x => x.id === act);
     if (act === 'trace') {
@@ -139,6 +166,7 @@
     } else {
       P = { act, items: V.makeQuestions(lang, cls, set, act, ROUND), i: 0, right: 0, tries: 0 };
     }
+    P.course = inCourse;
     practiceShell(a.name);
     draw();
   }
@@ -250,11 +278,18 @@
       el('p', 'vy-endline', P.act === 'memory' ? `All ${e.total} pairs found in ${e.right} turns` : `${e.right} of ${e.total} right first time`),
       el('p', 'vy-endsub', e.n === 3 ? 'Perfect! Try the next row.' : e.n ? (e.newBest ? 'A new best for this row!' : 'Play again for more stars.') : 'Keep practising, you will get there.'),
     );
-    const again = el('button', 'primary big', 'Play again');
-    again.onclick = () => startPractice(P.act);
+    // in the course: the next step (or the next lesson) is the main button
+    const nx = P.course ? V.courseOf(lang, cls, stars).next : null;
+    const again = el('button', nx ? 'ghost' : 'primary big', 'Play again');
+    again.onclick = () => startPractice(P.act, P.course);
     const back = el('button', 'ghost', 'Done');
     back.onclick = stopPractice;
-    $('vyFoot').replaceChildren(back, again);
+    if (nx) {
+      const go = el('button', 'primary big', nx.set === set ? `Next: ${ACTS.find(x => x.id === nx.act).name} ›` : `Lesson ${nx.lesson + 1} ›`);
+      go.id = 'vyNextStep';
+      go.onclick = () => courseStep(nx);
+      $('vyFoot').replaceChildren(back, again, go);
+    } else $('vyFoot').replaceChildren(back, again);
   }
 
   // Trace: draw along the letter with a finger. The check works on a small 96 × 96 copy and compares the child's

@@ -1,0 +1,46 @@
+# Vyanjan course: the course card on the home, lesson 1 is the vowels, a step played to the end moves the course on
+# (Next: … on the end screen), a finished lesson gets a tick and the course moves to the next lesson, per class and language.
+# Needs the stand-in (bash prepare-mock.sh).
+import asyncio, json
+from playwright.async_api import async_playwright
+BASE='http://localhost:8788/'
+TAB='.game-tab[data-game="vyanjan"]'
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); errs=[]
+        ctx=await b.new_context(viewport={'width':390,'height':780}, device_scale_factor=2, has_touch=True)
+        a=await ctx.new_page(); a.on('pageerror', lambda e: errs.append(str(e)))
+        await a.goto(BASE); await a.fill('#nameInput','Asha'); await a.click('#nameGo'); await a.wait_for_timeout(250)
+        await a.click(TAB); await a.wait_for_timeout(400)
+        card=lambda: a.evaluate("() => document.getElementById('vyCourse').innerText.replace(/\\s+/g,' ')")
+        print('course at start:', await card())
+        print('class 1 name:', await a.text_content('.vy-cls[data-cls="0"] b'), '| rows', await a.locator('.vy-set').count())
+        await a.screenshot(path='vy_course_home.png', full_page=True)
+
+        # step 1: Hear & pick on the vowels, every answer right (the phone has no voice here: the sound is written)
+        await a.click('#vyCourseGo'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        print('opened:', await a.text_content('#vyTitle'), '| row chosen', await a.evaluate("() => JSON.parse(localStorage.getItem('ko-vy-set'))"))
+        for _ in range(10):
+            want=await a.evaluate("async () => { const V = await import('./shared/vyanjan.js'); const P = window.KOVyanjan._p(); const q = P.items[P.i]; return q.opts.indexOf(q.a); }")
+            await a.click(f'.vy-opt[data-k="{want}"]'); await a.click('#vyFoot .primary'); await a.wait_for_timeout(60)
+        print('end screen buttons:', await a.locator('#vyFoot button').all_inner_texts())
+        await a.screenshot(path='vy_course_end.png')
+        await a.click('#vyNextStep'); await a.wait_for_timeout(200)
+        print('next step opened:', await a.text_content('#vyTitle'))
+        await a.click('#vyBack'); await a.wait_for_timeout(200)
+        print('course after step 1:', await card())
+
+        # finish the lesson by giving the other steps a star, as a played round would
+        await a.evaluate("() => { const s = JSON.parse(localStorage.getItem('ko-vy-stars')); const set = JSON.parse(localStorage.getItem('ko-vy-set')); for (const act of ['picture','trace','memory']) s[`hi:${set}:${act}`] = 2; localStorage.setItem('ko-vy-stars', JSON.stringify(s)); }")
+        await a.reload(); await a.wait_for_timeout(400); await a.click(TAB); await a.wait_for_timeout(400)
+        print('course after lesson 1:', await card(), '| ticked rows', await a.locator('.vy-set.done').all_inner_texts())
+        # other classes and the other language have their own course
+        await a.click('.vy-cls[data-cls="1"]'); await a.wait_for_timeout(120); print('class 2:', await card())
+        await a.click('.vy-cls[data-cls="2"]'); await a.wait_for_timeout(120); print('class 3:', await card())
+        await a.click('.vy-lang >> nth=1'); await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(120); print('kannada class 1:', await card())
+        for w,h in [(320,568),(360,640),(412,915)]:
+            await a.set_viewport_size({'width':w,'height':h}); await a.wait_for_timeout(120)
+            print(f'fit {w}x{h}:', await a.evaluate("() => ({ sideways: document.documentElement.scrollWidth - innerWidth, go: Math.round(document.getElementById('vyCourseGo').getBoundingClientRect().height) })"))
+        print('errors:', errs or 'none')
+        await b.close()
+asyncio.run(main())

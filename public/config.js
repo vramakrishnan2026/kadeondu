@@ -25,7 +25,7 @@ window.GAME_CONFIG = {
     { id: 'poker', label: 'Poker School', ready: true, tagline: "Learn Texas Hold'em at your own level. Lessons, drills and practice tables with play chips." },
     // Vyanjan: learn the Hindi and Kannada consonants. Practice on your own, or a class room where everyone answers together.
     // (The id 'vyanjan' is what the room server knows it by: don't change it. Letters and picture words are in shared/vyanjan.js.)
-    { id: 'vyanjan', label: 'Vyanjan', ready: true, tagline: 'Learn the Hindi and Kannada consonants: hear them, match pictures, trace them, play memory, or quiz a whole class.' },
+    { id: 'vyanjan', label: 'Vyanjan', ready: true, tagline: 'Learn the Hindi and Kannada letters: hear them, match pictures, trace them, play memory, or quiz a whole class.' },
   ],
 
   // The custom Wild +4 effect (photo + laugh). SWITCHED OFF at the owner's request (Nov 2026):

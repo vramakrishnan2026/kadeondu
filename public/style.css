@@ -1053,3 +1053,16 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 .vy-blank { font-size: clamp(2rem, 10vw, 2.8rem); font-weight: 800; letter-spacing: .04em; }
 .vr-prompt .vy-blank { font-size: clamp(1.6rem, 5dvh, 2.4rem); }
 
+
+/* Vyanjan course card (the rows of a class as lessons, with the next step) */
+.vy-course { margin-top: .7rem; padding: .7rem .8rem .8rem; border-radius: 16px; background: var(--panel); border: 2px solid var(--line); }
+.vy-course-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.vy-course-bar { margin: .45rem 0 .1rem; }
+.vy-course-line { margin: .5rem 0 .3rem; font-size: .95rem; }
+.vy-course-line b { font-size: 1.15rem; letter-spacing: .06em; }
+.vy-course-steps { display: flex; gap: .4rem; margin-bottom: .6rem; }
+.vy-course-steps i { font-style: normal; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--line); opacity: .45; }
+.vy-course-steps i.got { opacity: 1; border-color: #3ccf6e; background: rgba(60,207,110,.15); }
+.vy-course-steps i.now { opacity: 1; border-color: var(--accent); }
+.vy-course-go { width: 100%; }
+.vy-set.done::after { content: " ✓"; color: #3ccf6e; letter-spacing: 0; }

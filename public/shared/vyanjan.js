@@ -133,15 +133,61 @@ export const LANGS = {
   },
 };
 
+// Vowels (स्वर / ಸ್ವರ), part of Class 1 with the consonants. They are kept apart from LANGS.rows and come after the
+// consonant rows in rowsOf(), so the row numbers (and the stars saved against them) from before vowels stay as they were.
+// The course (lessonOrder below) teaches them first.
+export const VOWELS = {
+  hi: [
+    ['स्वर १', [
+      { ch: 'अ', r: 'a', w: 'अनानास', wr: 'anānās', e: '🍍', m: 'pineapple' },
+      { ch: 'आ', r: 'ā', w: 'आम', wr: 'ām', e: '🥭', m: 'mango' },
+      { ch: 'इ', r: 'i', w: 'इंद्रधनुष', wr: 'indradhanuṣh', e: '🌈', m: 'rainbow' },
+      { ch: 'ई', r: 'ī', w: 'ईंट', wr: 'īnṭ', e: '🧱', m: 'brick' },
+      { ch: 'उ', r: 'u', w: 'उल्लू', wr: 'ullū', e: '🦉', m: 'owl' },
+      { ch: 'ऊ', r: 'ū', w: 'ऊन', wr: 'ūn', e: '🧶', m: 'wool' },
+      { ch: 'ऋ', r: 'ṛi' },
+    ]],
+    ['स्वर २', [
+      { ch: 'ए', r: 'e', w: 'एक', wr: 'ek', e: '1️⃣', m: 'one' },
+      { ch: 'ऐ', r: 'ai', w: 'ऐनक', wr: 'ainak', e: '👓', m: 'glasses' },
+      { ch: 'ओ', r: 'o', w: 'ओस', wr: 'os', e: '💧', m: 'dew' },
+      { ch: 'औ', r: 'au', w: 'औरत', wr: 'aurat', e: '👩', m: 'woman' },
+      { ch: 'अं', r: 'aṁ', w: 'अंगूर', wr: 'angūr', e: '🍇', m: 'grapes' },
+      { ch: 'अः', r: 'aḥ' },
+    ]],
+  ],
+  kn: [
+    ['ಸ್ವರ ೧', [
+      { ch: 'ಅ', r: 'a', w: 'ಅಳಿಲು', wr: 'aḷilu', e: '🐿️', m: 'squirrel' },
+      { ch: 'ಆ', r: 'ā', w: 'ಆನೆ', wr: 'āne', e: '🐘', m: 'elephant' },
+      { ch: 'ಇ', r: 'i', w: 'ಇಲಿ', wr: 'ili', e: '🐭', m: 'rat' },
+      { ch: 'ಈ', r: 'ī', w: 'ಈರುಳ್ಳಿ', wr: 'īruḷḷi', e: '🧅', m: 'onion' },
+      { ch: 'ಉ', r: 'u', w: 'ಉಂಗುರ', wr: 'uṅgura', e: '💍', m: 'ring' },
+      { ch: 'ಊ', r: 'ū', w: 'ಊಟ', wr: 'ūṭa', e: '🍛', m: 'meal' },
+      { ch: 'ಋ', r: 'ṛu' },
+    ]],
+    ['ಸ್ವರ ೨', [
+      { ch: 'ಎ', r: 'e', w: 'ಎಲೆ', wr: 'ele', e: '🍃', m: 'leaf' },
+      { ch: 'ಏ', r: 'ē', w: 'ಏಣಿ', wr: 'ēṇi', e: '🪜', m: 'ladder' },
+      { ch: 'ಐ', r: 'ai', w: 'ಐದು', wr: 'aidu', e: '5️⃣', m: 'five' },
+      { ch: 'ಒ', r: 'o', w: 'ಒಂಟೆ', wr: 'oṇṭe', e: '🐫', m: 'camel' },
+      { ch: 'ಓ', r: 'ō', w: 'ಓಲೆ', wr: 'ōle', e: '✉️', m: 'letter (post)' },
+      { ch: 'ಔ', r: 'au', w: 'ಔಷಧ', wr: 'auṣhadha', e: '💊', m: 'medicine' },
+      { ch: 'ಅಂ', r: 'aṁ', w: 'ಅಂಗಡಿ', wr: 'aṅgaḍi', e: '🏪', m: 'shop' },
+      { ch: 'ಅಃ', r: 'aḥ' },
+    ]],
+  ],
+};
+
 // ── Classes ──
-// Class 1: the consonants above (NCERT's Class 1 Hindi book, Sarangi, teaches क to ज्ञ in Class 1).
+// Class 1: the letters: vowels (above) and consonants (NCERT's Class 1 Hindi book, Sarangi, teaches क to ज्ञ in Class 1).
 // Class 2: the vowel signs on a consonant (मात्राएँ / ಕಾಗುಣಿತ): का कि की …, one row per sign.
 // Class 3: joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ): doubled ones, then mixed ones.
 // The split into classes is our reading of the usual order of teaching, not copied from a textbook: a teacher should check it.
 export const CLASS_NAMES = {
-  hi: ['व्यंजन', 'मात्राएँ', 'संयुक्ताक्षर'],
-  kn: ['ವ್ಯಂಜನ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ'],
-  en: ['Consonants', 'Vowel signs', 'Joined letters'],
+  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर'],
+  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ'],
+  en: ['Letters', 'Vowel signs', 'Joined letters'],
 };
 export const CLASSES = 3;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
@@ -244,7 +290,7 @@ export function rowsOf(lang, cls = 0) {
   lang = langOf(lang); cls = clsOf(cls);
   const key = lang + cls;
   if (ROWS[key]) return ROWS[key];
-  if (cls === 0) return (ROWS[key] = LANGS[lang].rows);
+  if (cls === 0) return (ROWS[key] = [...LANGS[lang].rows, ...VOWELS[lang]]);
   if (cls === 2) return (ROWS[key] = JOINED[lang]);
   // Class 2: one row per vowel sign, on the core consonants
   const cons = Object.fromEntries(LANGS[lang].rows.flatMap(([, l]) => l).map(x => [x.ch, x.r.replace(/a$/, '')]));
@@ -275,6 +321,32 @@ export function pool(lang, cls, set) {
   const all = letters(lang, cls);
   return set >= 0 && set < rowsOf(lang, cls).length ? all.filter(x => x.row === set) : all;
 }
+// ── Course: the rows of a class as lessons in teaching order, each lesson four steps (the four practice activities) ──
+// A step is done once it has a star; a lesson is done when all four are. Nothing is locked: a teacher can still pick
+// any row. `stars` is what the phone keeps: { 'hi:0:hear': 3, 'hi:c1:2:trace': 1, … } (Class 1 keys have no class part).
+export const STEPS = ['hear', 'picture', 'trace', 'memory'];
+export const starKey = (lang, cls, set, act) => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`);
+// row numbers in the order they are taught: in Class 1 the vowels come first, then the consonants
+export function lessonOrder(lang, cls = 0) {
+  lang = langOf(lang); cls = clsOf(cls);
+  const n = rowsOf(lang, cls).length, all = Array.from({ length: n }, (_, i) => i);
+  if (cls !== 0) return all;
+  const cons = LANGS[lang].rows.length;
+  return [...all.slice(cons), ...all.slice(0, cons)];
+}
+export function courseOf(lang, cls = 0, stars = {}) {
+  lang = langOf(lang); cls = clsOf(cls);
+  const lessons = lessonOrder(lang, cls).map((set, n) => {
+    const steps = STEPS.map(a => stars?.[starKey(lang, cls, set, a)] || 0);
+    return { n, set, steps, done: steps.every(x => x > 0) };
+  });
+  const nx = lessons.find(l => !l.done);
+  return {
+    lessons, total: lessons.length, done: lessons.filter(l => l.done).length,
+    next: nx ? { lesson: nx.n, set: nx.set, act: STEPS[nx.steps.findIndex(x => !x)] } : null,
+  };
+}
+
 // a Class 3 picture question shows the word with the joined letter left out, together with any vowel sign on it
 // (a sign left on its own would show as a dotted circle): पक्षी → प__, ಬೆಕ್ಕು → ಬೆ__, ಚಂದ್ರ → ಚಂ__
 export const blankWord = (w, ch) => (w ? w.replace(new RegExp(ch + '[\\u0900-\\u0903\\u093A-\\u094F\\u0C80-\\u0C83\\u0CBC-\\u0CD6]*'), '__') : '');
