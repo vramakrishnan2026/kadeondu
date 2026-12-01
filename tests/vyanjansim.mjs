@@ -5,18 +5,22 @@ let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 
 // ── letters and picture words, for each class ──
+const latin = l => !!V.LANGS[l].latin; // French: no English-letter readings, accents and letter groups in Classes 2 and 3
 for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   const all = V.letters(l, c);
   const chars = new Set(all.map(x => x.ch));
   ok(chars.size === all.length, `${l} class ${c + 1}: no letter twice`);
   for (const x of all) {
-    ok(x.ch && (x.r || c === 5), `${l} ${x.ch}: has a sound`);
+    ok(x.ch && (x.r || c === 5 || (latin(l) && c >= 3)), `${l} ${x.ch}: has a sound`);
+    if (latin(l) && c >= 3 && c < 5) ok(x.m || !x.e, `${l} ${x.ch}: has its meaning in English`);
     if (x.w) {
-      ok(x.e && x.m && x.wr, `${l} ${x.ch}: picture word complete`);
+      ok(x.e && x.m && (x.wr || latin(l)), `${l} ${x.ch}: picture word complete`);
       // the word has the letter: at the start, or (Class 3, and the textbook's words like ರಸ for ಸ) inside it, shown with a gap
       ok(x.w.includes(x.ch), `${l} ${x.ch}: ${x.w} has the letter`);
-      if (c === 1) ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with it`);
+      if (c === 1 && !latin(l)) ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with it`);
       ok(V.askOf(x, c) === (c >= 3 ? 'word' : c === 2 || !x.w.startsWith(x.ch) ? 'has' : 'start'), 'what the picture question asks');
+      // French letter groups: the word that is read out has only this one group of its class (no second right answer)
+      if (latin(l) && c === 2) ok(x.say === x.w && all.every(y => y === x || !x.w.includes(y.ch)), `${l} ${x.ch}: ${x.w} has no other group of the class`);
       if (V.askOf(x, c) === 'has') ok(V.blankWord(x.w, x.ch).includes('__'), `${l} ${x.ch}: ${x.w} can be shown with a gap`);
       // Class 1: a single letter's word starts with the plain letter (not a joined letter made from it)
       if (c === 0 && x.ch.length === 1 && x.w.startsWith(x.ch)) ok(!/^.[\u094D\u0CCD]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
@@ -27,7 +31,7 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   }
   const emoji = all.filter(x => x.e).map(x => x.e);
   ok(new Set(emoji).size === emoji.length, `${l} class ${c + 1}: every picture is different`);
-  if (c === 1) {
+  if (c === 1 && !latin(l)) {
     ok(all.every(x => x.base && x.ch.startsWith(x.base)), `${l} class 2: every syllable is a consonant + sign`);
     ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
   }
@@ -44,6 +48,21 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 4, 'class room: switching to Kannada keeps Class 5');
   V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 5 }); ok(r.settings.cls === 5, 'class room: Class 6 in Hindi');
   V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 0 && r.settings.set === -1, 'class room: Kannada has no Class 6, back to Class 1');
+}
+// French: six classes; letters a-z, accents, letter groups, words by topic, numbers 1-50, sentences
+{
+  const F = c => V.letters('fr', c);
+  ok(V.classesOf('fr').join() === '0,1,2,3,4,5' && F(0).map(x => x.ch).join('') === 'abcdefghijklmnopqrstuvwxyz' && F(0).every(x => x.w && x.w.includes(x.ch)), 'French Class 1: a to z, each with a picture word');
+  ok(F(1).length === 13 && F(1).every(x => x.say && x.r) && F(2).length === 14 && V.rowsOf('fr', 3).length === 8 && V.rowsOf('fr', 3)[0][0] === 'Animaux', 'French: accents (their names are read out), letter groups, words by topic');
+  const N = F(4);
+  ok(N.length === 50 && N.every((x, i) => x.num === i + 1 && x.e === String(i + 1)) && new Set(N.map(x => x.ch)).size === 50 && N[15].ch === 'seize' && N[20].ch === 'vingt-et-un' && N[29].ch === 'trente' && N[48].ch === 'quarante-neuf' && N[49].ch === 'cinquante', 'French numbers 1 to 50');
+  ok(V.translit('fr', 'chat') === '' && V.classEn('fr', 1) === 'Accents' && V.classEn('fr', 2) === 'Letter groups' && V.classEn('hi', 1) === 'Vowel signs', 'French: no transliteration; its own class names');
+  const sy = V.syllableOf('fr', { ch: 'chat' });
+  ok(sy.syl === 'a' && sy.wrong.length >= 3 && !sy.wrong.includes('a'), 'French Class 4 gap: the first vowel is left out');
+  const r = V.newRoom(), h = V.addPlayer(r, 'T'); V.addPlayer(r, 'A');
+  V.handle(r, h.id, { t: 'settings', lang: 'fr', cls: 2, kind: 'hear' }); V.handle(r, h.id, { t: 'start' });
+  const q = V.viewFor(r, h.id, new Set([h.id])).question, A = F(2).find(x => x.say === q.say);
+  ok(r.settings.lang === 'fr' && q && q.kind === 'hear' && A && q.opts.includes(A.ch) && q.roman === A.r, 'class room in French, letter groups by sound: the word is read out');
 }
 // Kannada Class 3: the book's three joined-letter lessons, in its order
 ok(V.rowsOf('kn', 2).slice(0, 3).map(r => r[1].map(x => x.ch).join(' ')).join(' / ') === 'ಜ್ಜ ಟ್ಟ ಣ್ಣ ಬ್ಬ ವ್ವ / ಕ್ಕ ಗ್ಗ ಚ್ಚ ಡ್ಡ ದ್ದ ಪ್ಪ ಸ್ಸ ಳ್ಳ / ತ್ತ ನ್ನ ಮ್ಮ ಯ್ಯ ಲ್ಲ ರ್ರ', 'Kannada joined letters: the three lessons of the Class 3 book');
@@ -128,7 +147,7 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
           if (q.texts) { // Class 4 gap: the options are syllables, sent as text with the place of the right one
             const sy = V.syllableOf(l, A);
             ok(c === 3 && q.texts.length === V.OPTIONS && new Set(q.texts).size === V.OPTIONS && q.texts[q.ans] === sy.syl, 'Class 4 gap: four different syllables, the right one marked');
-            ok(q.w === A.ch && q.blank === q.w.replace(sy.syl, '__') && q.blank.includes('__') && sy.syl.includes(A.sign), `Class 4 gap ${q.w}: the syllable with the row's sign is left out`);
+            ok(q.w === A.ch && q.blank === q.w.replace(sy.syl, '__') && q.blank.includes('__') && (latin(l) || sy.syl.includes(A.sign)), `Class 4 gap ${q.w}: the syllable with the row's sign is left out`);
             const words = new Set(V.letters(l, c).map(x => x.ch));
             ok(q.texts.every((t, i) => i === q.ans || !words.has(q.w.replace(sy.syl, t))), `Class 4 gap ${q.w}: no wrong syllable makes another word`);
           } else ok(q.opts.includes(q.a), 'answer among the options');
@@ -147,9 +166,9 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
           const cands = V.pool(l, c, set).filter(x => q.kind !== 'picture' || x.w).length;
           if (cands > 1 && kind !== 'mix' && q.kind !== 'gap') ok(q.a !== prev, 'never the same letter twice in a row');
           // Class 2: the wrong options are the same consonant with other signs (कि or की?)
-          if (c === 1) ok(q.opts.every(i => V.letters(l, c)[i].base === A.base), `${l} class 2: options share the consonant`);
+          if (c === 1 && !latin(l)) ok(q.opts.every(i => V.letters(l, c)[i].base === A.base), `${l} class 2: options share the consonant`);
           // Class 4: every word has its row's sign, and is written out in English letters for phones with no voice
-          if (c === 3) ok(A.ch.includes(A.sign) && A.r && /^[a-zāīūṛṭḍṇṅñṣṁḥēōḷ ]+$/.test(A.r), `${l} class 4: ${A.ch} (${A.r})`);
+          if (c === 3 && !latin(l)) ok(A.ch.includes(A.sign) && A.r && /^[a-zāīūṛṭḍṇṅñṣṁḥēōḷ ]+$/.test(A.r), `${l} class 4: ${A.ch} (${A.r})`);
           prev = q.a;
         }
       }

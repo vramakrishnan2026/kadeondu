@@ -163,6 +163,51 @@ export const LANGS = {
       ], 'ಅಂದ ಅಂಗ ಅಂಶ ಅಂಕ ಅಂಜನ ಅಂಗಳ'],
     ],
   },
+  // French: standard beginner content, NOT from a textbook (the owner asked to start without the student's book on
+  // 2 Dec 2026; line it up with the book when we have it). `latin: true` marks a language written in English letters:
+  // no transliteration, and its Classes 2 and 3 are accents and letter groups (ACCENTS and JOINED below).
+  // r of a letter is its French name, in English spelling, for phones with no French voice.
+  fr: {
+    name: 'Français', label: 'French', speech: 'fr-FR', font: 'latin', latin: true,
+    rows: [
+      ['a b c d e', [
+        { ch: 'a', r: 'ah', w: 'avion', wr: '', e: '✈️', m: 'aeroplane', x: ['ami', 'arbre'] },
+        { ch: 'b', r: 'bay', w: 'ballon', wr: '', e: '🎈', m: 'balloon', x: ['bateau', 'banane'] },
+        { ch: 'c', r: 'say', w: 'canard', wr: '', e: '🦆', m: 'duck', x: ['carotte', 'sac'] },
+        { ch: 'd', r: 'day', w: 'dent', wr: '', e: '🦷', m: 'tooth', x: ['dix', 'deux'] },
+        { ch: 'e', r: 'uh', w: 'escargot', wr: '', e: '🐌', m: 'snail', x: ['elle'] },
+      ]],
+      ['f g h i j', [
+        { ch: 'f', r: 'eff', w: 'fleur', wr: '', e: '🌸', m: 'flower', x: ['fromage', 'feu'] },
+        { ch: 'g', r: 'zhay', w: 'gâteau', wr: '', e: '🎂', m: 'cake', x: ['gant'] },
+        { ch: 'h', r: 'ash', w: 'hibou', wr: '', e: '🦉', m: 'owl', x: ['huit'] },
+        { ch: 'i', r: 'ee', w: 'insecte', wr: '', e: '🐛', m: 'insect', x: ['lit'] },
+        { ch: 'j', r: 'zhee', w: 'jus', wr: '', e: '🧃', m: 'juice', x: ['jaune', 'jupe'] },
+      ]],
+      ['k l m n o', [
+        { ch: 'k', r: 'kah', w: 'kiwi', wr: '', e: '🥝', m: 'kiwi' },
+        { ch: 'l', r: 'ell', w: 'lune', wr: '', e: '🌙', m: 'moon', x: ['livre', 'lapin'] },
+        { ch: 'm', r: 'emm', w: 'maison', wr: '', e: '🏠', m: 'house', x: ['main', 'mer'] },
+        { ch: 'n', r: 'enn', w: 'nez', wr: '', e: '👃', m: 'nose', x: ['neuf', 'noir'] },
+        { ch: 'o', r: 'oh', w: 'orange', wr: '', e: '🍊', m: 'orange', x: ['oiseau'] },
+      ]],
+      ['p q r s t', [
+        { ch: 'p', r: 'pay', w: 'pomme', wr: '', e: '🍎', m: 'apple', x: ['pain', 'porte'] },
+        { ch: 'q', r: 'kew', w: 'quatre', wr: '', e: '4️⃣', m: 'four' },
+        { ch: 'r', r: 'air', w: 'robot', wr: '', e: '🤖', m: 'robot', x: ['rouge', 'riz'] },
+        { ch: 's', r: 'ess', w: 'soleil', wr: '', e: '☀️', m: 'sun', x: ['sept', 'stylo'] },
+        { ch: 't', r: 'tay', w: 'train', wr: '', e: '🚆', m: 'train', x: ['table', 'trois'] },
+      ]],
+      ['u v w x y z', [
+        { ch: 'u', r: 'ew', w: 'usine', wr: '', e: '🏭', m: 'factory', x: ['un'] },
+        { ch: 'v', r: 'vay', w: 'vélo', wr: '', e: '🚲', m: 'bicycle', x: ['vache', 'vert'] },
+        { ch: 'w', r: 'doo-bluh-vay', w: 'wagon', wr: '', e: '🚃', m: 'railway carriage' },
+        { ch: 'x', r: 'eeks', w: 'taxi', wr: '', e: '🚕', m: 'taxi' },
+        { ch: 'y', r: 'ee-grek', w: 'yeux', wr: '', e: '👀', m: 'eyes' },
+        { ch: 'z', r: 'zed', w: 'zèbre', wr: '', e: '🦓', m: 'zebra', x: ['zéro'] },
+      ]],
+    ],
+  },
 };
 
 // Hindi vowels (स्वर), part of Class 1 with the consonants. They are kept apart from LANGS.rows and come after the
@@ -189,6 +234,33 @@ export const VOWELS = {
     ]],
   ],
   kn: [], // (Kannada's vowels are inside its lessons, as the book has them)
+  fr: [],
+};
+
+// French Class 2: the accents. r is the accent's French name; `say` is what the phone reads out for a sound question
+// (è and ê sound alike, so the name is said, not the letter). Not from a textbook.
+const ACCENTS = {
+  fr: [
+    ['é è ê ë', [
+      { ch: 'é', r: 'e accent aigu', say: 'e accent aigu', w: 'école', wr: '', e: '🏫', m: 'school' },
+      { ch: 'è', r: 'e accent grave', say: 'e accent grave', w: 'zèbre', wr: '', e: '🦓', m: 'zebra' },
+      { ch: 'ê', r: 'e accent circonflexe', say: 'e accent circonflexe', w: 'fête', wr: '', e: '🎉', m: 'party' },
+      { ch: 'ë', r: 'e tréma', say: 'e tréma', w: 'Noël', wr: '', e: '🎄', m: 'Christmas' },
+    ]],
+    ['à â ç', [
+      { ch: 'à', r: 'a accent grave', say: 'a accent grave' },
+      { ch: 'â', r: 'a accent circonflexe', say: 'a accent circonflexe', w: 'gâteau', wr: '', e: '🎂', m: 'cake' },
+      { ch: 'ç', r: 'c cédille', say: 'c cédille', w: 'garçon', wr: '', e: '👦', m: 'boy' },
+    ]],
+    ['î ï ô ù û œ', [
+      { ch: 'î', r: 'i accent circonflexe', say: 'i accent circonflexe', w: 'île', wr: '', e: '🏝️', m: 'island' },
+      { ch: 'ï', r: 'i tréma', say: 'i tréma', w: 'maïs', wr: '', e: '🌽', m: 'corn' },
+      { ch: 'ô', r: 'o accent circonflexe', say: 'o accent circonflexe', w: 'hôpital', wr: '', e: '🏥', m: 'hospital' },
+      { ch: 'ù', r: 'u accent grave', say: 'u accent grave', w: 'où', wr: '', e: '❓', m: 'where' },
+      { ch: 'û', r: 'u accent circonflexe', say: 'u accent circonflexe', w: 'flûte', wr: '', e: '🎶', m: 'flute' },
+      { ch: 'œ', r: 'o et e liés', say: 'e dans l\'o', w: 'œuf', wr: '', e: '🥚', m: 'egg' },
+    ]],
+  ],
 };
 
 // ── Classes ──
@@ -199,8 +271,12 @@ export const VOWELS = {
 export const CLASS_NAMES = {
   hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द', 'गिनती', 'वाक्य'],
   kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು', 'ಸಂಖ್ಯೆಗಳು', 'ವಾಕ್ಯಗಳು'],
+  fr: ['Alphabet', 'Accents', 'Sons', 'Mots', 'Nombres', 'Phrases'],
   en: ['Letters', 'Vowel signs', 'Joined letters', 'Words', 'Numbers', 'Sentences'],
 };
+// what a class is called in English, by language (French's Classes 2 and 3 are accents and letter groups)
+const CLASS_EN = { fr: ['Letters', 'Accents', 'Letter groups', 'Words', 'Numbers', 'Sentences'] };
+export const classEn = (lang, c) => (CLASS_EN[langOf(lang)] || CLASS_NAMES.en)[clsOf(c)];
 export const CLASSES = 6;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
 // what a picture question asks: the first letter of the word, or (Class 3, and any word that has its letter inside,
@@ -344,6 +420,31 @@ const JOINED = {
       { ch: 'ರ್ಯ', r: 'rya', w: 'ಸೂರ್ಯ', wr: 'sūrya', e: '☀️', m: 'sun' },
     ]],
   ],
+  // French Class 3: letter groups that make one sound. r is the sound in English spelling; `say` is the word the phone
+  // reads out for a sound question (the group alone is read letter by letter). Each word has only one of these groups.
+  // Not from a textbook.
+  fr: [
+    ['ou oi ai eu eau', [
+      { ch: 'ou', r: 'oo', say: 'loup', w: 'loup', wr: '', e: '🐺', m: 'wolf' },
+      { ch: 'oi', r: 'wa', say: 'roi', w: 'roi', wr: '', e: '👑', m: 'king' },
+      { ch: 'ai', r: 'eh', say: 'lait', w: 'lait', wr: '', e: '🥛', m: 'milk' },
+      { ch: 'eu', r: 'uh', say: 'feu', w: 'feu', wr: '', e: '🔥', m: 'fire' },
+      { ch: 'eau', r: 'oh', say: 'bateau', w: 'bateau', wr: '', e: '⛵', m: 'boat' },
+    ]],
+    ['an on in ui ill', [
+      { ch: 'an', r: 'ahn (through the nose)', say: 'gant', w: 'gant', wr: '', e: '🧤', m: 'glove' },
+      { ch: 'on', r: 'ohn (through the nose)', say: 'pont', w: 'pont', wr: '', e: '🌉', m: 'bridge' },
+      { ch: 'in', r: 'ehn (through the nose)', say: 'lapin', w: 'lapin', wr: '', e: '🐇', m: 'rabbit' },
+      { ch: 'ui', r: 'wee', say: 'nuit', w: 'nuit', wr: '', e: '🌃', m: 'night' },
+      { ch: 'ill', r: 'ee-y', say: 'fille', w: 'fille', wr: '', e: '👧', m: 'girl' },
+    ]],
+    ['ch gn qu ph', [
+      { ch: 'ch', r: 'sh', say: 'chat', w: 'chat', wr: '', e: '🐱', m: 'cat' },
+      { ch: 'gn', r: 'ny', say: 'vigne', w: 'vigne', wr: '', e: '🍇', m: 'vine' },
+      { ch: 'qu', r: 'k', say: 'quatre', w: 'quatre', wr: '', e: '4️⃣', m: 'four' },
+      { ch: 'ph', r: 'f', say: 'photo', w: 'photo', wr: '', e: '📷', m: 'photo' },
+    ]],
+  ],
 };
 
 // Class 4: words to read, a row per vowel sign, from the textbooks' own word lists: Hindi from lesson 4 ("स्वर और उनकी
@@ -379,6 +480,17 @@ const WORD_ROWS = {
     ['ೃ', 'ಗೃಹ:🏠:house ಕೃಷಿ:🌾:farming ಮೃಗ:🦌:deer ಮೃಗಾಲಯ:🦁:zoo ಹೃದಯ:🫀:heart ಕೃತಕ ಆಕೃತಿ ಜಾಗೃತಿ'],
     ['ಂ', 'ಚೆಂಡು:⚽:ball ಗೊಂಬೆ:🧸:doll ಅಂಗಳ:🏡:courtyard ಚಂದಿರ:🌙:moon ಚದುರಂಗ:♟️:chess ಜಿಂಕೆ ಕಂದ'],
   ],
+  // French: rows by topic, not by vowel sign. Not from a textbook.
+  fr: [
+    ['Animaux', 'chat:🐱:cat chien:🐶:dog oiseau:🐦:bird poisson:🐟:fish cheval:🐴:horse vache:🐄:cow lapin:🐇:rabbit souris:🐭:mouse lion:🦁:lion singe:🐒:monkey'],
+    ['Nourriture', 'pain:🍞:bread pomme:🍎:apple lait:🥛:milk fromage:🧀:cheese eau:💧:water œuf:🥚:egg banane:🍌:banana gâteau:🎂:cake riz:🍚:rice carotte:🥕:carrot'],
+    ['Famille', 'mère:👩:mother père:👨:father frère:👦:brother sœur:👧:sister bébé:👶:baby grand-mère:👵:grandmother grand-père:👴:grandfather ami:🤝:friend'],
+    ['École', 'livre:📖:book stylo:🖊️:pen crayon:✏️:pencil cahier:📓:notebook sac:🎒:bag chaise:🪑:chair école:🏫:school règle:📏:ruler horloge:🕰️:clock'],
+    ['Couleurs', 'rouge:🔴:red bleu:🔵:blue vert:🟢:green jaune:🟡:yellow noir:⚫:black blanc:⚪:white orange:🟠:orange marron:🟤:brown violet:🟣:purple'],
+    ['Corps', 'main:✋:hand pied:🦶:foot œil:👁️:eye nez:👃:nose bouche:👄:mouth oreille:👂:ear dent:🦷:tooth jambe:🦵:leg cœur:❤️:heart'],
+    ['Maison', 'maison:🏠:house porte:🚪:door lit:🛏️:bed voiture:🚗:car vélo:🚲:bicycle train:🚆:train avion:✈️:aeroplane bateau:⛵:boat clé:🔑:key'],
+    ['Nature', 'soleil:☀️:sun lune:🌙:moon étoile:⭐:star pluie:🌧️:rain arbre:🌳:tree fleur:🌸:flower mer:🌊:sea neige:❄️:snow feu:🔥:fire'],
+  ],
 };
 // A word in English letters, for phones with no voice for the language: letter by letter, so it is a help with
 // reading and not a dictionary spelling (Hindi drops only the last silent "a": कागज → kāgaj).
@@ -389,7 +501,7 @@ const SIGNS = {
 const TR = {};
 export function translit(lang, w) {
   lang = langOf(lang);
-  if (!w) return '';
+  if (!w || LANGS[lang].latin) return ''; // (French is in English letters already)
   if (!TR[lang]) {
     const one = [...LANGS[lang].rows, ...VOWELS[lang]].flatMap(row => row[1]).filter(x => [...x.ch].length === 1);
     const vowel = new Set(VOWELS[lang].flatMap(row => row[1]).map(x => x.ch));
@@ -426,6 +538,13 @@ export function translit(lang, w) {
 // with other vowel signs or none (की, के, क). Returns null when the word has no such simple syllable.
 export function syllableOf(lang, x) {
   lang = langOf(lang);
+  if (LANGS[lang].latin) { // French: the first vowel of the word is left out (ch__t: a, e, i or o?)
+    const m = x.ch.match(/[aeiouyàâéèêëîïôùûœ]/i);
+    if (!m) return null;
+    const syl = m[0].toLowerCase() === m[0] ? m[0] : null;
+    if (!syl) return null;
+    return { syl, wrong: [...'aeiouéè'].filter(v => v !== syl) };
+  }
   const signs = Object.keys(SIGNS[lang]), hi = lang === 'hi', s = x.sign, w = x.ch;
   const C = hi ? '[क-ह]़?' : '[ಕ-ಹ]', H = hi ? '्' : '್';
   const nasal = hi ? 'ंँ' : 'ಂ';
@@ -458,6 +577,11 @@ const NUMBERS = {
     'ಇಪ್ಪತ್ತೊಂದು ಇಪ್ಪತ್ತೆರಡು ಇಪ್ಪತ್ತಮೂರು ಇಪ್ಪತ್ತನಾಲ್ಕು ಇಪ್ಪತ್ತೈದು ಇಪ್ಪತ್ತಾರು ಇಪ್ಪತ್ತೇಳು ಇಪ್ಪತ್ತೆಂಟು ಇಪ್ಪತ್ತೊಂಬತ್ತು ಮೂವತ್ತು ' +
     'ಮೂವತ್ತೊಂದು ಮೂವತ್ತೆರಡು ಮೂವತ್ತಮೂರು ಮೂವತ್ತನಾಲ್ಕು ಮೂವತ್ತೈದು ಮೂವತ್ತಾರು ಮೂವತ್ತೇಳು ಮೂವತ್ತೆಂಟು ಮೂವತ್ತೊಂಬತ್ತು ನಲವತ್ತು ' +
     'ನಲವತ್ತೊಂದು ನಲವತ್ತೆರಡು ನಲವತ್ತಮೂರು ನಲವತ್ತನಾಲ್ಕು ನಲವತ್ತೈದು ನಲವತ್ತಾರು ನಲವತ್ತೇಳು ನಲವತ್ತೆಂಟು ನಲವತ್ತೊಂಬತ್ತು ಐವತ್ತು').split(' '),
+  // French 1-50: standard French, not from a textbook. The joined numbers are written with hyphens all through
+  // (vingt-et-un: the 1990 spelling; the older one is 'vingt et un').
+  fr: ('un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt ' +
+    'vingt-et-un vingt-deux vingt-trois vingt-quatre vingt-cinq vingt-six vingt-sept vingt-huit vingt-neuf trente trente-et-un trente-deux trente-trois trente-quatre trente-cinq ' +
+    'trente-six trente-sept trente-huit trente-neuf quarante quarante-et-un quarante-deux quarante-trois quarante-quatre quarante-cinq quarante-six quarante-sept quarante-huit quarante-neuf cinquante').split(' '),
 };
 // Class 6 (Hindi): sentences with one word left out. The grammar points and their order are lessons 8 to 17 of the
 // Class 6 third-language book (see docs/syllabus/hindi-third-language.md); the sentences are our own, in the book's
@@ -491,6 +615,26 @@ const SENTENCES = {
     ['जायेगा जायेंगे जायेगी जायेंगी', ['मनोज दुकान __।|जायेगा|जायेंगे,जायेगी,जायेंगी|Manoj will go to the shop.', 'चाचाजी शहर __।|जायेंगे|जायेगा,जायेगी,जायेंगी|Uncle will go to the city.', 'सरिता स्कूल __।|जायेगी|जायेगा,जायेंगे,जायेंगी|Sarita will go to school.',
       'महिलाएँ मेला देखने __।|जायेंगी|जायेगा,जायेंगे,जायेगी|The women will go to see the fair.', 'लड़के खिलौने __।|लायेंगे|लायेगा,लायेगी,लायेंगी|The boys will bring toys.', 'भाई किताब __।|लायेगा|लायेंगे,लायेगी,लायेंगी|Brother will bring a book.']],
   ],
+  // French: standard beginner grammar, our own sentences, not from a textbook.
+  fr: [
+    ['le la les l\'', ['__ chat est noir.|Le|La,Les,L\'|The cat is black.', '__ maison est grande.|La|Le,Les,L\'|The house is big.', '__ enfants jouent.|Les|Le,La,L\'|The children are playing.',
+      '__école est fermée.|L\'|Le,La,Les|The school is closed.', '__ livre est sur la table.|Le|La,Les,L\'|The book is on the table.', '__ pommes sont rouges.|Les|Le,La,L\'|The apples are red.',
+      '__ fille chante.|La|Le,Les,L\'|The girl is singing.']],
+    ['un une des', ['C\'est __ chien.|un|une,des,la|It is a dog.', 'C\'est __ voiture.|une|un,des,le|It is a car.', 'Ce sont __ livres.|des|un,une,le|These are books.',
+      'J\'ai __ frère.|un|une,des,la|I have a brother.', 'J\'ai __ sœur.|une|un,des,le|I have a sister.', 'Il mange __ pomme.|une|un,des,le|He is eating an apple.', 'Elle a __ stylos.|des|un,une,le|She has pens.']],
+    ['être', ['Je __ content.|suis|es,est,sont|I am happy.', 'Tu __ mon ami.|es|suis,est,sommes|You are my friend.', 'Il __ grand.|est|suis,es,sont|He is tall.',
+      'Nous __ à l\'école.|sommes|êtes,sont,est|We are at school.', 'Vous __ en retard.|êtes|sommes,sont,es|You are late.', 'Elles __ petites.|sont|est,sommes,êtes|They are small.']],
+    ['avoir', ['J\'__ un chat.|ai|as,a,ont|I have a cat.', 'Tu __ un vélo.|as|ai,a,avez|You have a bicycle.', 'Elle __ dix ans.|a|ai,as,ont|She is ten years old.',
+      'Nous __ une maison.|avons|avez,ont,a|We have a house.', 'Vous __ des livres.|avez|avons,ont,as|You have books.', 'Ils __ faim.|ont|a,avons,avez|They are hungry.']],
+    ['-er', ['Je __ français.|parle|parles,parlons,parlez|I speak French.', 'Tu __ au football.|joues|joue,jouons,jouez|You play football.', 'Il __ le chocolat.|aime|aimes,aimons,aiment|He likes chocolate.',
+      'Nous __ une pomme.|mangeons|mangez,mangent,mange|We are eating an apple.', 'Vous __ bien.|chantez|chantons,chantent,chante|You sing well.', 'Elles __ dans le parc.|jouent|joue,jouons,jouez|They play in the park.']],
+    ['mon ma mes', ['C\'est __ père.|mon|ma,mes,une|This is my father.', 'C\'est __ mère.|ma|mon,mes,un|This is my mother.', 'Ce sont __ amis.|mes|mon,ma,un|These are my friends.',
+      'Où est __ sac ?|mon|ma,mes,une|Where is my bag?', 'Voici __ sœur.|ma|mon,mes,un|Here is my sister.', 'J\'aime __ parents.|mes|mon,ma,un|I love my parents.']],
+    ['petit petite', ['Le chat est __.|petit|petite,petits,petites|The cat is small.', 'La fille est __.|grande|grand,grands,grandes|The girl is tall.', 'Les garçons sont __.|contents|content,contente,contentes|The boys are happy.',
+      'Les fleurs sont __.|belles|beau,belle,beaux|The flowers are beautiful.', 'La pomme est __.|verte|vert,verts,vertes|The apple is green.', 'Le livre est __.|noir|noire,noirs,noires|The book is black.']],
+    ['ne … pas', ['Je ne suis __ fatigué.|pas|ne,non,et|I am not tired.', 'Il __ mange pas.|ne|pas,non,n\'|He is not eating.', 'Elle __aime pas le lait.|n\'|ne,pas,non|She does not like milk.',
+      'Nous ne jouons __.|pas|ne,non,et|We are not playing.', 'Tu __ parles pas anglais.|ne|n\',pas,non|You do not speak English.']],
+  ],
 };
 const DIGITS = { hi: '०१२३४५६७८९', kn: '೦೧೨೩೪೫೬೭೮೯' };
 // the classes a language has, as class numbers from 0
@@ -504,6 +648,7 @@ export function rowsOf(lang, cls = 0) {
   if (ROWS[key]) return ROWS[key];
   if (cls === 0) return (ROWS[key] = [...LANGS[lang].rows, ...VOWELS[lang]]);
   if (cls === 2) return (ROWS[key] = JOINED[lang]);
+  if (cls === 1 && ACCENTS[lang]) return (ROWS[key] = ACCENTS[lang]);
   if (cls === 5) { // sentences: the item's letter (ch) is the whole sentence; ans is the word left out of `blank`
     return (ROWS[key] = (SENTENCES[lang] || []).map(([name, list]) => [name, list.map(t => {
       const [blank, ans, wrong, m] = t.split('|');
@@ -514,14 +659,14 @@ export function rowsOf(lang, cls = 0) {
     const words = NUMBERS[lang] || [], rows = [];
     for (let k = 0; k < words.length; k += 10) {
       rows.push([`${k + 1}–${Math.min(k + 10, words.length)}`, words.slice(k, k + 10).map((w, j) => {
-        const n = k + j + 1, r = translit(lang, w), own = String(n).replace(/\d/g, d => DIGITS[lang][d]);
-        return { ch: w, r, w, wr: r, e: `${n} · ${own}`, m: `number ${n}`, num: n };
+        const n = k + j + 1, r = translit(lang, w), own = DIGITS[lang] ? String(n).replace(/\d/g, d => DIGITS[lang][d]) : '';
+        return { ch: w, r, w, wr: r, e: own ? `${n} · ${own}` : String(n), m: `number ${n}`, num: n };
       })]);
     }
     return (ROWS[key] = rows);
   }
   if (cls === 3) { // words: the row is named by its sign on क / ಕ; an item's letter (ch) is the whole word
-    return (ROWS[key] = WORD_ROWS[lang].map(([sign, spec]) => [(lang === 'kn' ? 'ಕ' : 'क') + sign, spec.split(' ').map(t => {
+    return (ROWS[key] = WORD_ROWS[lang].map(([sign, spec]) => [LANGS[lang].latin ? sign : (lang === 'kn' ? 'ಕ' : 'क') + sign, spec.split(' ').map(t => {
       const [w, e, ...m] = t.split(':'), r = translit(lang, w);
       return { ch: w, r, sign, ...(e ? { w, wr: r, e, m: (m[0] || '').replace(/_/g, ' ') } : {}) };
     })]));
@@ -961,11 +1106,11 @@ export function viewFor(s, pid, online) {
       const word = q.kind === 'gap' ? q.w : A.w || '';
       const ask = q.kind === 'gap' ? 'gap' : askOf(A, cls);
       const isPic = word === A.w;
-      const hint = cls === 5 ? A.m : cls >= 3 ? A.r : romanOf(lang, word);
+      const hint = cls === 5 ? A.m : cls >= 3 ? A.r || A.m : romanOf(lang, word);
       return {
         n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
         opts: q.texts || q.opts.map(i => L[i].ch),
-        ...(q.kind === 'hear' ? { say: A.ch, roman: A.r }
+        ...(q.kind === 'hear' ? { say: A.say || A.ch, roman: A.r || A.m || '' }
           : { ask, ...(q.kind === 'picture' || isPic ? { e: A.e, m: A.m } : {}),
             ...(ask === 'has' || ask === 'gap' ? { blank: q.blank || blankWord(word, A.ch), ...(cls === 5 ? {} : { say: word }), hint } : {}) }),
         ...(show ? { right: q.ans != null ? q.ans : q.opts.indexOf(q.a), word: cls >= 3 ? '' : q.kind === 'hear' ? A.w || '' : word,

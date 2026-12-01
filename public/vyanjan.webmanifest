@@ -1,7 +1,7 @@
 {
   "name": "Vyanjan",
   "short_name": "Vyanjan",
-  "description": "Learn the Hindi and Kannada letters: hear them, match pictures, trace them, or quiz a whole class.",
+  "description": "Learn Hindi, Kannada and French letters and words: hear them, match pictures, trace them, or quiz a whole class.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

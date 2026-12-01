@@ -43,6 +43,25 @@ class and course on the left; letters, activities and the class room on the righ
 Memory pairs is four across and the Trace pad grows with the screen height. Phones and upright tablets are unchanged.
 Only Vyanjan does this: the other games stay phone-shaped. Test: `tests/ui_vyanjan_desktop.py`.
 
+## French (the third language)
+Added 2 Dec 2026 at the owner's request, for a school student. **Standard beginner content, not from a textbook**
+(the owner said to start without the student's book): line the words and lessons up with the book when we have it,
+and have a French teacher check it. `latin: true` in `LANGS.fr` marks a language written in English letters: no
+transliteration (`r` is empty for words; the English meaning is shown where the reading would be), and Classes 2
+and 3 mean something else.
+
+| Class | French | Items | Notes |
+|---|---|---|---|
+| 1 | Alphabet | a to z, five rows, a picture word each (avion, ballon … zèbre) | `r` is the letter's French name in English spelling (ah, bay, say …) for phones with no French voice |
+| 2 | Accents | é è ê ë · à â ç · î ï ô ù û œ (`ACCENTS`) | a sound question reads out the accent's name ("e accent grave"), because è and ê sound alike (`say`) |
+| 3 | Sons (letter groups) | ou oi ai eu eau · an on in ui ill · ch gn qu ph (`JOINED.fr`) | a sound question reads out the picture word (loup, chat); each word has only one of the class's groups |
+| 4 | Mots | 73 words in eight topics: Animaux, Nourriture, Famille, École, Couleurs, Corps, Maison, Nature | Fill the gap leaves out the word's first vowel (p__in: a, e, i or u?) |
+| 5 | Nombres | 1-50, with hyphens all through (vingt-et-un, the 1990 spelling) | the picture is the number |
+| 6 | Phrases | 49 sentences in eight rows: le la les l' · un une des · être · avoir · -er verbs · mon ma mes · adjective endings · ne … pas | our own sentences |
+
+The French voice is the phone's `fr-FR` voice. The letters use the same font as Hindi's (Baloo 2 has the Latin letters).
+Test: `tests/ui_vyanjan_french.py`.
+
 ## Classes
 The tab has six classes (Kannada has five), chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 

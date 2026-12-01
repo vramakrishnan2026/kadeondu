@@ -23,12 +23,12 @@ window.GAME_CONFIG = {
     // Poker School: lessons, drills and practice tables for Texas Hold'em, by level. Play chips only.
     // (The id 'poker' is what the room server knows it by: don't change it. Lessons are in poker-learn.js.)
     { id: 'poker', label: 'Poker School', ready: true, tagline: "Learn Texas Hold'em at your own level. Lessons, drills and practice tables with play chips." },
-    // Vyanjan: learn the Hindi and Kannada consonants. Practice on your own, or a class room where everyone answers together.
+    // Vyanjan: learn the Hindi and Kannada consonants (and French, added later). Practice on your own, or a class room where everyone answers together.
     // (The id 'vyanjan' is what the room server knows it by: don't change it. Letters and picture words are in shared/vyanjan.js.)
     // Geechu ("scribble" in Kannada): one player draws a word, the others race to guess it. 2 to 8 players.
     // (The id 'geechu' is what the room server knows it by: don't change it. Words and rules are in shared/geechu.js.)
     { id: 'geechu', label: 'Geechu', ready: true, tagline: 'Draw it, guess it. One player draws a word and everyone else races to guess. 2 to 8 players.' },
-    { id: 'vyanjan', label: 'Vyanjan', ready: true, tagline: 'Learn the Hindi and Kannada letters: hear them, match pictures, trace them, play memory, or quiz a whole class.' },
+    { id: 'vyanjan', label: 'Vyanjan', ready: true, tagline: 'Learn Hindi, Kannada and French letters and words: hear them, match pictures, trace them, play memory, or quiz a whole class.' },
   ],
 
   // The custom Wild +4 effect (photo + laugh). SWITCHED OFF at the owner's request (Nov 2026):

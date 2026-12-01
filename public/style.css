@@ -1179,3 +1179,6 @@ body.lefty #geechu.with-chat .gc-feed { padding-right: 0; padding-left: 46px; }
   #vyanjan .vy-mem { grid-template-columns: repeat(4, 1fr); max-width: min(680px, calc((100dvh - 250px) / 0.96)); }
   #vyroom .vr-wrap { max-width: 760px; }
 }
+
+/* Vyanjan: three languages */
+.vy-langs { grid-template-columns: repeat(3, 1fr); }
