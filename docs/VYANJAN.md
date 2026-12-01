@@ -16,6 +16,21 @@ and the phone) and `public/vyanjan.js` (the screens, `window.KOVyanjan`).
   word starts with its plain letter and that no picture is used twice in a language. The word list was written by Claude
   and should be checked by a teacher.
 
+## Classes
+The tab has three classes, chosen with the **Class** buttons above the letter rows (and in the class-room settings):
+
+| Class | Hindi | Kannada | Rows | Picture question |
+|---|---|---|---|---|
+| 1 | व्यंजन (36) | ವ್ಯಂಜನ (34) | the vargas above | the word starts with the letter |
+| 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
+| 3 | संयुक्ताक्षर: 15 (doubled, then mixed) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
+
+Why: NCERT's Class 1 Hindi book (Sarangi) teaches all the consonants क to ज्ञ in Class 1, so the consonants alone would all be Class 1.
+The owner chose to grow the tab by class instead. **The split is our reading of the usual teaching order, not taken from
+the NCERT or Karnataka textbooks** (the owner's share.google links to them could not be opened): a teacher should check it.
+Class 2 and 3 words are in `SIGN_WORDS` and `JOINED` in `shared/vyanjan.js`. Stars are kept per class (`lang:c2:set:act`;
+Class 1 keeps the older `lang:set:act` keys), and the chosen class in `ko-vy-cls`.
+
 ## Practice (on the phone, no server)
 | Activity | What happens | Stars |
 |---|---|---|
@@ -39,7 +54,7 @@ checks that the child followed the letter shown; it is not handwriting recogniti
 tab says so, the 🔊 buttons are hidden and the sound is written instead ("ka"). Nothing is recorded or sent.
 
 ## Class room (room server, game id `vyanjan`)
-- Host settings: language, letters (a row or all), questions (sounds and pictures / sounds / pictures), 5/10/15/20
+- Host settings: language, class (1–3), letters (a row or all), questions (sounds and pictures / sounds / pictures), 5/10/15/20
   questions, 10/15/20/30 s each, private, reactions. No computer players, no turn timer, up to 60 players.
 - Everyone gets the same question. When all players have answered, or the time is up, the answer shows for 3.5 s, then
   the next question. Right answer: 100 points + up to 50 for speed. Host buttons: **Show answer / Next ›**, **End quiz**,

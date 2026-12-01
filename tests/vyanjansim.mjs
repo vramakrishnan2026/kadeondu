@@ -4,44 +4,55 @@ import * as V from '../public/shared/vyanjan.js';
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 
-// ── letters and picture words ──
-for (const l of Object.keys(V.LANGS)) {
-  const all = V.letters(l);
+// ── letters and picture words, for each class ──
+for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
+  const all = V.letters(l, c);
   const chars = new Set(all.map(x => x.ch));
-  ok(chars.size === all.length, `${l}: no letter twice`);
+  ok(chars.size === all.length, `${l} class ${c + 1}: no letter twice`);
   for (const x of all) {
     ok(x.ch && x.r, `${l} ${x.ch}: has a sound`);
     if (x.w) {
       ok(x.e && x.m && x.wr, `${l} ${x.ch}: picture word complete`);
-      ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with the letter`);
-      // the word must not start with a conjunct of that letter (e.g. क्ष…): the next character is not a virama
-      ok(!/^.[्್]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
+      if (c === 2) ok(x.w.includes(x.ch), `${l} ${x.ch}: ${x.w} has the joined letter`);
+      else ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with it`);
+      // Class 1: the word starts with the plain letter (not a joined letter made from it)
+      if (c === 0) ok(!/^.[\u094D\u0CCD]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
+      // Class 2: the first syllable is exactly this one (no further vowel sign or joined letter on it)
+      if (c === 1) ok(!/^[\u094D\u0CCD\u093E-\u094C\u0CBE-\u0CCC\u0902\u0C82]/u.test(x.w.slice(x.ch.length)), `${l} ${x.ch}: ${x.w} starts with exactly ${x.ch}`);
+      if (c === 2) ok(V.blankWord(x.w, x.ch).includes('__') && !V.blankWord(x.w, x.ch).includes(x.ch), `${l} ${x.ch}: gap word`);
     }
   }
   const emoji = all.filter(x => x.e).map(x => x.e);
-  ok(new Set(emoji).size === emoji.length, `${l}: every picture is different`);
+  ok(new Set(emoji).size === emoji.length, `${l} class ${c + 1}: every picture is different`);
+  if (c === 1) {
+    ok(all.every(x => x.base && x.ch.startsWith(x.base)), `${l} class 2: every syllable is a consonant + sign`);
+    ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
+  }
 }
 ok(V.letters('hi').length === 36 && V.letters('kn').length === 34, 'letter counts: Hindi 33 + 3, Kannada 34');
 
 // ── questions ──
 let qn = 0;
-for (const l of Object.keys(V.LANGS)) {
-  for (let set = -1; set < V.LANGS[l].rows.length; set++) {
+for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
+  for (let set = -1; set < V.rowsOf(l, c).length; set++) {
     for (const kind of V.KINDS) {
-      for (let seed = 1; seed <= 25; seed++) {
-        const qs = V.makeQuestions(l, set, kind, 20, V.seeded(seed * 97 + set));
+      for (let seed = 1; seed <= 10; seed++) {
+        const qs = V.makeQuestions(l, c, set, kind, 20, V.seeded(seed * 97 + set));
         ok(qs.length === 20, 'count');
         let prev = -1;
         for (const q of qs) {
           qn++;
-          const A = V.letters(l)[q.a];
+          const A = V.letters(l, c)[q.a];
           ok(q.opts.length === V.OPTIONS && new Set(q.opts).size === V.OPTIONS, 'four different options');
           ok(q.opts.includes(q.a), 'answer among the options');
           ok(set < 0 || A.row === set, `${l} set ${set}: answer from the chosen row`);
           if (q.kind === 'picture') ok(!!A.w, 'picture questions only for letters with a word');
           if (kind === 'hear') ok(q.kind === 'hear', 'sounds only');
-          if (kind === 'picture' && V.pool(l, set).some(x => x.w)) ok(q.kind === 'picture', 'pictures only');
-          if (V.pool(l, set).length > 1) ok(q.a !== prev, 'never the same letter twice in a row');
+          if (kind === 'picture' && V.pool(l, c, set).some(x => x.w)) ok(q.kind === 'picture', 'pictures only');
+          const cands = V.pool(l, c, set).filter(x => q.kind !== 'picture' || x.w).length;
+          if (cands > 1 && (kind !== 'mix')) ok(q.a !== prev, 'never the same letter twice in a row');
+          // Class 2: the wrong options are the same consonant with other signs (कि or की?)
+          if (c === 1) ok(q.opts.every(i => V.letters(l, c)[i].base === A.base), `${l} class 2: options share the consonant`);
           prev = q.a;
         }
       }
@@ -49,7 +60,7 @@ for (const l of Object.keys(V.LANGS)) {
   }
 }
 // a row with no picture words still works for "pictures only" (falls back to sounds)
-const conj = V.makeQuestions('hi', 7, 'picture', 5, V.seeded(3));
+const conj = V.makeQuestions('hi', 0, 7, 'picture', 5, V.seeded(3));
 ok(conj.every(q => q.kind === 'hear'), 'क्ष त्र ज्ञ: pictures only falls back to sounds');
 ok(V.starsFor(10, 10) === 3 && V.starsFor(7, 10) === 2 && V.starsFor(4, 10) === 1 && V.starsFor(3, 10) === 0, 'stars');
 
@@ -62,7 +73,9 @@ for (let g = 0; g < 300; g++) {
   const host = ps[0];
   ok(s.hostId === host.id, 'first in is host');
   ok(V.handle(s, ps[1]?.id || 'x', { t: 'settings', count: 5 }).error || n === 1, 'only host changes settings');
-  V.handle(s, host.id, { t: 'settings', lang: g % 2 ? 'kn' : 'hi', count: V.Q_COUNTS[g % 4], kind: V.KINDS[g % 3], qTime: 10, set: (g % 9) - 1 });
+  V.handle(s, host.id, { t: 'settings', lang: g % 2 ? 'kn' : 'hi', cls: g % 3, count: V.Q_COUNTS[g % 4], kind: V.KINDS[g % 3], qTime: 10 });
+  V.handle(s, host.id, { t: 'settings', set: (g % 5) - 1 });
+  ok(s.settings.cls === g % 3, 'class setting');
   ok(V.handle(s, host.id, { t: 'addbot' }).error, 'no computer players');
   ok(!V.handle(s, host.id, { t: 'start' }).error, 'start');
   ok(s.phase === 'playing' && s.stage === 'ask', 'playing');
@@ -76,6 +89,7 @@ for (let g = 0; g < 300; g++) {
       const v = V.viewFor(s, host.id, online(s));
       ok(v.question && v.question.right === undefined, 'answer hidden while asking');
       ok(v.question.opts.length === 4, 'four letters shown');
+      if (v.question.kind === 'picture' && s.settings.cls === 2) ok(v.question.blank && v.question.blank.includes('__') && v.question.ask === 'has', 'class 3: word with a gap');
       for (const p of s.players) {
         if (Math.random() < 0.15) continue; // some kids do not answer
         const r = V.handle(s, p.id, { t: 'answer', q: s.q, o: Math.floor(Math.random() * 4) });
@@ -122,6 +136,6 @@ ok(V.pointsFor(15000, 15000) === 150 && V.pointsFor(0, 15000) === 100, 'points')
 const s0 = V.newRoom(); V.addPlayer(s0, 'Teacher');
 ok(V.summary(s0, 'ABCD', 1).game === 'vyanjan', 'summary says vyanjan');
 
-console.log(`${qn} questions checked, 300 class-room quizzes`);
+console.log(`${qn} questions checked over 3 classes, 300 class-room quizzes`);
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

@@ -171,7 +171,7 @@ async def main():
         await a.click('#vrAgain'); await a.wait_for_timeout(500)
         for (w,h) in [(320,568),(360,640),(390,780),(412,915),(800,1280)]:
             await s2.set_viewport_size({'width':w,'height':h}); await s2.wait_for_timeout(250)
-            m=await s2.evaluate("() => { const r=e=>e.getBoundingClientRect(); const o=[...document.querySelectorAll('#vrOpts .vy-opt')].map(r); return { scroll: document.documentElement.scrollHeight-innerHeight, side: document.documentElement.scrollWidth-innerWidth, optH: Math.round(Math.min(...o.map(x=>x.height))), bottom: Math.round(Math.max(...o.map(x=>x.bottom))-innerHeight) } }")
+            m=await s2.evaluate("() => { const r=e=>e.getBoundingClientRect(); const o=[...document.querySelectorAll('#vrOpts .vy-opt')].map(r); return { wide: [...document.querySelectorAll('body *')].filter(e=>e.offsetParent && e.getBoundingClientRect().right>innerWidth+0.5 && !e.closest('#chatDrawer, .chat-drawer')).map(e=>e.id||e.className).slice(0,4), scroll: document.documentElement.scrollHeight-innerHeight, side: document.documentElement.scrollWidth-innerWidth, optH: Math.round(Math.min(...o.map(x=>x.height))), bottom: Math.round(Math.max(...o.map(x=>x.bottom))-innerHeight) } }")
             print(f'fit {w}x{h}:', m)
             if (w,h)==(320,568): await s2.screenshot(path='vy12_class_small.png')
             if (w,h)==(800,1280): await s2.screenshot(path='vy13_class_tablet.png')

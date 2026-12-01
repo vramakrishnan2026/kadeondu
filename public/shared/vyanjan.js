@@ -1,4 +1,5 @@
-// Vyanjan: learn the consonants (vyanjan / vyanjanagalu) of Hindi and Kannada.
+// Vyanjan: learn the consonants (vyanjan / vyanjanagalu) of Hindi and Kannada, then vowel signs and joined letters
+// (Classes 1–3, see CLASS_NAMES below).
 // This file holds the letters, the picture words, the question maker, and the rules for a class room
 // (a room where everyone answers the same questions at the same time). The room server and the phones use it.
 //
@@ -132,22 +133,151 @@ export const LANGS = {
   },
 };
 
-// Every letter of a language in order, each with its row number: [{ ...letter, i, row }]
+// ── Classes ──
+// Class 1: the consonants above (NCERT's Class 1 Hindi book, Sarangi, teaches क to ज्ञ in Class 1).
+// Class 2: the vowel signs on a consonant (मात्राएँ / ಕಾಗುಣಿತ): का कि की …, one row per sign.
+// Class 3: joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ): doubled ones, then mixed ones.
+// The split into classes is our reading of the usual order of teaching, not copied from a textbook: a teacher should check it.
+export const CLASS_NAMES = {
+  hi: ['व्यंजन', 'मात्राएँ', 'संयुक्ताक्षर'],
+  kn: ['ವ್ಯಂಜನ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ'],
+  en: ['Consonants', 'Vowel signs', 'Joined letters'],
+};
+export const CLASSES = 3;
+export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
+// what a picture question asks: the first letter of the word (Classes 1–2), or the joined letter inside it (Class 3)
+export const pictureAsk = cls => (cls === 2 ? 'has' : 'start');
+
+// Class 2: vowel signs, and the consonants they are practised on
+const MATRAS = {
+  hi: [['ा', 'ā'], ['ि', 'i'], ['ी', 'ī'], ['ु', 'u'], ['ू', 'ū'], ['ृ', 'ṛ'], ['े', 'e'], ['ै', 'ai'], ['ो', 'o'], ['ौ', 'au'], ['ं', 'aṁ'], ['ः', 'aḥ']],
+  kn: [['ಾ', 'ā'], ['ಿ', 'i'], ['ೀ', 'ī'], ['ು', 'u'], ['ೂ', 'ū'], ['ೃ', 'ṛ'], ['ೆ', 'e'], ['ೇ', 'ē'], ['ೈ', 'ai'], ['ೊ', 'o'], ['ೋ', 'ō'], ['ೌ', 'au'], ['ಂ', 'aṁ'], ['ಃ', 'aḥ']],
+};
+const CORE = {
+  hi: 'क ख ग घ च ज ट ड त थ द न प फ ब भ म र ल स ह'.split(' '),
+  kn: 'ಕ ಗ ಚ ಜ ಟ ಡ ತ ದ ನ ಪ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಸ ಹ'.split(' '),
+};
+const RI_ON = { hi: 'क ग त द न प म स ह'.split(' '), kn: 'ಕ ಗ ತ ದ ನ ಪ ಮ ಸ ಹ'.split(' ') }; // ृ / ೃ only on these
+// picture words for Class 2: [syllable the word starts with, word, in English letters, picture, meaning]
+const SIGN_WORDS = {
+  hi: [
+    ['गा', 'गाय', 'gāy', '🐄', 'cow'], ['ना', 'नाव', 'nāv', '⛵', 'boat'], ['हा', 'हाथी', 'hāthī', '🐘', 'elephant'], ['भा', 'भालू', 'bhālū', '🐻', 'bear'],
+    ['बा', 'बादल', 'bādal', '☁️', 'cloud'], ['ता', 'ताला', 'tālā', '🔒', 'lock'],
+    ['कि', 'किताब', 'kitāb', '📖', 'book'], ['ति', 'तितली', 'titlī', '🦋', 'butterfly'], ['बि', 'बिल्ली', 'billī', '🐈', 'cat'], ['दि', 'दिल', 'dil', '❤️', 'heart'],
+    ['खी', 'खीरा', 'khīrā', '🥒', 'cucumber'], ['ची', 'चीता', 'chītā', '🐆', 'cheetah'], ['ती', 'तीर', 'tīr', '🏹', 'arrow'],
+    ['गु', 'गुलाब', 'gulāb', '🌹', 'rose'], ['कु', 'कुत्ता', 'kuttā', '🐕', 'dog'], ['पु', 'पुल', 'pul', '🌉', 'bridge'], ['सु', 'सुई', 'suī', '🪡', 'needle'],
+    ['फू', 'फूल', 'phūl', '🌸', 'flower'], ['भू', 'भूत', 'bhūt', '👻', 'ghost'], ['सू', 'सूरज', 'sūraj', '☀️', 'sun'],
+    ['मृ', 'मृग', 'mṛg', '🦌', 'deer'],
+    ['से', 'सेब', 'seb', '🍎', 'apple'], ['के', 'केला', 'kelā', '🍌', 'banana'], ['पे', 'पेड़', 'peṛ', '🌳', 'tree'], ['रे', 'रेल', 'rel', '🚆', 'train'],
+    ['बै', 'बैल', 'bail', '🐂', 'ox'], ['थै', 'थैला', 'thailā', '👜', 'bag'], ['पै', 'पैसा', 'paisā', '💰', 'money'],
+    ['मो', 'मोर', 'mor', '🦚', 'peacock'], ['तो', 'तोता', 'totā', '🦜', 'parrot'], ['घो', 'घोड़ा', 'ghoṛā', '🐎', 'horse'], ['रो', 'रोटी', 'roṭī', '🫓', 'roti'],
+    ['पौ', 'पौधा', 'paudhā', '🪴', 'plant'], ['सौ', 'सौ', 'sau', '💯', 'hundred'],
+    ['बं', 'बंदर', 'bandar', '🐒', 'monkey'], ['सं', 'संतरा', 'santrā', '🍊', 'orange'],
+  ],
+  kn: [
+    ['ಹಾ', 'ಹಾವು', 'hāvu', '🐍', 'snake'], ['ಕಾ', 'ಕಾರು', 'kāru', '🚗', 'car'], ['ಗಾ', 'ಗಾಳಿಪಟ', 'gāḷipaṭa', '🪁', 'kite'], ['ಬಾ', 'ಬಾಳೆಹಣ್ಣು', 'bāḷehaṇṇu', '🍌', 'banana'],
+    ['ಕಿ', 'ಕಿವಿ', 'kivi', '👂', 'ear'], ['ಗಿ', 'ಗಿಳಿ', 'giḷi', '🦜', 'parrot'], ['ಹಿ', 'ಹಿಮ', 'hima', '❄️', 'snow'],
+    ['ಮೀ', 'ಮೀನು', 'mīnu', '🐟', 'fish'], ['ಬೀ', 'ಬೀಗ', 'bīga', '🔒', 'lock'], ['ಸೀ', 'ಸೀರೆ', 'sīre', '🥻', 'sari'],
+    ['ಕು', 'ಕುದುರೆ', 'kudure', '🐎', 'horse'], ['ಹು', 'ಹುಲಿ', 'huli', '🐅', 'tiger'], ['ಪು', 'ಪುಸ್ತಕ', 'pustaka', '📖', 'book'], ['ಗು', 'ಗುಲಾಬಿ', 'gulābi', '🌹', 'rose'],
+    ['ಹೂ', 'ಹೂವು', 'hūvu', '🌸', 'flower'], ['ಭೂ', 'ಭೂಮಿ', 'bhūmi', '🌍', 'earth'], ['ಸೂ', 'ಸೂರ್ಯ', 'sūrya', '☀️', 'sun'],
+    ['ಕೃ', 'ಕೃಷಿ', 'kṛṣi', '🌾', 'farming'], ['ಮೃ', 'ಮೃಗ', 'mṛga', '🦌', 'deer'],
+    ['ಬೆ', 'ಬೆಕ್ಕು', 'bekku', '🐈', 'cat'], ['ಮೆ', 'ಮೆಣಸಿನಕಾಯಿ', 'meṇasinakāyi', '🌶️', 'chilli'],
+    ['ಸೇ', 'ಸೇಬು', 'sēbu', '🍎', 'apple'], ['ಮೇ', 'ಮೇಕೆ', 'mēke', '🐐', 'goat'], ['ದೇ', 'ದೇವಸ್ಥಾನ', 'dēvasthāna', '🛕', 'temple'],
+    ['ಕೈ', 'ಕೈ', 'kai', '✋', 'hand'], ['ರೈ', 'ರೈಲು', 'railu', '🚂', 'train'], ['ಬೈ', 'ಬೈಸಿಕಲ್', 'baisikal', '🚲', 'bicycle'],
+    ['ಕೊ', 'ಕೊಡೆ', 'koḍe', '☂️', 'umbrella'], ['ಮೊ', 'ಮೊಸಳೆ', 'mosaḷe', '🐊', 'crocodile'],
+    ['ಕೋ', 'ಕೋತಿ', 'kōti', '🐒', 'monkey'], ['ದೋ', 'ದೋಣಿ', 'dōṇi', '🚣', 'boat'],
+    ['ಶಂ', 'ಶಂಖ', 'shankha', '🐚', 'conch'], ['ಚಂ', 'ಚಂದ್ರ', 'chandra', '🌙', 'moon'], ['ಗಂ', 'ಗಂಟೆ', 'gaṇṭe', '🔔', 'bell'], ['ಹಂ', 'ಹಂಸ', 'hamsa', '🦢', 'swan'],
+  ],
+};
+// Class 3: joined letters, each with a word that has it inside (w), when there is a good one
+const JOINED = {
+  hi: [
+    ['दोहरे अक्षर', [
+      { ch: 'क्क', r: 'kka', w: 'मक्का', wr: 'makkā', e: '🌽', m: 'maize' },
+      { ch: 'च्च', r: 'chcha', w: 'बच्चा', wr: 'bachchā', e: '👶', m: 'child' },
+      { ch: 'त्त', r: 'tta', w: 'पत्ता', wr: 'pattā', e: '🍃', m: 'leaf' },
+      { ch: 'द्द', r: 'dda', w: 'गद्दा', wr: 'gaddā', e: '🛏️', m: 'mattress' },
+      { ch: 'ल्ल', r: 'lla', w: 'बिल्ली', wr: 'billī', e: '🐈', m: 'cat' },
+      { ch: 'ब्ब', r: 'bba', w: 'डिब्बा', wr: 'ḍibbā', e: '📦', m: 'box' },
+      { ch: 'म्म', r: 'mma', w: 'चम्मच', wr: 'chammach', e: '🥄', m: 'spoon' },
+    ]],
+    ['मिले अक्षर', [
+      { ch: 'क्ष', r: 'kṣha', w: 'पक्षी', wr: 'pakṣhī', e: '🐦', m: 'bird' },
+      { ch: 'त्र', r: 'tra', w: 'त्रिशूल', wr: 'triśūl', e: '🔱', m: 'trident' },
+      { ch: 'ज्ञ', r: 'gya' },
+      { ch: 'श्र', r: 'shra', w: 'श्रमिक', wr: 'shramik', e: '👷', m: 'worker' },
+      { ch: 'स्त', r: 'sta', w: 'बस्ता', wr: 'bastā', e: '🎒', m: 'school bag' },
+      { ch: 'स्क', r: 'ska', w: 'स्कूल', wr: 'skūl', e: '🏫', m: 'school' },
+      { ch: 'प्र', r: 'pra', w: 'प्रकाश', wr: 'prakāsh', e: '💡', m: 'light' },
+      { ch: 'क्र', r: 'kra', w: 'क्रिकेट', wr: 'kriket', e: '🏏', m: 'cricket' },
+    ]],
+  ],
+  kn: [
+    ['ಒಂದೇ ಅಕ್ಷರದ ಒತ್ತು', [
+      { ch: 'ಕ್ಕ', r: 'kka', w: 'ಬೆಕ್ಕು', wr: 'bekku', e: '🐈', m: 'cat' },
+      { ch: 'ಗ್ಗ', r: 'gga', w: 'ಹಗ್ಗ', wr: 'hagga', e: '🪢', m: 'rope' },
+      { ch: 'ಟ್ಟ', r: 'ṭṭa', w: 'ಬೆಟ್ಟ', wr: 'beṭṭa', e: '⛰️', m: 'hill' },
+      { ch: 'ಡ್ಡ', r: 'ḍḍa', w: 'ಗಡ್ಡ', wr: 'gaḍḍa', e: '🧔', m: 'beard' },
+      { ch: 'ಣ್ಣ', r: 'ṇṇa', w: 'ಕಣ್ಣು', wr: 'kaṇṇu', e: '👁️', m: 'eye' },
+      { ch: 'ತ್ತ', r: 'tta', w: 'ಹತ್ತು', wr: 'hattu', e: '🔟', m: 'ten' },
+      { ch: 'ನ್ನ', r: 'nna', w: 'ಕನ್ನಡಿ', wr: 'kannaḍi', e: '🪞', m: 'mirror' },
+      { ch: 'ಪ್ಪ', r: 'ppa', w: 'ಕಪ್ಪೆ', wr: 'kappe', e: '🐸', m: 'frog' },
+      { ch: 'ಬ್ಬ', r: 'bba', w: 'ಡಬ್ಬ', wr: 'ḍabba', e: '📦', m: 'box' },
+      { ch: 'ಮ್ಮ', r: 'mma', w: 'ಅಮ್ಮ', wr: 'amma', e: '👩', m: 'mother' },
+      { ch: 'ಲ್ಲ', r: 'lla', w: 'ಹಲ್ಲು', wr: 'hallu', e: '🦷', m: 'tooth' },
+      { ch: 'ಳ್ಳ', r: 'ḷḷa', w: 'ಬಳ್ಳಿ', wr: 'baḷḷi', e: '🌿', m: 'creeper' },
+    ]],
+    ['ಬೇರೆ ಅಕ್ಷರದ ಒತ್ತು', [
+      { ch: 'ಕ್ಷ', r: 'kṣa', w: 'ಪಕ್ಷಿ', wr: 'pakṣi', e: '🐦', m: 'bird' },
+      { ch: 'ಜ್ಞ', r: 'jña' },
+      { ch: 'ಸ್ತ', r: 'sta', w: 'ಪುಸ್ತಕ', wr: 'pustaka', e: '📖', m: 'book' },
+      { ch: 'ತ್ರ', r: 'tra', w: 'ಚಿತ್ರ', wr: 'chitra', e: '🖼️', m: 'picture' },
+      { ch: 'ದ್ರ', r: 'dra', w: 'ಚಂದ್ರ', wr: 'chandra', e: '🌙', m: 'moon' },
+      { ch: 'ರ್ಯ', r: 'rya', w: 'ಸೂರ್ಯ', wr: 'sūrya', e: '☀️', m: 'sun' },
+    ]],
+  ],
+};
+
+// The rows of a class: [[row name, [items]]]
+const ROWS = {};
+export function rowsOf(lang, cls = 0) {
+  lang = langOf(lang); cls = clsOf(cls);
+  const key = lang + cls;
+  if (ROWS[key]) return ROWS[key];
+  if (cls === 0) return (ROWS[key] = LANGS[lang].rows);
+  if (cls === 2) return (ROWS[key] = JOINED[lang]);
+  // Class 2: one row per vowel sign, on the core consonants
+  const cons = Object.fromEntries(LANGS[lang].rows.flatMap(([, l]) => l).map(x => [x.ch, x.r.replace(/a$/, '')]));
+  const words = Object.fromEntries(SIGN_WORDS[lang].map(([syl, w, wr, e, m]) => [syl, { w, wr, e, m }]));
+  const ri = MATRAS[lang][5][0];
+  return (ROWS[key] = MATRAS[lang].map(([sign, v]) => {
+    const list = CORE[lang].filter(c => sign !== ri || RI_ON[lang].includes(c)).map(c => {
+      const ch = c + sign;
+      return { ch, r: cons[c] + v, base: c, ...(words[ch] || {}) };
+    });
+    return [(lang === 'kn' ? 'ಕ' : 'क') + sign, list];
+  }));
+}
+// Every letter (or syllable) of a class in order, each with its row number: [{ ...letter, i, row }]
 const FLAT = {};
-export function letters(lang) {
-  if (!FLAT[lang]) {
-    const L = LANGS[lang] || LANGS.hi;
-    FLAT[lang] = L.rows.flatMap(([, list], row) => list.map(x => ({ ...x, row })));
-    FLAT[lang].forEach((x, i) => (x.i = i));
+export function letters(lang, cls = 0) {
+  lang = langOf(lang); cls = clsOf(cls);
+  const key = lang + cls;
+  if (!FLAT[key]) {
+    FLAT[key] = rowsOf(lang, cls).flatMap(([, list], row) => list.map(x => ({ ...x, row })));
+    FLAT[key].forEach((x, i) => (x.i = i));
   }
-  return FLAT[lang];
+  return FLAT[key];
 }
-export const langOf = l => (LANGS[l] ? l : 'hi');
+export function langOf(l) { return LANGS[l] ? l : 'hi'; }
 // the letters of one row (set = row number), or all of them (set = -1)
-export function pool(lang, set) {
-  const all = letters(lang);
-  return set >= 0 && set < LANGS[langOf(lang)].rows.length ? all.filter(x => x.row === set) : all;
+export function pool(lang, cls, set) {
+  const all = letters(lang, cls);
+  return set >= 0 && set < rowsOf(lang, cls).length ? all.filter(x => x.row === set) : all;
 }
+// a Class 3 picture question shows the word with the joined letter left out, together with any vowel sign on it
+// (a sign left on its own would show as a dotted circle): पक्षी → प__, ಬೆಕ್ಕು → ಬೆ__, ಚಂದ್ರ → ಚಂ__
+export const blankWord = (w, ch) => (w ? w.replace(new RegExp(ch + '[\\u0900-\\u0903\\u093A-\\u094F\\u0C80-\\u0C83\\u0CBC-\\u0CD6]*'), '__') : '');
 
 // ── Random numbers: crypto in the browser and on the server, or a seeded one for tests ──
 function cryptoRand() {
@@ -175,10 +305,10 @@ export function randomId(len = 16) {
 // kind 'hear': the phone says a letter, pick it from four. kind 'picture': a picture, pick the letter its word starts with.
 // Returns [{ kind, a (letter index), opts: [letter indexes, the answer among them] }]. Wrong options come from the
 // same row when they can (look-alike sounds are the useful practice), topped up from the rest of the language.
-export function makeQuestions(lang, set, kind, n, rand = cryptoRand) {
-  lang = langOf(lang);
-  const all = letters(lang);
-  const base = pool(lang, set);
+export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
+  lang = langOf(lang); cls = clsOf(cls);
+  const all = letters(lang, cls);
+  const base = pool(lang, cls, set);
   const out = [];
   let last = -1, bag = [];
   for (let k = 0; k < n; k++) {
@@ -194,9 +324,11 @@ export function makeQuestions(lang, set, kind, n, rand = cryptoRand) {
     if (pick < 0) pick = 0;
     const a = bag.splice(pick, 1)[0];
     last = a.i;
-    const same = shuffle(all.filter(x => x.row === a.row && x.i !== a.i), rand);
-    const rest = shuffle(all.filter(x => x.row !== a.row), rand);
-    const wrong = [...same.slice(0, 2), ...rest].slice(0, OPTIONS - 1);
+    // Class 2: the same consonant with other vowel signs (की or कि?). Otherwise: two from the same row, then any.
+    const sameBase = a.base ? shuffle(all.filter(x => x.base === a.base && x.i !== a.i), rand) : [];
+    const same = shuffle(all.filter(x => x.row === a.row && x.i !== a.i && !sameBase.includes(x)), rand);
+    const rest = shuffle(all.filter(x => x.row !== a.row && !sameBase.includes(x)), rand);
+    const wrong = (sameBase.length ? [...sameBase, ...same, ...rest] : [...same.slice(0, 2), ...rest]).slice(0, OPTIONS - 1);
     out.push({ kind: qk, a: a.i, opts: shuffle([a, ...wrong], rand).map(x => x.i) });
   }
   return out;
@@ -218,7 +350,7 @@ export function newRoom() {
     players: [],    // { id, token, name, score, right, idle }
     spectators: [], // people who came in during a quiz: they join the next one
     hostId: null,
-    settings: { lang: 'hi', set: -1, kind: 'mix', count: 10, qTime: 15, private: false, reactions: false },
+    settings: { lang: 'hi', cls: 0, set: -1, kind: 'mix', count: 10, qTime: 15, private: false, reactions: false },
     round: 0,
     qs: [],          // the questions of this quiz
     q: 0,            // which one is up
@@ -292,7 +424,7 @@ export function startRound(s) {
   if (!s.players.length) return 'Nobody to play';
   const st = s.settings;
   s.round++;
-  s.qs = makeQuestions(st.lang, st.set, st.kind, st.count);
+  s.qs = makeQuestions(st.lang, st.cls || 0, st.set, st.kind, st.count);
   for (const p of s.players) { p.score = 0; p.right = 0; p.idle = 0; }
   s.phase = 'playing';
   s.lastRound = null;
@@ -347,7 +479,8 @@ function handleInner(s, pid, msg) {
     if (s.phase === 'playing') return { error: 'Change settings between quizzes' };
     const st = s.settings;
     if (msg.lang && LANGS[msg.lang] && msg.lang !== st.lang) { st.lang = msg.lang; st.set = -1; }
-    if (Number.isInteger(msg.set) && msg.set >= -1 && msg.set < LANGS[st.lang].rows.length) st.set = msg.set;
+    if (Number.isInteger(msg.cls) && msg.cls >= 0 && msg.cls < CLASSES && msg.cls !== (st.cls || 0)) { st.cls = msg.cls; st.set = -1; }
+    if (Number.isInteger(msg.set) && msg.set >= -1 && msg.set < rowsOf(st.lang, st.cls || 0).length) st.set = msg.set;
     if (KINDS.includes(msg.kind)) st.kind = msg.kind;
     if (Q_COUNTS.includes(msg.count)) st.count = msg.count;
     if (Q_TIMES.includes(msg.qTime)) st.qTime = msg.qTime;
@@ -417,7 +550,7 @@ export function viewFor(s, pid, online) {
   const playing = s.phase === 'playing';
   const q = playing ? s.qs[s.q] : null;
   const mine = s.ans[pid];
-  const L = letters(s.settings.lang);
+  const L = letters(s.settings.lang, s.settings.cls || 0);
   const show = playing && s.stage === 'show';
   return {
     t: 'state',
@@ -440,7 +573,7 @@ export function viewFor(s, pid, online) {
     question: q ? {
       n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
       opts: q.opts.map(i => L[i].ch),
-      ...(q.kind === 'hear' ? { say: L[q.a].ch, roman: L[q.a].r } : { e: L[q.a].e, m: L[q.a].m }),
+      ...(q.kind === 'hear' ? { say: L[q.a].ch, roman: L[q.a].r } : { e: L[q.a].e, m: L[q.a].m, ask: pictureAsk(s.settings.cls || 0), ...(pictureAsk(s.settings.cls || 0) === 'has' ? { blank: blankWord(L[q.a].w, L[q.a].ch), say: L[q.a].w } : {}) }),
       ...(show ? { right: q.opts.indexOf(q.a), word: L[q.a].w || '', wordRoman: L[q.a].wr || '', letter: L[q.a].ch, roman: L[q.a].r } : {}),
       mine: mine ? mine.o : null,
       ...(show && mine ? { ok: mine.ok, pts: mine.pts } : {}),

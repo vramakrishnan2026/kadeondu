@@ -145,7 +145,9 @@
       const r = $('ludoActions').querySelector('.act-main').getBoundingClientRect();
       tab.style.top = `${Math.max(60, r.top + (r.height - tab.offsetHeight) / 2)}px`;
     } else if (!$('poker').classList.contains('hidden') || !$('carrom').classList.contains('hidden') || !$('vyroom').classList.contains('hidden')) {
-      const r = $(!$('poker').classList.contains('hidden') ? 'pokerActions' : !$('carrom').classList.contains('hidden') ? 'carromActions' : 'vyActions').querySelector('.act-main').getBoundingClientRect();
+      const host = $(!$('poker').classList.contains('hidden') ? 'pokerActions' : !$('carrom').classList.contains('hidden') ? 'carromActions' : 'vyActions');
+      // (a Vyanjan student has no buttons in the top row, which is then hidden: use the whole row of buttons instead)
+      const main = host.querySelector('.act-main'), r = (main.offsetParent ? main : host).getBoundingClientRect();
       tab.style.top = `${Math.max(60, r.top + (r.height - tab.offsetHeight) / 2)}px`;
     } else tab.style.top = '42%';
     $('chatDot').classList.toggle('hidden', !chatUnread);

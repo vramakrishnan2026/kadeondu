@@ -75,3 +75,4 @@
 - Six game tabs now sit in two rows of three on the home screen so every name fits.
 - **Trace check fixed** (owner's screenshot: a rough ख was marked right). It now compares the child's line with the letter's centre line instead of filled area, shows a dotted line to trace along, and shows missed parts in red.
 - **Links that open on a tab:** `?tab=vyanjan` (or `ludo`, `carrom`, `poker`, `ruthless`) opens the home screen on that game. A room link (`?room=`) still takes priority.
+- **Vyanjan Classes 1–3:** Class 1 consonants, Class 2 vowel signs (मात्राएँ / ಕಾಗುಣಿತ), Class 3 joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ), in every practice activity and the class room. Class 3 picture questions show the word with a gap. Fixed: the chat tab sat on top of the question count for students in a Vyanjan class room.

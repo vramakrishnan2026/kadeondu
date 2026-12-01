@@ -11,8 +11,8 @@
   let KO = null, el = null, V = null;
   async function engine() { if (!V) V = await import('./shared/vyanjan.js'); return V; }
 
-  const LANG_KEY = 'ko-vy-lang', SET_KEY = 'ko-vy-set', STARS_KEY = 'ko-vy-stars';
-  let lang = 'hi', set = -1, stars = {};
+  const LANG_KEY = 'ko-vy-lang', CLS_KEY = 'ko-vy-cls', SET_KEY = 'ko-vy-set', STARS_KEY = 'ko-vy-stars';
+  let lang = 'hi', cls = 0, set = -1, stars = {};
   const ACTS = [
     { id: 'hear', ico: '🔊', name: 'Hear & pick', sub: 'Listen, find the letter' },
     { id: 'picture', ico: '🖼️', name: 'Picture match', sub: 'Which letter does it start with?' },
@@ -50,8 +50,16 @@
   }
 
   const font = l => (l === 'kn' ? 'vy-kn' : 'vy-hi'); // CSS class with the right letter font
-  const L = () => V.letters(lang);
-  const starKey = act => `${lang}:${set}:${act}`;
+  const L = () => V.letters(lang, cls);
+  const starKey = act => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`); // (Class 1 keeps the keys from before classes)
+  // the label of a row of letters: its letters (Classes 1 and 3), or the vowel sign on क (Class 2)
+  const rowLabel = (row, c = cls) => (c === 1 ? row[0] : row[1].map(x => x.ch).join(' '));
+  const allLabel = c => ['All letters', 'All signs', 'All joined letters'][c];
+  // what a picture question asks, by class
+  function pictureText(x, c, A) {
+    if (c === 2) return `${cap(x.m)}: which joined letter fills the gap?`;
+    return `${cap(x.m)}: which ${c === 1 ? 'one' : 'letter'} does it start with?`;
+  }
   const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
   // ── Home: language, row of letters, the four activities, and a class room ──
@@ -66,8 +74,17 @@
       b.onclick = () => { lang = id; set = -1; KO.store.set(LANG_KEY, lang); KO.store.set(SET_KEY, set); homeRender(); };
       return b;
     }));
-    const rows = V.LANGS[lang].rows;
-    const chips = [['All letters', -1], ...rows.map(([, list], i) => [list.map(x => x.ch).join(' '), i])];
+    // Class 1 · 2 · 3, each named in the language (व्यंजन, मात्राएँ, संयुक्ताक्षर) with the English underneath
+    $('vyClasses').replaceChildren(...[0, 1, 2].map(c => {
+      const b = el('button', 'vy-cls' + (c === cls ? ' on' : ''));
+      b.type = 'button'; b.dataset.cls = c;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', c === cls ? 'true' : 'false');
+      b.append(el('small', '', `Class ${c + 1}`), el('b', font(lang), V.CLASS_NAMES[lang][c]), el('span', '', V.CLASS_NAMES.en[c]));
+      b.onclick = () => { cls = c; set = -1; KO.store.set(CLS_KEY, cls); KO.store.set(SET_KEY, set); homeRender(); };
+      return b;
+    }));
+    const rows = V.rowsOf(lang, cls);
+    const chips = [[allLabel(cls), -1], ...rows.map((row, i) => [rowLabel(row), i])];
     $('vySets').replaceChildren(...chips.map(([label, i]) => {
       const b = el('button', 'vy-set ' + (i >= 0 ? font(lang) : '') + (i === set ? ' on' : ''), label);
       b.type = 'button';
@@ -111,16 +128,16 @@
     await engine();
     const a = ACTS.find(x => x.id === act);
     if (act === 'trace') {
-      const items = shuffle(V.pool(lang, set)).slice(0, TRACES);
+      const items = shuffle(V.pool(lang, cls, set)).slice(0, TRACES);
       P = { act, items, i: 0, right: 0, tries: 0 };
     } else if (act === 'memory') {
-      let pics = shuffle(V.pool(lang, set).filter(x => x.w));
+      let pics = shuffle(V.pool(lang, cls, set).filter(x => x.w));
       if (pics.length < PAIRS) pics = [...pics, ...shuffle(L().filter(x => x.w && !pics.includes(x)))]; // a short row: topped up from the other rows
       pics = pics.slice(0, PAIRS);
       const cards = shuffle(pics.flatMap(x => [{ x, side: 'letter' }, { x, side: 'pic' }]));
       P = { act, cards, open: [], done: 0, moves: 0, lock: false };
     } else {
-      P = { act, items: V.makeQuestions(lang, set, act, ROUND), i: 0, right: 0, tries: 0 };
+      P = { act, items: V.makeQuestions(lang, cls, set, act, ROUND), i: 0, right: 0, tries: 0 };
     }
     practiceShell(a.name);
     draw();
@@ -160,7 +177,9 @@
         prompt.append(el('p', 'vy-ask', 'Tap the letter that sounds like'), el('div', 'vy-roman', A.r));
       }
     } else {
-      prompt.append(el('div', 'vy-pic', A.e), el('p', 'vy-ask', `${cap(A.m)}: which letter does it start with?`));
+      prompt.append(el('div', 'vy-pic', A.e));
+      if (cls === 2) prompt.append(el('div', 'vy-blank', V.blankWord(A.w, A.ch)));
+      prompt.append(el('p', 'vy-ask', pictureText(A, cls)));
       if (canSpeak(lang)) prompt.append(speakBtn('Hear the word', A.w));
     }
     body.append(prompt);
@@ -515,15 +534,16 @@
     const st = s.settings;
     const LG = V ? V.LANGS : null;
     $('vyLangInput').value = st.lang;
-    fillSets(st.lang, st.set);
+    $('vyClassInput').value = String(st.cls || 0);
+    fillSets(st.lang, st.cls || 0, st.set);
     $('vyKindInput').value = st.kind;
     $('vyCountInput').value = String(st.count);
     $('vyTimeInput').value = String(st.qTime);
     $('privateInput').checked = !!st.private;
     $('reactionsInput').checked = !!st.reactions;
-    const setName = st.set >= 0 && LG ? LG[st.lang].rows[st.set]?.[1].map(x => x.ch).join(' ') : 'all letters';
+    const c = st.cls || 0, setName = V ? (st.set >= 0 ? rowLabel(V.rowsOf(st.lang, c)[st.set] || ['', []], c) : allLabel(c).toLowerCase()) : '';
     const kindName = { mix: 'sounds and pictures', hear: 'sounds', picture: 'pictures' }[st.kind];
-    $('guestSettings').textContent = isHost ? '' : `${LG ? LG[st.lang].label : ''} · ${setName} · ${st.count} questions (${kindName}) · ${st.qTime} s each` +
+    $('guestSettings').textContent = isHost ? '' : `${LG ? LG[st.lang].label : ''} · Class ${c + 1} · ${setName} · ${st.count} questions (${kindName}) · ${st.qTime} s each` +
       (st.reactions ? ' · 😄 reactions on' : '') + (st.private ? ' · 🔒 private room' : '');
     const n = s.players.length;
     $('startBtn').classList.toggle('hidden', !isHost);
@@ -532,13 +552,13 @@
     $('waitHost').classList.toggle('hidden', isHost);
     if (!V) engine().then(() => { if (KO.getS() === s) lobby(s, isHost); }).catch(() => {});
   }
-  function fillSets(l, cur) {
+  function fillSets(l, c, cur) {
     const sel = $('vySetInput');
     if (!V) return;
-    const want = [['-1', 'All letters'], ...V.LANGS[l].rows.map(([, list], i) => [String(i), list.map(x => x.ch).join(' ')])];
-    if (sel.dataset.lang !== l) {
+    const want = [['-1', allLabel(c)], ...V.rowsOf(l, c).map((row, i) => [String(i), rowLabel(row, c)])];
+    if (sel.dataset.key !== l + c) {
       sel.replaceChildren(...want.map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
-      sel.dataset.lang = l;
+      sel.dataset.key = l + c;
     }
     sel.value = String(cur);
   }
@@ -570,7 +590,10 @@
         } else prompt.append(el('div', 'vy-roman', q.roman));
         prompt.append(el('p', 'vy-ask', speak ? 'Tap the letter you hear' : 'Tap the letter that sounds like this'));
       } else {
-        prompt.append(el('div', 'vy-pic', q.e), el('p', 'vy-ask', `${cap(q.m)}: which letter does it start with?`));
+        prompt.append(el('div', 'vy-pic', q.e));
+        if (q.blank) prompt.append(el('div', 'vy-blank', q.blank));
+        prompt.append(el('p', 'vy-ask', pictureText(q, q.ask === 'has' ? 2 : s.settings.cls || 0)));
+        if (q.ask === 'has' && q.say && speak) { const b = el('button', 'vy-say', ''); b.type = 'button'; b.append(el('span', 'vy-say-ico', '🔊'), el('span', '', 'Hear the word')); b.onclick = () => say(q.say, s.settings.lang); prompt.append(b); }
       }
       // say a new sound question once, when it appears
       const key = `${s.round}:${q.n}`;
@@ -649,11 +672,13 @@
     KO = bridge; el = KO.el;
     lang = KO.store.get(LANG_KEY) === 'kn' ? 'kn' : 'hi';
     const sv = KO.store.get(SET_KEY); set = Number.isInteger(sv) ? sv : -1;
+    const cv = KO.store.get(CLS_KEY); cls = [0, 1, 2].includes(cv) ? cv : 0;
     stars = KO.store.get(STARS_KEY) || {};
     $('vyBack').onclick = stopPractice;
     $('vyClassBtn').onclick = () => $('createBtn').click();
     $('vyLangInput').onchange = e => KO.send({ t: 'settings', lang: e.target.value });
     $('vySetInput').onchange = e => KO.send({ t: 'settings', set: Number(e.target.value) });
+    $('vyClassInput').onchange = e => KO.send({ t: 'settings', cls: Number(e.target.value) });
     $('vyKindInput').onchange = e => KO.send({ t: 'settings', kind: e.target.value });
     $('vyCountInput').onchange = e => KO.send({ t: 'settings', count: Number(e.target.value) });
     $('vyTimeInput').onchange = e => KO.send({ t: 'settings', qTime: Number(e.target.value) });
