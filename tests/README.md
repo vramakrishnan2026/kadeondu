@@ -21,7 +21,7 @@ node ruthlesssim.mjs # Ondu Ruthless: each rule as a set piece, 160 computer-onl
 node carromsim.mjs  # Carrom: physics, every rule as a set piece, 96 computer-only games
 node pokersim.mjs   # Poker: hand reading, coach, side pots, 6,000 random hands with chip conservation
 node ludosim.mjs    # Ludo: 576 computer-only games over every mix of house rules, plus set pieces for each rule
-node vyanjansim.mjs  # Vyanjan: letters and picture words for Classes 1–3, 30,600 questions, 300 class-room quizzes
+node vyanjansim.mjs  # Vyanjan: letters and words for Classes 1–3 (Kannada words use only letters taught so far), gap words, 46,400 questions, the course, 300 class-room quizzes
 node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, ties, scoring, late moves, off by default
 ```
 
@@ -41,7 +41,7 @@ node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, tie
 | `ui_poker.py` | Poker School: home tab and levels, a lesson and quiz, every drill, vs computer with coach and review, a friends' table, fit at five screen sizes |
 | `ui_vyanjan.py` | Vyanjan: tab and home, Hear & pick (no-voice fallback), Picture match in Kannada, Trace and its checker, Memory pairs, stars kept, Back button, a class room with three phones, fit at five sizes |
 | `ui_vyanjan_classes.py` | Vyanjan Classes 1–3: Class buttons, Class 2 hear / picture / trace, Class 3 gap words and memory, stars per class, a class room on Class 3 |
-| `ui_vyanjan_course.py` | Vyanjan course: the course card, vowels as lesson 1, Next step on the end screen, ticks on finished rows, a course per class and language |
+| `ui_vyanjan_course.py` | Vyanjan course: the course card, vowels as lesson 1 (Hindi), Next step on the end screen, ticks on finished rows, a course per class and language; Fill the gap in Kannada lesson 1 (options only from that lesson); a picture word with its letter inside shown with a gap; no Fill the gap in Class 2 |
 | `ui_rejoin.py` | coming back to a room (lost saved seat, shared link, reopen) keeps one seat, in all five games |
 | `ui_back.py` | the phone's Back button: pop-ups, chat, lessons, asking before leaving a room, leaving the app only from home |
 | `ui_ludo_voice.py` | voice notes and reactions on the Ludo screen; the buttons row returns to the card game afterwards |

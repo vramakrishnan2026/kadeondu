@@ -15,6 +15,6 @@ working on Vyanjan or a later learning game can build from the real syllabus wit
 |---|---|---|
 | `kannada-second-language.md` | ಕಲಿ ಕನ್ನಡ (Kannada as second language), Classes 1-3 | Class 2 letter lessons 1-11 read. Vowel signs (Class 2) and joined letters (Class 3): contents only |
 | (to do) | Kannada first language, Class 1 | contents only: letters from lesson 8 of Part 1; vowel signs lesson 10 and joined letters lesson 12 of Part 2 |
-| (to do) | Hindi first language (Karnataka), Class 1 | contents only: वर्णमाला p15, letters to p78, संयुक्ताक्षरों का परिचय p79 |
+| `hindi-first-language.md` | Hindi first language (Karnataka), Class 1 Part 1 | all letter pages and the joined-letter list read |
 
 Not on the KTBS site: NCERT's Hindi books for Classes 1-5 (Sarangi, Veena). Hindi as a third language starts in Class 6.

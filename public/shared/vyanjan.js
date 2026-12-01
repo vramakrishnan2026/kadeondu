@@ -1,5 +1,6 @@
 // Vyanjan: learn the consonants (vyanjan / vyanjanagalu) of Hindi and Kannada, then vowel signs and joined letters
-// (Classes 1–3, see CLASS_NAMES below).
+// (Classes 1–3, see CLASS_NAMES below). The letters, their order and the words come from the school textbooks where
+// those have been read: see docs/syllabus/.
 // This file holds the letters, the picture words, the question maker, and the rules for a class room
 // (a room where everyone answers the same questions at the same time). The room server and the phones use it.
 //
@@ -14,169 +15,179 @@ export const MAX_BOTS = 0;          // no computer players in a class room
 export const TURN_TIMES = [];       // (no turn timer: each question has its own time, below)
 export const Q_TIMES = [10, 15, 20, 30];
 export const Q_COUNTS = [5, 10, 15, 20];
-export const KINDS = ['mix', 'hear', 'picture'];
+export const KINDS = ['mix', 'hear', 'picture', 'gap']; // gap: a word with one letter missing (Class 1)
 export const IDLE_KICK = 99;
 export const SHOW_MS = 3500;        // how long the right answer stays up before the next question
 export const OPTIONS = 4;
 const LOG_MAX = 40;
 
 export const LANGS = {
+  // Hindi: the consonants in the usual order (the Karnataka Class 1 Hindi book teaches them in this order too, a page a
+  // letter). The picture word (w) and the other words (x) are that book's words for the letter: see docs/syllabus/.
   hi: {
     name: 'हिन्दी', label: 'Hindi', speech: 'hi-IN', font: 'deva',
     rows: [
       ['क-वर्ग', [
-        { ch: 'क', r: 'ka', w: 'कबूतर', wr: 'kabūtar', e: '🕊️', m: 'pigeon' },
-        { ch: 'ख', r: 'kha', w: 'खरगोश', wr: 'khargosh', e: '🐇', m: 'rabbit' },
-        { ch: 'ग', r: 'ga', w: 'गाय', wr: 'gāy', e: '🐄', m: 'cow' },
-        { ch: 'घ', r: 'gha', w: 'घर', wr: 'ghar', e: '🏠', m: 'house' },
+        { ch: 'क', r: 'ka', w: 'कबूतर', wr: 'kabūtar', e: '🕊️', m: 'pigeon', x: ['कटहल', 'कलम'] },
+        { ch: 'ख', r: 'kha', w: 'खरगोश', wr: 'khargosh', e: '🐇', m: 'rabbit', x: ['खग'] },
+        { ch: 'ग', r: 'ga', w: 'गमला', wr: 'gamlā', e: '🪴', m: 'flower pot', x: ['गदा', 'गगन'] },
+        { ch: 'घ', r: 'gha', w: 'घर', wr: 'ghar', e: '🏠', m: 'house', x: ['घड़ा'] },
         { ch: 'ङ', r: 'ṅa' },
       ]],
       ['च-वर्ग', [
-        { ch: 'च', r: 'cha', w: 'चम्मच', wr: 'chammach', e: '🥄', m: 'spoon' },
-        { ch: 'छ', r: 'chha', w: 'छतरी', wr: 'chhatrī', e: '☂️', m: 'umbrella' },
-        { ch: 'ज', r: 'ja', w: 'जहाज़', wr: 'jahāz', e: '🚢', m: 'ship' },
-        { ch: 'झ', r: 'jha', w: 'झंडा', wr: 'jhanḍā', e: '🚩', m: 'flag' },
+        { ch: 'च', r: 'cha', w: 'चम्मच', wr: 'chammach', e: '🥄', m: 'spoon', x: ['चरखा', 'चटाई'] },
+        { ch: 'छ', r: 'chha', w: 'छतरी', wr: 'chhatrī', e: '☂️', m: 'umbrella', x: ['छत', 'छड़ी'] },
+        { ch: 'ज', r: 'ja', w: 'जहाज़', wr: 'jahāz', e: '🚢', m: 'ship', x: ['जल', 'जवान'] },
+        { ch: 'झ', r: 'jha', w: 'झरना', wr: 'jharnā', e: '🏞️', m: 'waterfall', x: ['झरोखा'] },
         { ch: 'ञ', r: 'ña' },
       ]],
       ['ट-वर्ग', [
-        { ch: 'ट', r: 'ṭa', w: 'टमाटर', wr: 'ṭamāṭar', e: '🍅', m: 'tomato' },
-        { ch: 'ठ', r: 'ṭha' },
-        { ch: 'ड', r: 'ḍa', w: 'डिब्बा', wr: 'ḍibbā', e: '📦', m: 'box' },
-        { ch: 'ढ', r: 'ḍha', w: 'ढोल', wr: 'ḍhol', e: '🥁', m: 'drum' },
-        { ch: 'ण', r: 'ṇa' },
+        { ch: 'ट', r: 'ṭa', w: 'टमाटर', wr: 'ṭamāṭar', e: '🍅', m: 'tomato', x: ['टहनी', 'टब'] },
+        { ch: 'ठ', r: 'ṭha', w: 'ठग', wr: 'ṭhag', e: '🦹', m: 'cheat', x: ['ठठेरा', 'ठप्पा'] },
+        { ch: 'ड', r: 'ḍa', w: 'डमरू', wr: 'ḍamrū', e: '🪘', m: 'hand drum', x: ['डफली', 'डाकिया'] },
+        { ch: 'ढ', r: 'ḍha', w: 'ढाल', wr: 'ḍhāl', e: '🛡️', m: 'shield', x: ['ढक्कन', 'ढोलक'] },
+        { ch: 'ण', r: 'ṇa', w: 'बाण', wr: 'bāṇ', e: '🏹', m: 'arrow', x: ['रण', 'फण'] },
       ]],
       ['त-वर्ग', [
-        { ch: 'त', r: 'ta', w: 'तितली', wr: 'titlī', e: '🦋', m: 'butterfly' },
-        { ch: 'थ', r: 'tha', w: 'थैला', wr: 'thailā', e: '👜', m: 'bag' },
-        { ch: 'द', r: 'da', w: 'दाँत', wr: 'dā̃t', e: '🦷', m: 'tooth' },
-        { ch: 'ध', r: 'dha', w: 'धनुष', wr: 'dhanuṣ', e: '🏹', m: 'bow' },
-        { ch: 'न', r: 'na', w: 'नाव', wr: 'nāv', e: '⛵', m: 'boat' },
+        { ch: 'त', r: 'ta', w: 'तलवार', wr: 'talvār', e: '🗡️', m: 'sword', x: ['तबला', 'तराज़ू'] },
+        { ch: 'थ', r: 'tha', w: 'थर्मामीटर', wr: 'tharmāmīṭar', e: '🌡️', m: 'thermometer', x: ['थरमस'] },
+        { ch: 'द', r: 'da', w: 'दरवाज़ा', wr: 'darvāzā', e: '🚪', m: 'door', x: ['दवात', 'दरिया'] },
+        { ch: 'ध', r: 'dha', w: 'धरती', wr: 'dhartī', e: '🌍', m: 'earth', x: ['धनुष', 'धनिया'] },
+        { ch: 'न', r: 'na', w: 'नल', wr: 'nal', e: '🚰', m: 'tap', x: ['नयन', 'नमक'] },
       ]],
       ['प-वर्ग', [
-        { ch: 'प', r: 'pa', w: 'पतंग', wr: 'patang', e: '🪁', m: 'kite' },
-        { ch: 'फ', r: 'pha', w: 'फूल', wr: 'phūl', e: '🌸', m: 'flower' },
-        { ch: 'ब', r: 'ba', w: 'बकरी', wr: 'bakrī', e: '🐐', m: 'goat' },
-        { ch: 'भ', r: 'bha', w: 'भालू', wr: 'bhālū', e: '🐻', m: 'bear' },
-        { ch: 'म', r: 'ma', w: 'मछली', wr: 'machhlī', e: '🐟', m: 'fish' },
+        { ch: 'प', r: 'pa', w: 'पतंग', wr: 'patang', e: '🪁', m: 'kite', x: ['पग', 'पत्थर'] },
+        { ch: 'फ', r: 'pha', w: 'फल', wr: 'phal', e: '🍎', m: 'fruit', x: ['फसल', 'फलक'] },
+        { ch: 'ब', r: 'ba', w: 'बत्तख', wr: 'battakh', e: '🦆', m: 'duck', x: ['बगीचा', 'बच्चा'] },
+        { ch: 'भ', r: 'bha', w: 'भालू', wr: 'bhālū', e: '🐻', m: 'bear', x: ['भवन', 'भजन'] },
+        { ch: 'म', r: 'ma', w: 'मछली', wr: 'machhlī', e: '🐟', m: 'fish', x: ['मगर', 'मटर'] },
       ]],
       ['य र ल व', [
-        { ch: 'य', r: 'ya', w: 'योग', wr: 'yog', e: '🧘', m: 'yoga' },
-        { ch: 'र', r: 'ra', w: 'रोटी', wr: 'roṭī', e: '🫓', m: 'roti' },
-        { ch: 'ल', r: 'la', w: 'लहसुन', wr: 'lahsun', e: '🧄', m: 'garlic' },
-        { ch: 'व', r: 'va', w: 'विमान', wr: 'vimān', e: '✈️', m: 'aeroplane' },
+        { ch: 'य', r: 'ya', w: 'यात्री', wr: 'yātrī', e: '🧳', m: 'traveller', x: ['यति'] },
+        { ch: 'र', r: 'ra', w: 'रवि', wr: 'ravi', e: '☀️', m: 'sun', x: ['रथ', 'रस्सी'] },
+        { ch: 'ल', r: 'la', w: 'लड़का', wr: 'laṛkā', e: '👦', m: 'boy', x: ['लहसुन', 'लगाम'] },
+        { ch: 'व', r: 'va', w: 'वन', wr: 'van', e: '🌳', m: 'forest', x: ['वधू', 'वटवृक्ष'] },
       ]],
       ['श ष स ह', [
-        { ch: 'श', r: 'sha', w: 'शेर', wr: 'sher', e: '🦁', m: 'lion' },
-        { ch: 'ष', r: 'ṣha' },
-        { ch: 'स', r: 'sa', w: 'सेब', wr: 'seb', e: '🍎', m: 'apple' },
-        { ch: 'ह', r: 'ha', w: 'हाथी', wr: 'hāthī', e: '🐘', m: 'elephant' },
+        { ch: 'श', r: 'sha', w: 'शरबत', wr: 'sharbat', e: '🥤', m: 'sherbet', x: ['शर', 'शहनाई'] },
+        { ch: 'ष', r: 'ṣha', w: 'षट्कोण', wr: 'ṣhaṭkoṇ', e: '⬡', m: 'hexagon', x: ['षडानन'] },
+        { ch: 'स', r: 'sa', w: 'सड़क', wr: 'saṛak', e: '🛣️', m: 'road', x: ['सरोवर', 'सपेरा'] },
+        { ch: 'ह', r: 'ha', w: 'हवाई जहाज़', wr: 'havāī jahāz', e: '✈️', m: 'aeroplane', x: ['हल', 'हथेली'] },
       ]],
-      ['क्ष त्र ज्ञ', [
-        { ch: 'क्ष', r: 'kṣha' },
-        { ch: 'त्र', r: 'tra' },
-        { ch: 'ज्ञ', r: 'gya' },
+      ['क्ष त्र ज्ञ श्र', [
+        { ch: 'क्ष', r: 'kṣha', w: 'क्षत्रिय', wr: 'kṣhatriya', e: '🤴', m: 'warrior king', x: ['नक्षत्र', 'शिक्षक'] },
+        { ch: 'त्र', r: 'tra', w: 'त्रिशूल', wr: 'triśūl', e: '🔱', m: 'trident', x: ['पत्र', 'त्रिकोण'] },
+        { ch: 'ज्ञ', r: 'gya', w: 'यज्ञ', wr: 'yagya', e: '🔥', m: 'sacred fire', x: ['विज्ञान'] },
+        { ch: 'श्र', r: 'shra', w: 'श्रमिक', wr: 'shramik', e: '👷', m: 'worker' },
       ]],
     ],
   },
+  // Kannada: the 11 letter lessons of the Karnataka second-language book (ಕಲಿ ಕನ್ನಡ, Class 2), in the book's order:
+  // 4-5 mixed vowels and consonants a lesson, so that real words can be read from lesson 1. Each row is
+  // [letters as the row's name, letters, the lesson's practice words]. Every word uses only letters taught so far,
+  // and the new letter is often inside the word (ರ**ಸ**), not at the start. See docs/syllabus/kannada-second-language.md.
   kn: {
     name: 'ಕನ್ನಡ', label: 'Kannada', speech: 'kn-IN', font: 'knda',
     rows: [
-      ['ಕ ವರ್ಗ', [
-        { ch: 'ಕ', r: 'ka', w: 'ಕಪ್ಪೆ', wr: 'kappe', e: '🐸', m: 'frog' },
-        { ch: 'ಖ', r: 'kha', w: 'ಖಡ್ಗ', wr: 'khaḍga', e: '🗡️', m: 'sword' },
-        { ch: 'ಗ', r: 'ga', w: 'ಗಡಿಯಾರ', wr: 'gaḍiyāra', e: '⏰', m: 'clock' },
-        { ch: 'ಘ', r: 'gha', w: 'ಘಂಟೆ', wr: 'ghaṇṭe', e: '🔔', m: 'bell' },
-        { ch: 'ಙ', r: 'ṅa' },
-      ]],
-      ['ಚ ವರ್ಗ', [
+      ['ಪಾಠ ೧', [
+        { ch: 'ರ', r: 'ra', w: 'ರಸ', wr: 'rasa', e: '🧃', m: 'juice' },
+        { ch: 'ಗ', r: 'ga', w: 'ಗರಗಸ', wr: 'garagasa', e: '🪚', m: 'saw' },
+        { ch: 'ಸ', r: 'sa', w: 'ಸರ', wr: 'sara', e: '📿', m: 'necklace' },
+        { ch: 'ದ', r: 'da', w: 'ದಸರ', wr: 'dasara', e: '🎉', m: 'Dasara festival' },
+        { ch: 'ಅ', r: 'a', w: 'ಅರಸ', wr: 'arasa', e: '🤴', m: 'king' },
+      ], 'ಅರ ದರ ಸರ ಗರ ರಸ ಸದರ ಅದರ ದರಗ ಸರಸ ಅರಸ ದಸರ ಗರಗಸ ಸರಸರ ಗರಗರ ಅರಸರ'],
+      ['ಪಾಠ ೨', [
+        { ch: 'ಜ', r: 'ja', w: 'ಜನ', wr: 'jana', e: '👥', m: 'people' },
+        { ch: 'ಉ', r: 'u', w: 'ಉರಗ', wr: 'uraga', e: '🐍', m: 'snake' },
+        { ch: 'ಮ', r: 'ma', w: 'ಮರ', wr: 'mara', e: '🌳', m: 'tree' },
+        { ch: 'ಬ', r: 'ba', w: 'ಬನ', wr: 'bana', e: '🌲', m: 'grove' },
+        { ch: 'ನ', r: 'na', w: 'ನಗರ', wr: 'nagara', e: '🏙️', m: 'city' },
+      ], 'ಜನ ಉಮ ಬನ ನಗ ಮನ ಜಮ ಮಜ ದನ ಬರ ನರ ಜಗ ಮಗ ಸಮ ಸಜ ರಜ ಉರಗ ನಗರ ಅಮರ ಉದರ ನಮನ ಮದಗಜ ಮದರಸ ಗಗನ'],
+      ['ಪಾಠ ೩', [
+        { ch: 'ಪ', r: 'pa', w: 'ಪಟ', wr: 'paṭa', e: '🪁', m: 'kite' },
+        { ch: 'ಯ', r: 'ya', w: 'ನಯನ', wr: 'nayana', e: '👁️', m: 'eye' },
+        { ch: 'ವ', r: 'va', w: 'ವನ', wr: 'vana', e: '🏞️', m: 'forest' },
+        { ch: 'ಟ', r: 'ṭa', w: 'ನಟ', wr: 'naṭa', e: '🎭', m: 'actor' },
         { ch: 'ಚ', r: 'cha', w: 'ಚಮಚ', wr: 'chamacha', e: '🥄', m: 'spoon' },
-        { ch: 'ಛ', r: 'chha', w: 'ಛತ್ರಿ', wr: 'chhatri', e: '☂️', m: 'umbrella' },
-        { ch: 'ಜ', r: 'ja', w: 'ಜಿಂಕೆ', wr: 'jinke', e: '🦌', m: 'deer' },
-        { ch: 'ಝ', r: 'jha' },
-        { ch: 'ಞ', r: 'ña' },
-      ]],
-      ['ಟ ವರ್ಗ', [
-        { ch: 'ಟ', r: 'ṭa', w: 'ಟಗರು', wr: 'ṭagaru', e: '🐏', m: 'ram' },
-        { ch: 'ಠ', r: 'ṭha' },
-        { ch: 'ಡ', r: 'ḍa', w: 'ಡಬ್ಬ', wr: 'ḍabba', e: '📦', m: 'box' },
-        { ch: 'ಢ', r: 'ḍha', w: 'ಢಕ್ಕೆ', wr: 'ḍhakke', e: '🥁', m: 'drum' },
+      ], 'ಜಯ ಜಪ ನಟ ಮಯ ಪದ ನಯ ಗಯ ಪಟ ಪಚನ ಉದಯ ನಯನ ವಚನ ಚಮಚ ಟಪಟಪ ಚಟಚಟ ವಟವಟ ಗಟಗಟ ಮಟಮಟ ಪಟಪಟ ಪವನ ಸಮಯ ಜನಮನ'],
+      ['ಪಾಠ ೪', [
+        { ch: 'ಲ', r: 'la', w: 'ಸಲಗ', wr: 'salaga', e: '🐘', m: 'tusker elephant' },
+        { ch: 'ಡ', r: 'ḍa', w: 'ದಡ', wr: 'daḍa', e: '🏖️', m: 'shore' },
+        { ch: 'ಇ', r: 'i', w: 'ಇನ', wr: 'ina', e: '☀️', m: 'sun' },
+        { ch: 'ಊ', r: 'ū', w: 'ಊಟ', wr: 'ūṭa', e: '🍛', m: 'meal' },
+        { ch: 'ಕ', r: 'ka', w: 'ಕದ', wr: 'kada', e: '🚪', m: 'door' },
+      ], 'ಜಲ ಇನ ಊಟ ಕದ ಕಡ ಲವ ಕಚ ಊನ ಲಯ ಕರ ಬಲ ಕದನ ಉದಕ ಕಡಜ ಕಡಗ ಅಗಲ ಕರಗ ಲಕಲಕ ಕಲಕಲ ಕಟಕಟ ಕಲರವ ಉಗಮ ಬಸವ ಗಜ ದಡ ಕಸ ಚರಕ ವದನ ಸಲಗ'],
+      ['ಪಾಠ ೫', [
+        { ch: 'ಎ', r: 'e', w: 'ಎಡ', wr: 'eḍa', e: '⬅️', m: 'left' },
+        { ch: 'ಏ', r: 'ē', w: 'ಏಕ', wr: 'ēka', e: '1️⃣', m: 'one' },
+        { ch: 'ಐ', r: 'ai', w: 'ಐದಳ', wr: 'aidaḷa', e: '🌺', m: 'five-petalled flower' },
+        { ch: 'ತ', r: 'ta', w: 'ತಬಲ', wr: 'tabala', e: '🪘', m: 'tabla' },
+        { ch: 'ಳ', r: 'ḷa', w: 'ಕಳಸ', wr: 'kaḷasa', e: '🏺', m: 'kalasha pot' },
+      ], 'ಏಕ ಏತ ತಡ ತಳ ಎಡ ತನಯ ಕಳಸ ಬಳಪ ತವಕ ಎರಕ ಎಡಚ ತಬಲ ಕಡತ ಕವಳ ಏಕದಳ ಪಳಪಳ ಎಡಬಲ ಪಡವಲ ತರತರ ತಳಮಳ ಕಡಪ ಜಳಕ ಕವನ ಸರಳ ಕಳವಳ ನವರಸ ಸಮಬಲ ಐದಳ'],
+      ['ಪಾಠ ೬', [
+        { ch: 'ಆ', r: 'ā', w: 'ಆಟ', wr: 'āṭa', e: '⚽', m: 'play' },
+        { ch: 'ಈ', r: 'ī', w: 'ಈಚಲ', wr: 'īchala', e: '🌴', m: 'date palm' },
+        { ch: 'ಓ', r: 'ō', w: 'ಓಟ', wr: 'ōṭa', e: '🏃', m: 'running' },
         { ch: 'ಣ', r: 'ṇa' },
-      ]],
-      ['ತ ವರ್ಗ', [
-        { ch: 'ತ', r: 'ta', w: 'ತೆಂಗಿನಕಾಯಿ', wr: 'tenginakāyi', e: '🥥', m: 'coconut' },
-        { ch: 'ಥ', r: 'tha' },
-        { ch: 'ದ', r: 'da', w: 'ದನ', wr: 'dana', e: '🐄', m: 'cow' },
-        { ch: 'ಧ', r: 'dha', w: 'ಧನುಸ್ಸು', wr: 'dhanussu', e: '🏹', m: 'bow' },
-        { ch: 'ನ', r: 'na', w: 'ನವಿಲು', wr: 'navilu', e: '🦚', m: 'peacock' },
-      ]],
-      ['ಪ ವರ್ಗ', [
-        { ch: 'ಪ', r: 'pa', w: 'ಪುಸ್ತಕ', wr: 'pustaka', e: '📖', m: 'book' },
+      ], 'ಆಟ ಆತ ಮಣ ಓಟ ಈತ ಆಯತ ಓರಣ ಓಲಗ ಆವರಣ ಕಣ ಆಗಸ ಕಣಜ ಚರಣ ಆಗಮನ ಈಚಲ'],
+      ['ಪಾಠ ೭', [
+        { ch: 'ಒ', r: 'o', w: 'ಒಣಮರ', wr: 'oṇamara', e: '🍂', m: 'dry tree' },
+        { ch: 'ಹ', r: 'ha', w: 'ಹಯ', wr: 'haya', e: '🐎', m: 'horse' },
+        { ch: 'ಔ', r: 'au', w: 'ಔತಣ', wr: 'autaṇa', e: '🍽️', m: 'feast' },
+        { ch: 'ಛ', r: 'chha', w: 'ಛಗ', wr: 'chhaga', e: '🐐', m: 'goat' },
+      ], 'ಒಣ ಒಳ ಹಯ ಹಣ ಹದ ಛಗ ಛಲ ಹರಣ ಔಡಲ ಔತಣ ಔರಸ ಹಡಪ ಹನನ'],
+      ['ಪಾಠ ೮', [
+        { ch: 'ಧ', r: 'dha', w: 'ಧನ', wr: 'dhana', e: '💰', m: 'money' },
+        { ch: 'ಥ', r: 'tha', w: 'ಪಥ', wr: 'patha', e: '🛤️', m: 'path' },
+        { ch: 'ಢ', r: 'ḍha', w: 'ಢಣಢಣ', wr: 'ḍhaṇaḍhaṇa', e: '🔔', m: 'ringing of a bell' },
+        { ch: 'ಭ', r: 'bha', w: 'ಭಟ', wr: 'bhaṭa', e: '💂', m: 'soldier' },
+      ], 'ಭರ ಧನ ಭವ ಪಥ ಭಟ ಕಥನ ಭರತ ಮಥನ ಭವನ ಭಜಕ ಧಗಧಗ ಥಳಥಳ ಢಣಢಣ ಥಕಥಕ ಆಭರಣ ರಥ'],
+      ['ಪಾಠ ೯', [
+        { ch: 'ಠ', r: 'ṭha', w: 'ಮಠ', wr: 'maṭha', e: '🛕', m: 'monastery' },
+        { ch: 'ಘ', r: 'gha', w: 'ಘಟ', wr: 'ghaṭa', e: '🫙', m: 'pot' },
         { ch: 'ಫ', r: 'pha', w: 'ಫಲ', wr: 'phala', e: '🍇', m: 'fruit' },
-        { ch: 'ಬ', r: 'ba', w: 'ಬಾಳೆಹಣ್ಣು', wr: 'bāḷehaṇṇu', e: '🍌', m: 'banana' },
-        { ch: 'ಭ', r: 'bha', w: 'ಭೂಮಿ', wr: 'bhūmi', e: '🌍', m: 'earth' },
-        { ch: 'ಮ', r: 'ma', w: 'ಮೀನು', wr: 'mīnu', e: '🐟', m: 'fish' },
-      ]],
-      ['ಯ ರ ಲ ವ', [
-        { ch: 'ಯ', r: 'ya', w: 'ಯೋಗ', wr: 'yōga', e: '🧘', m: 'yoga' },
-        { ch: 'ರ', r: 'ra', w: 'ರೈಲು', wr: 'railu', e: '🚂', m: 'train' },
-        { ch: 'ಲ', r: 'la', w: 'ಲೋಟ', wr: 'lōṭa', e: '🥛', m: 'tumbler' },
-        { ch: 'ವ', r: 'va', w: 'ವಿಮಾನ', wr: 'vimāna', e: '✈️', m: 'aeroplane' },
-      ]],
-      ['ಶ ಷ ಸ ಹ ಳ', [
-        { ch: 'ಶ', r: 'sha', w: 'ಶಂಖ', wr: 'shankha', e: '🐚', m: 'conch' },
-        { ch: 'ಷ', r: 'ṣha' },
-        { ch: 'ಸ', r: 'sa', w: 'ಸೇಬು', wr: 'sēbu', e: '🍎', m: 'apple' },
-        { ch: 'ಹ', r: 'ha', w: 'ಹಾವು', wr: 'hāvu', e: '🐍', m: 'snake' },
-        { ch: 'ಳ', r: 'ḷa' },
-      ]],
+        { ch: 'ಝ', r: 'jha', w: 'ಝಳ', wr: 'jhaḷa', e: '🥵', m: 'heat of the sun' },
+      ], 'ಘಟ ಝಳ ಮಠ ಫಲ ಹಠ ಘನ ಘಟಕ ಫಲಕ ಪಠಣ ಸಫಲ ಜಠರ ಝಳಝಳ ಫಳಫಳ ಝಣಝಣ ಠಣಠಣ'],
+      ['ಪಾಠ ೧೦', [
+        { ch: 'ಖ', r: 'kha', w: 'ಖಗ', wr: 'khaga', e: '🐦', m: 'bird' },
+        { ch: 'ಋ', r: 'ṛu' },
+        { ch: 'ಶ', r: 'sha', w: 'ಶರ', wr: 'shara', e: '🏹', m: 'arrow' },
+        { ch: 'ಷ', r: 'ṣha', w: 'ಔಷಧ', wr: 'auṣhadha', e: '💊', m: 'medicine' },
+      ], 'ಖಗ ಶರ ಔಷಧ'],
+      ['ಪಾಠ ೧೧', [
+        { ch: 'ಅಂ', r: 'aṁ', w: 'ಅಂಗಳ', wr: 'aṅgaḷa', e: '🏡', m: 'courtyard' },
+        { ch: 'ಅಃ', r: 'aḥ' },
+        { ch: 'ಙ', r: 'ṅa' },
+        { ch: 'ಞ', r: 'ña' },
+      ], 'ಅಂದ ಅಂಗ ಅಂಶ ಅಂಕ ಅಂಜನ ಅಂಗಳ'],
     ],
   },
 };
 
-// Vowels (स्वर / ಸ್ವರ), part of Class 1 with the consonants. They are kept apart from LANGS.rows and come after the
+// Hindi vowels (स्वर), part of Class 1 with the consonants. They are kept apart from LANGS.rows and come after the
 // consonant rows in rowsOf(), so the row numbers (and the stars saved against them) from before vowels stay as they were.
-// The course (lessonOrder below) teaches them first.
+// The course (lessonOrder below) teaches them first. Words are the Karnataka Class 1 Hindi book's.
 export const VOWELS = {
   hi: [
     ['स्वर १', [
-      { ch: 'अ', r: 'a', w: 'अनानास', wr: 'anānās', e: '🍍', m: 'pineapple' },
-      { ch: 'आ', r: 'ā', w: 'आम', wr: 'ām', e: '🥭', m: 'mango' },
-      { ch: 'इ', r: 'i', w: 'इंद्रधनुष', wr: 'indradhanuṣh', e: '🌈', m: 'rainbow' },
-      { ch: 'ई', r: 'ī', w: 'ईंट', wr: 'īnṭ', e: '🧱', m: 'brick' },
-      { ch: 'उ', r: 'u', w: 'उल्लू', wr: 'ullū', e: '🦉', m: 'owl' },
-      { ch: 'ऊ', r: 'ū', w: 'ऊन', wr: 'ūn', e: '🧶', m: 'wool' },
-      { ch: 'ऋ', r: 'ṛi' },
+      { ch: 'अ', r: 'a', w: 'अनाज', wr: 'anāj', e: '🌾', m: 'grain', x: ['अनार', 'अलमारी'] },
+      { ch: 'आ', r: 'ā', w: 'आम', wr: 'ām', e: '🥭', m: 'mango', x: ['आलू', 'आसमान'] },
+      { ch: 'इ', r: 'i', w: 'इमारत', wr: 'imārat', e: '🏢', m: 'building', x: ['इमली', 'इडली'] },
+      { ch: 'ई', r: 'ī', w: 'ईद', wr: 'īd', e: '🌙', m: 'Eid', x: ['ईख'] },
+      { ch: 'उ', r: 'u', w: 'उदय', wr: 'uday', e: '🌄', m: 'sunrise', x: ['उदर'] },
+      { ch: 'ऊ', r: 'ū', w: 'ऊन', wr: 'ūn', e: '🧶', m: 'wool', x: ['ऊख', 'ऊँट'] },
+      { ch: 'ऋ', r: 'ṛi', w: 'ऋषि', wr: 'ṛiṣhi', e: '🧘', m: 'sage', x: ['ऋतु'] },
     ]],
     ['स्वर २', [
-      { ch: 'ए', r: 'e', w: 'एक', wr: 'ek', e: '1️⃣', m: 'one' },
-      { ch: 'ऐ', r: 'ai', w: 'ऐनक', wr: 'ainak', e: '👓', m: 'glasses' },
-      { ch: 'ओ', r: 'o', w: 'ओस', wr: 'os', e: '💧', m: 'dew' },
-      { ch: 'औ', r: 'au', w: 'औरत', wr: 'aurat', e: '👩', m: 'woman' },
-      { ch: 'अं', r: 'aṁ', w: 'अंगूर', wr: 'angūr', e: '🍇', m: 'grapes' },
+      { ch: 'ए', r: 'e', w: 'एक', wr: 'ek', e: '1️⃣', m: 'one', x: ['एकतारा', 'एड़ी'] },
+      { ch: 'ऐ', r: 'ai', w: 'ऐनक', wr: 'ainak', e: '👓', m: 'glasses', x: ['ऐरावत'] },
+      { ch: 'ओ', r: 'o', w: 'ओठ', wr: 'oṭh', e: '👄', m: 'lips', x: ['ओखली', 'ओस'] },
+      { ch: 'औ', r: 'au', w: 'औरत', wr: 'aurat', e: '👩', m: 'woman', x: ['औज़ार', 'औषध'] },
+      { ch: 'अं', r: 'aṁ', w: 'अंगूर', wr: 'angūr', e: '🍇', m: 'grapes', x: ['अंडा', 'अंगूठी'] },
       { ch: 'अः', r: 'aḥ' },
     ]],
   ],
-  kn: [
-    ['ಸ್ವರ ೧', [
-      { ch: 'ಅ', r: 'a', w: 'ಅಳಿಲು', wr: 'aḷilu', e: '🐿️', m: 'squirrel' },
-      { ch: 'ಆ', r: 'ā', w: 'ಆನೆ', wr: 'āne', e: '🐘', m: 'elephant' },
-      { ch: 'ಇ', r: 'i', w: 'ಇಲಿ', wr: 'ili', e: '🐭', m: 'rat' },
-      { ch: 'ಈ', r: 'ī', w: 'ಈರುಳ್ಳಿ', wr: 'īruḷḷi', e: '🧅', m: 'onion' },
-      { ch: 'ಉ', r: 'u', w: 'ಉಂಗುರ', wr: 'uṅgura', e: '💍', m: 'ring' },
-      { ch: 'ಊ', r: 'ū', w: 'ಊಟ', wr: 'ūṭa', e: '🍛', m: 'meal' },
-      { ch: 'ಋ', r: 'ṛu' },
-    ]],
-    ['ಸ್ವರ ೨', [
-      { ch: 'ಎ', r: 'e', w: 'ಎಲೆ', wr: 'ele', e: '🍃', m: 'leaf' },
-      { ch: 'ಏ', r: 'ē', w: 'ಏಣಿ', wr: 'ēṇi', e: '🪜', m: 'ladder' },
-      { ch: 'ಐ', r: 'ai', w: 'ಐದು', wr: 'aidu', e: '5️⃣', m: 'five' },
-      { ch: 'ಒ', r: 'o', w: 'ಒಂಟೆ', wr: 'oṇṭe', e: '🐫', m: 'camel' },
-      { ch: 'ಓ', r: 'ō', w: 'ಓಲೆ', wr: 'ōle', e: '✉️', m: 'letter (post)' },
-      { ch: 'ಔ', r: 'au', w: 'ಔಷಧ', wr: 'auṣhadha', e: '💊', m: 'medicine' },
-      { ch: 'ಅಂ', r: 'aṁ', w: 'ಅಂಗಡಿ', wr: 'aṅgaḍi', e: '🏪', m: 'shop' },
-      { ch: 'ಅಃ', r: 'aḥ' },
-    ]],
-  ],
+  kn: [], // (Kannada's vowels are inside its lessons, as the book has them)
 };
 
 // ── Classes ──
@@ -191,8 +202,9 @@ export const CLASS_NAMES = {
 };
 export const CLASSES = 3;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
-// what a picture question asks: the first letter of the word (Classes 1–2), or the joined letter inside it (Class 3)
-export const pictureAsk = cls => (cls === 2 ? 'has' : 'start');
+// what a picture question asks: the first letter of the word, or (Class 3, and any word that has its letter inside,
+// like ರಸ for ಸ or बाण for ण) the letter that fills the gap in the word
+export const askOf = (x, cls) => (cls === 2 || (x.w && !x.w.startsWith(x.ch)) ? 'has' : 'start');
 
 // Class 2: vowel signs, and the consonants they are practised on
 const MATRAS = {
@@ -256,6 +268,21 @@ const JOINED = {
       { ch: 'स्क', r: 'ska', w: 'स्कूल', wr: 'skūl', e: '🏫', m: 'school' },
       { ch: 'प्र', r: 'pra', w: 'प्रकाश', wr: 'prakāsh', e: '💡', m: 'light' },
       { ch: 'क्र', r: 'kra', w: 'क्रिकेट', wr: 'kriket', e: '🏏', m: 'cricket' },
+    ]],
+    // from "संयुक्ताक्षरों का परिचय" in the Karnataka Class 1 Hindi book
+    ['पाठ्यपुस्तक से', [
+      { ch: 'क्ख', r: 'kkha', w: 'मक्खन', wr: 'makkhan', e: '🧈', m: 'butter' },
+      { ch: 'क्त', r: 'kta', w: 'वक्त', wr: 'vakt', e: '⏰', m: 'time' },
+      { ch: 'च्छ', r: 'chchha', w: 'मच्छर', wr: 'machchhar', e: '🦟', m: 'mosquito' },
+      { ch: 'ज्व', r: 'jva', w: 'ज्वाला', wr: 'jvālā', e: '🔥', m: 'flame' },
+      { ch: 'ट्य', r: 'ṭya', w: 'नाट्य', wr: 'nāṭya', e: '🎭', m: 'drama' },
+      { ch: 'त्थ', r: 'ttha', w: 'पत्थर', wr: 'patthar', e: '🪨', m: 'stone' },
+      { ch: 'ध्व', r: 'dhva', w: 'ध्वनि', wr: 'dhvani', e: '🔊', m: 'sound' },
+      { ch: 'न्न', r: 'nna', w: 'अन्न', wr: 'ann', e: '🌾', m: 'food grain' },
+      { ch: 'न्म', r: 'nma', w: 'जन्म', wr: 'janm', e: '🎂', m: 'birth' },
+      { ch: 'न्य', r: 'nya', w: 'न्याय', wr: 'nyāy', e: '⚖️', m: 'justice' },
+      { ch: 'प्य', r: 'pya', w: 'प्याला', wr: 'pyālā', e: '☕', m: 'cup' },
+      { ch: 'ब्य', r: 'bya', w: 'ब्याह', wr: 'byāh', e: '💒', m: 'wedding' },
     ]],
   ],
   kn: [
@@ -324,32 +351,69 @@ export function pool(lang, cls, set) {
 // ── Course: the rows of a class as lessons in teaching order, each lesson four steps (the four practice activities) ──
 // A step is done once it has a star; a lesson is done when all four are. Nothing is locked: a teacher can still pick
 // any row. `stars` is what the phone keeps: { 'hi:0:hear': 3, 'hi:c1:2:trace': 1, … } (Class 1 keys have no class part).
-export const STEPS = ['hear', 'picture', 'trace', 'memory'];
+export const STEPS = ['hear', 'picture', 'gap', 'trace', 'memory'];
+// the steps of a lesson: Fill the gap is for Class 1 only (Class 3's picture questions are gap questions already)
+export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : STEPS.filter(a => a !== 'gap'));
 export const starKey = (lang, cls, set, act) => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`);
 // row numbers in the order they are taught: in Class 1 the vowels come first, then the consonants
 export function lessonOrder(lang, cls = 0) {
   lang = langOf(lang); cls = clsOf(cls);
   const n = rowsOf(lang, cls).length, all = Array.from({ length: n }, (_, i) => i);
-  if (cls !== 0) return all;
+  if (cls !== 0 || !VOWELS[lang].length) return all;
   const cons = LANGS[lang].rows.length;
   return [...all.slice(cons), ...all.slice(0, cons)];
 }
 export function courseOf(lang, cls = 0, stars = {}) {
   lang = langOf(lang); cls = clsOf(cls);
+  const acts = stepsOf(cls);
   const lessons = lessonOrder(lang, cls).map((set, n) => {
-    const steps = STEPS.map(a => stars?.[starKey(lang, cls, set, a)] || 0);
+    const steps = acts.map(a => stars?.[starKey(lang, cls, set, a)] || 0);
     return { n, set, steps, done: steps.every(x => x > 0) };
   });
   const nx = lessons.find(l => !l.done);
   return {
-    lessons, total: lessons.length, done: lessons.filter(l => l.done).length,
-    next: nx ? { lesson: nx.n, set: nx.set, act: STEPS[nx.steps.findIndex(x => !x)] } : null,
+    lessons, acts, total: lessons.length, done: lessons.filter(l => l.done).length,
+    next: nx ? { lesson: nx.n, set: nx.set, act: acts[nx.steps.findIndex(x => !x)] } : null,
   };
 }
 
 // a Class 3 picture question shows the word with the joined letter left out, together with any vowel sign on it
 // (a sign left on its own would show as a dotted circle): पक्षी → प__, ಬೆಕ್ಕು → ಬೆ__, ಚಂದ್ರ → ಚಂ__
 export const blankWord = (w, ch) => (w ? w.replace(new RegExp(ch + '[\\u0900-\\u0903\\u093A-\\u094F\\u0C80-\\u0C83\\u0CBC-\\u0CD6]*'), '__') : '');
+
+// ── Fill the gap (Class 1): a word with one of the row's letters left out ──
+// Hindi: the book's words for each letter (w and x). Kannada: the lesson's practice words (third item of the row); the
+// letter left out is one of that lesson's new letters, so the child looks for it inside the word.
+// Returns [{ i (letter index), w }].
+const GAPS = {};
+export function gapItems(lang, set) {
+  lang = langOf(lang);
+  const key = lang + ':' + set;
+  if (GAPS[key]) return GAPS[key];
+  const rows = rowsOf(lang, 0), all = letters(lang, 0), out = [], seen = new Set();
+  rows.forEach((row, ri) => {
+    if (set >= 0 && set < rows.length && ri !== set) return;
+    const mine = all.filter(x => x.row === ri).sort((a, b) => b.ch.length - a.ch.length); // ಅಂ before ಅ
+    const add = (x, w) => { if (w && w.includes(x.ch) && !seen.has(w)) { seen.add(w); out.push({ i: x.i, w }); } };
+    for (const x of mine) { add(x, x.w); for (const w of x.x || []) add(x, w); }
+    for (const w of (row[2] || '').split(' ')) { const x = mine.find(y => w.includes(y.ch)); if (x) add(x, w); }
+  });
+  return (GAPS[key] = out);
+}
+// every word the language's Class 1 data knows (a wrong option must not turn a gap word into another real word)
+const WORDS = {};
+function knownWords(lang) {
+  if (!WORDS[lang]) WORDS[lang] = new Set(rowsOf(lang, 0).flatMap(row => [...row[1].flatMap(x => [x.w, ...(x.x || [])]), ...(row[2] || '').split(' ')]).filter(Boolean));
+  return WORDS[lang];
+}
+// a Kannada word with no vowel signs, in English letters (ರಸ → rasa): for phones with no Kannada voice
+export function romanOf(lang, w) {
+  if (langOf(lang) !== 'kn' || !w) return '';
+  const map = Object.fromEntries(letters('kn', 0).filter(x => x.ch.length === 1).map(x => [x.ch, x.r]));
+  let out = '';
+  for (const ch of w) { if (ch === 'ಂ') out += 'ṁ'; else if (ch === 'ಃ') out += 'ḥ'; else if (map[ch]) out += map[ch]; else return ''; }
+  return out;
+}
 
 // ── Random numbers: crypto in the browser and on the server, or a seeded one for tests ──
 function cryptoRand() {
@@ -381,27 +445,56 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
   lang = langOf(lang); cls = clsOf(cls);
   const all = letters(lang, cls);
   const base = pool(lang, cls, set);
+  const gaps = cls === 0 ? gapItems(lang, set) : [];
+  const known = cls === 0 ? knownWords(lang) : null;
+  const mixKinds = gaps.length ? ['hear', 'picture', 'gap'] : ['hear', 'picture'];
   const out = [];
-  let last = -1, bag = [];
+  let last = -1, bag = [], gapBag = [], lastWord = '';
   for (let k = 0; k < n; k++) {
-    let qk = kind === 'mix' ? (rand() < 0.5 ? 'hear' : 'picture') : kind;
+    let qk = kind === 'mix' ? mixKinds[Math.floor(rand() * mixKinds.length)] : kind;
+    if (qk === 'gap' && !gaps.length) qk = 'picture'; // (Classes 2 and 3, or a row with no words)
     let cands = qk === 'picture' ? base.filter(x => x.w) : base;
-    if (qk === 'picture' && !cands.length) { // a row with no picture words (क्ष त्र ज्ञ): ask by sound instead
+    if (qk === 'picture' && !cands.length) { // a row with no picture words: ask by sound instead
       qk = 'hear'; cands = base;
     }
-    // go through the letters in a shuffled order before repeating any, and never the same letter twice in a row
-    bag = bag.filter(x => cands.includes(x));
-    if (!bag.length) bag = shuffle(cands, rand);
-    let pick = bag.findIndex(x => x.i !== last);
-    if (pick < 0) pick = 0;
-    const a = bag.splice(pick, 1)[0];
+    // the wrong options for an answer: Class 2 the same consonant with other vowel signs (की or कि?), otherwise two
+    // from the same row, then any. For a word shown with a gap (w), nothing that would make another real word
+    // (ಸ__ : ರ or ಮ?) and nothing that is a part or the whole of the answer (ಅ / ಅಂ).
+    const wrongFor = (a, w) => {
+      const sameBase = a.base ? shuffle(all.filter(x => x.base === a.base && x.i !== a.i), rand) : [];
+      let same = shuffle(all.filter(x => x.row === a.row && x.i !== a.i && !sameBase.includes(x)), rand);
+      let rest = shuffle(all.filter(x => x.row !== a.row && !sameBase.includes(x)), rand);
+      // Kannada lessons build on each other: wrong options are letters taught so far, not ones still to come
+      if (cls === 0 && rowsOf(lang, 0)[0].length > 2) rest = rest.filter(x => x.row < a.row);
+      if (w && known) {
+        const fits = x => !known.has(w.replace(a.ch, x.ch)) && !x.ch.startsWith(a.ch) && !a.ch.startsWith(x.ch);
+        same = same.filter(fits); rest = rest.filter(fits);
+      }
+      return (sameBase.length ? [...sameBase, ...same, ...rest] : [...same.slice(0, 2), ...rest, ...same.slice(2)]).slice(0, OPTIONS - 1);
+    };
+    let a, word = '', wrong;
+    if (qk === 'gap') {
+      // go through the words in a shuffled order before repeating any, never the same word twice in a row, and pass
+      // over a word that leaves too few wrong options (__ರ in lesson 1: ಅರ, ದರ, ಸರ and ಗರ are all words)
+      if (!gapBag.length) gapBag = shuffle(gaps, rand);
+      let pick = gapBag.findIndex(g => g.w !== lastWord && wrongFor(all[g.i], g.w).length >= OPTIONS - 1);
+      if (pick < 0) { const more = shuffle(gaps, rand).find(g => g.w !== lastWord && wrongFor(all[g.i], g.w).length >= OPTIONS - 1); if (more) { gapBag.unshift(more); pick = 0; } }
+      if (pick < 0) pick = Math.max(0, gapBag.findIndex(g => g.w !== lastWord));
+      const g = gapBag.splice(pick, 1)[0];
+      a = all[g.i]; word = lastWord = g.w;
+    } else {
+      // go through the letters in a shuffled order before repeating any, and never the same letter twice in a row
+      bag = bag.filter(x => cands.includes(x));
+      if (!bag.length) bag = shuffle(cands, rand);
+      let pick = bag.findIndex(x => x.i !== last);
+      if (pick < 0) pick = 0;
+      a = bag.splice(pick, 1)[0];
+    }
     last = a.i;
-    // Class 2: the same consonant with other vowel signs (की or कि?). Otherwise: two from the same row, then any.
-    const sameBase = a.base ? shuffle(all.filter(x => x.base === a.base && x.i !== a.i), rand) : [];
-    const same = shuffle(all.filter(x => x.row === a.row && x.i !== a.i && !sameBase.includes(x)), rand);
-    const rest = shuffle(all.filter(x => x.row !== a.row && !sameBase.includes(x)), rand);
-    const wrong = (sameBase.length ? [...sameBase, ...same, ...rest] : [...same.slice(0, 2), ...rest]).slice(0, OPTIONS - 1);
-    out.push({ kind: qk, a: a.i, opts: shuffle([a, ...wrong], rand).map(x => x.i) });
+    wrong = wrongFor(a, qk === 'gap' ? word : qk === 'picture' && askOf(a, cls) === 'has' ? a.w : '');
+    // (a very small pool: top up with letters taught so far, then with any other letter)
+    for (const x of [...shuffle(all.filter(y => y.row <= a.row), rand), ...shuffle(all, rand)]) { if (wrong.length >= OPTIONS - 1) break; if (x.i !== a.i && !wrong.includes(x) && !x.ch.startsWith(a.ch) && !a.ch.startsWith(x.ch)) wrong.push(x); }
+    out.push({ kind: qk, a: a.i, ...(word ? { w: word } : {}), opts: shuffle([a, ...wrong], rand).map(x => x.i) });
   }
   return out;
 }
@@ -642,15 +735,24 @@ export function viewFor(s, pid, online) {
     spectators: (s.spectators || []).map(p => ({ id: p.id, name: p.name, online: online.has(p.id) })),
     // the question: the letters as text, so the phone needs nothing else. (In a sound question the phone has to know
     // which letter to say, so `say` is sent while it is open; that is the answer, but only to someone reading the code.)
-    question: q ? {
-      n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
-      opts: q.opts.map(i => L[i].ch),
-      ...(q.kind === 'hear' ? { say: L[q.a].ch, roman: L[q.a].r } : { e: L[q.a].e, m: L[q.a].m, ask: pictureAsk(s.settings.cls || 0), ...(pictureAsk(s.settings.cls || 0) === 'has' ? { blank: blankWord(L[q.a].w, L[q.a].ch), say: L[q.a].w } : {}) }),
-      ...(show ? { right: q.opts.indexOf(q.a), word: L[q.a].w || '', wordRoman: L[q.a].wr || '', letter: L[q.a].ch, roman: L[q.a].r } : {}),
-      mine: mine ? mine.o : null,
-      ...(show && mine ? { ok: mine.ok, pts: mine.pts } : {}),
-      answeredCount: Object.keys(s.ans).length,
-    } : null,
+    question: q ? (() => {
+      const A = L[q.a], cls = s.settings.cls || 0;
+      // a gap question (Fill the gap, or a picture whose letter is inside the word) shows the word with the letter left out
+      const word = q.kind === 'gap' ? q.w : A.w || '';
+      const ask = q.kind === 'gap' ? 'gap' : askOf(A, cls);
+      const isPic = word === A.w;
+      return {
+        n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
+        opts: q.opts.map(i => L[i].ch),
+        ...(q.kind === 'hear' ? { say: A.ch, roman: A.r }
+          : { ask, ...(q.kind === 'picture' || isPic ? { e: A.e, m: A.m } : {}),
+            ...(ask !== 'start' ? { blank: blankWord(word, A.ch), say: word, hint: romanOf(s.settings.lang, word) } : {}) }),
+        ...(show ? { right: q.opts.indexOf(q.a), word: q.kind === 'hear' ? A.w || '' : word, wordRoman: (q.kind === 'gap' && !isPic ? romanOf(s.settings.lang, word) : A.wr) || '', letter: A.ch, roman: A.r } : {}),
+        mine: mine ? mine.o : null,
+        ...(show && mine ? { ok: mine.ok, pts: mine.pts } : {}),
+        answeredCount: Object.keys(s.ans).length,
+      };
+    })() : null,
     turnId: null,
     deadlineIn: s.deadline ? Math.max(0, s.deadline - Date.now()) : null,
     qTimeMs: s.settings.qTime * 1000,

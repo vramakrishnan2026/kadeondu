@@ -16,6 +16,7 @@
   const ACTS = [
     { id: 'hear', ico: '🔊', name: 'Hear & pick', sub: 'Listen, find the letter' },
     { id: 'picture', ico: '🖼️', name: 'Picture match', sub: 'Which letter does it start with?' },
+    { id: 'gap', ico: '🧩', name: 'Fill the gap', sub: 'Which letter is missing?' }, // Class 1 only
     { id: 'trace', ico: '✍️', name: 'Trace', sub: 'Write it with your finger' },
     { id: 'memory', ico: '🃏', name: 'Memory pairs', sub: 'Find the letter and its picture' },
   ];
@@ -56,8 +57,9 @@
   const rowLabel = (row, c = cls) => (c === 1 ? row[0] : row[1].map(x => x.ch).join(' '));
   const allLabel = c => ['All letters', 'All signs', 'All joined letters'][c];
   // what a picture question asks, by class
-  function pictureText(x, c, A) {
-    if (c === 2) return `${cap(x.m)}: which joined letter fills the gap?`;
+  function pictureText(x, ask, c) {
+    if (ask === 'gap') return x.m ? `${cap(x.m)}: which letter is missing?` : 'Which letter is missing?';
+    if (ask === 'has') return `${cap(x.m)}: which ${c === 2 ? 'joined ' : ''}letter fills the gap?`;
     return `${cap(x.m)}: which ${c === 1 ? 'one' : 'letter'} does it start with?`;
   }
   const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -95,7 +97,7 @@
       b.onclick = () => { set = i; KO.store.set(SET_KEY, set); homeRender(); };
       return b;
     }));
-    $('vyActs').replaceChildren(...ACTS.map(a => {
+    $('vyActs').replaceChildren(...ACTS.filter(a => V.stepsOf(cls).includes(a.id)).map(a => {
       const b = el('button', 'tile vy-act');
       b.type = 'button'; b.dataset.act = a.id;
       const n = stars[starKey(a.id)] || 0;
@@ -121,7 +123,7 @@
     const line = el('p', 'vy-course-line');
     line.append(el('span', '', `Lesson ${nx.lesson + 1}: `), el('b', font(lang), rowLabel(rows[nx.set])));
     const dots = el('span', 'vy-course-steps');
-    course.lessons[nx.lesson].steps.forEach((n, k) => dots.append(el('i', n ? 'got' : (V.STEPS[k] === nx.act ? 'now' : ''), ACTS[k].ico)));
+    course.lessons[nx.lesson].steps.forEach((n, k) => dots.append(el('i', n ? 'got' : (course.acts[k] === nx.act ? 'now' : ''), ACTS.find(x => x.id === course.acts[k]).ico)));
     const go = el('button', 'primary big vy-course-go', `${course.done || course.lessons[nx.lesson].steps.some(Boolean) ? 'Continue' : 'Start'}: ${a.name} ›`);
     go.type = 'button'; go.id = 'vyCourseGo';
     go.onclick = () => courseStep(nx);
@@ -205,10 +207,13 @@
         prompt.append(el('p', 'vy-ask', 'Tap the letter that sounds like'), el('div', 'vy-roman', A.r));
       }
     } else {
-      prompt.append(el('div', 'vy-pic', A.e));
-      if (cls === 2) prompt.append(el('div', 'vy-blank', V.blankWord(A.w, A.ch)));
-      prompt.append(el('p', 'vy-ask', pictureText(A, cls)));
-      if (canSpeak(lang)) prompt.append(speakBtn('Hear the word', A.w));
+      // a picture, or a word with a letter left out (Fill the gap, and picture words that have their letter inside)
+      const word = q.kind === 'gap' ? q.w : A.w, ask = q.kind === 'gap' ? 'gap' : V.askOf(A, cls), isPic = word === A.w;
+      if (isPic) prompt.append(el('div', 'vy-pic', A.e));
+      if (ask !== 'start') prompt.append(el('div', 'vy-blank', V.blankWord(word, A.ch)));
+      prompt.append(el('p', 'vy-ask', pictureText(isPic ? A : {}, ask, cls)));
+      if (canSpeak(lang)) prompt.append(speakBtn('Hear the word', word));
+      else if (ask === 'gap' && !isPic && V.romanOf(lang, word)) prompt.append(el('div', 'vy-roman small', V.romanOf(lang, word)));
     }
     body.append(prompt);
     const opts = el('div', 'vy-opts');
@@ -235,8 +240,9 @@
       document.querySelectorAll('#vyBody .vy-opt').forEach(b => (b.disabled = true));
       const fb = $('vyFeedback');
       fb.className = 'vy-feedback good';
-      fb.replaceChildren(el('b', '', P.tries ? 'Got it!' : pickCheer()), el('span', '', ` ${A.ch} · ${A.r}` + (A.w ? ` · ${A.w} (${A.wr}) ${A.e}` : '')));
-      say(A.w && q.kind === 'picture' ? A.w : A.ch);
+      const gw = q.kind === 'gap' && q.w !== A.w ? q.w : '', gr = gw && V.romanOf(lang, gw);
+      fb.replaceChildren(el('b', '', P.tries ? 'Got it!' : pickCheer()), el('span', '', ` ${A.ch} · ${A.r}` + (gw ? ` · ${gw}` + (gr ? ` (${gr})` : '') : A.w ? ` · ${A.w} (${A.wr}) ${A.e}` : '')));
+      say(gw || (A.w && q.kind !== 'hear' ? A.w : A.ch));
       try { navigator.vibrate?.(40); } catch {}
       const next = el('button', 'primary big', P.i + 1 < P.items.length ? 'Next ›' : 'See my stars');
       next.onclick = advance;
@@ -577,7 +583,7 @@
     $('privateInput').checked = !!st.private;
     $('reactionsInput').checked = !!st.reactions;
     const c = st.cls || 0, setName = V ? (st.set >= 0 ? rowLabel(V.rowsOf(st.lang, c)[st.set] || ['', []], c) : allLabel(c).toLowerCase()) : '';
-    const kindName = { mix: 'sounds and pictures', hear: 'sounds', picture: 'pictures' }[st.kind];
+    const kindName = { mix: 'a mix', hear: 'sounds', picture: 'pictures', gap: 'missing letters' }[st.kind];
     $('guestSettings').textContent = isHost ? '' : `${LG ? LG[st.lang].label : ''} · Class ${c + 1} · ${setName} · ${st.count} questions (${kindName}) · ${st.qTime} s each` +
       (st.reactions ? ' · 😄 reactions on' : '') + (st.private ? ' · 🔒 private room' : '');
     const n = s.players.length;
@@ -625,10 +631,11 @@
         } else prompt.append(el('div', 'vy-roman', q.roman));
         prompt.append(el('p', 'vy-ask', speak ? 'Tap the letter you hear' : 'Tap the letter that sounds like this'));
       } else {
-        prompt.append(el('div', 'vy-pic', q.e));
+        if (q.e) prompt.append(el('div', 'vy-pic', q.e));
         if (q.blank) prompt.append(el('div', 'vy-blank', q.blank));
-        prompt.append(el('p', 'vy-ask', pictureText(q, q.ask === 'has' ? 2 : s.settings.cls || 0)));
-        if (q.ask === 'has' && q.say && speak) { const b = el('button', 'vy-say', ''); b.type = 'button'; b.append(el('span', 'vy-say-ico', '🔊'), el('span', '', 'Hear the word')); b.onclick = () => say(q.say, s.settings.lang); prompt.append(b); }
+        prompt.append(el('p', 'vy-ask', pictureText(q, q.ask, s.settings.cls || 0)));
+        if (q.ask !== 'start' && q.say && speak) { const b = el('button', 'vy-say', ''); b.type = 'button'; b.append(el('span', 'vy-say-ico', '🔊'), el('span', '', 'Hear the word')); b.onclick = () => say(q.say, s.settings.lang); prompt.append(b); }
+        else if (q.ask === 'gap' && !q.e && q.hint) prompt.append(el('div', 'vy-roman small', q.hint));
       }
       // say a new sound question once, when it appears
       const key = `${s.round}:${q.n}`;
@@ -646,8 +653,8 @@
       note.className = 'vr-note';
       if (q.stage === 'show') {
         note.classList.add(q.ok ? 'good' : 'bad');
-        note.textContent = (s.spectating || !me ? '' : q.mine == null ? '⏰ No answer. ' : q.ok ? `✅ Right! +${q.pts} ` : '❌ ') + `${q.letter} (${q.roman})` + (q.word ? ` · ${q.word} (${q.wordRoman})` : '');
-        if (R.spokenFor !== key + 's' && !firstState) { R.spokenFor = key + 's'; if (q.kind === 'picture' && q.word) say(q.word, s.settings.lang); }
+        note.textContent = (s.spectating || !me ? '' : q.mine == null ? '⏰ No answer. ' : q.ok ? `✅ Right! +${q.pts} ` : '❌ ') + `${q.letter} (${q.roman})` + (q.word ? ` · ${q.word}` + (q.wordRoman ? ` (${q.wordRoman})` : '') : '');
+        if (R.spokenFor !== key + 's' && !firstState) { R.spokenFor = key + 's'; if (q.kind !== 'hear' && q.word) say(q.word, s.settings.lang); }
       } else note.textContent = s.spectating ? 'You are watching. You join the next quiz.' : q.mine != null ? 'Answer locked in. Waiting for the others…' : '';
       board(s, q.stage === 'show', 5);
     } else if (s.phase === 'ended' && s.lastRound) {

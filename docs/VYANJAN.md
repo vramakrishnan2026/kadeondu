@@ -7,26 +7,32 @@ Files: `public/shared/vyanjan.js` (letters, picture words, question maker, class
 and the phone) and `public/vyanjan.js` (the screens, `window.KOVyanjan`).
 
 ## The letters
-- **Hindi:** 33 consonants in 7 rows (क-वर्ग … श ष स ह) plus the row क्ष त्र ज्ञ: 36 letters.
-- **Kannada:** 34 consonants in 7 rows (ಕ ವರ್ಗ … ಶ ಷ ಸ ಹ ಳ).
-- **Vowels** (`VOWELS` in `shared/vyanjan.js`): Hindi 13 (अ to औ, अं, अः) and Kannada 15 (ಅ to ಔ, ಅಂ, ಅಃ), two rows each. They are
-  part of Class 1. Their rows come **after** the consonant rows (so row numbers and saved stars from before did not move), but
-  the course teaches them first. ऋ / ಋ and अः / ಅಃ have no picture word.
-- Each letter has its sound in English letters (`r`: ka, kha, ṭa…) and, when there is a common word that starts with
-  the plain letter, a picture word (`w`, `wr`, `e` emoji, `m` meaning). Letters with no such word (ङ ञ ण ठ ष, ಙ ಞ ಣ ಝ
-  ಠ ಥ ಷ ಳ, and the conjuncts) are asked by sound only.
-- **To change a word or a sound, edit `LANGS` at the top of `shared/vyanjan.js`.** `tests/vyanjansim.mjs` checks that every
-  word starts with its plain letter and that no picture is used twice in a language. The word list was written by Claude
-  and should be checked by a teacher.
+Since Dec 2026 the letters, their order and the words come from the school textbooks where those have been read. The
+data from the books is written out in `docs/syllabus/` (start with its README).
+
+- **Hindi (Class 1):** 13 vowels in 2 rows, 33 consonants in 7 rows (क-वर्ग … श ष स ह) and the row क्ष त्र ज्ञ श्र: 50 letters, in
+  the usual order, which is also the order of the Karnataka Class 1 Hindi book (a page a letter). Each letter's picture
+  word (`w`) and its other words (`x`) are that book's. The vowel rows come **after** the consonant rows in the data (so
+  row numbers and saved stars from before did not move), but the course teaches them first.
+- **Kannada (Class 1):** the 11 letter lessons of the Karnataka second-language book (ಕಲಿ ಕನ್ನಡ, where they are Class 2), in
+  the book's order: ರ ಗ ಸ ದ ಅ, ಜ ಉ ಮ ಬ ನ, ಪ ಯ ವ ಟ ಚ, … 4-5 mixed vowels and consonants a lesson, 49 letters in all. Each
+  row also holds the lesson's practice words. **Every word uses only letters taught so far** (no vowel signs, no joined
+  letters), and the new letter is often inside the word (ರ**ಸ**). `tests/vyanjansim.mjs` checks this, and that every wrong
+  option in a Kannada question is a letter taught by that lesson.
+- Each letter has its sound in English letters (`r`) and, where the book gives a word with a usable picture, a picture
+  word (`w`, `wr`, `e` emoji, `m` meaning). A few picture words are another word from the same lesson because the book's
+  own has no emoji (ದಡ for ಕಡಗ, ಕದ for ಕರಗ, ಪಥ for ರಥ, ಮಠ for ಜಠರ, ठग for ठठेरा …). Letters with no word are asked by sound only.
+- **To change a word or a sound, edit `LANGS` / `VOWELS` at the top of `shared/vyanjan.js`.** The meanings in English are
+  ours. The books were read as page images, so a teacher should still check the lists.
 
 ## Classes
 The tab has three classes, chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 
 | Class | Hindi | Kannada | Rows | Picture question |
 |---|---|---|---|---|
-| 1 | वर्णमाला: 13 vowels + 36 consonants | ವರ್ಣಮಾಲೆ: 15 vowels + 34 consonants | the vargas above, then two vowel rows | the word starts with the letter |
+| 1 | वर्णमाला: 13 vowels + 37 consonants | ವರ್ಣಮಾಲೆ: 49 letters in the book's 11 lessons | Hindi: vargas and two vowel rows. Kannada: one row per lesson | the word starts with the letter, or (when the letter is inside the word: ರಸ for ಸ, बाण for ण) the word is shown with a gap |
 | 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
-| 3 | संयुक्ताक्षर: 15 (doubled, then mixed) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
+| 3 | संयुक्ताक्षर: 27 (doubled, mixed, then 12 from the Class 1 book's संयुक्ताक्षरों का परिचय) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
 
 Why: NCERT's Class 1 Hindi book (Sarangi) teaches all the consonants क to ज्ञ in Class 1, so the consonants alone would all be Class 1.
 The owner chose to grow the tab by class instead. **The split is our reading of the usual teaching order, not taken from
@@ -36,12 +42,13 @@ Class 1 keeps the older `lang:set:act` keys), and the chosen class in `ko-vy-cls
 
 ## Course (per class and language)
 The home shows a **course card** under the Class buttons: the rows of the class as lessons in teaching order
-(`lessonOrder`: in Class 1 the vowels first, then the consonant rows; Classes 2 and 3 in row order). Each lesson is four
-steps, the four practice activities in order (Hear & pick, Picture match, Trace, Memory pairs). A step is done once it has
-a star, a lesson when all four are. The card's button starts the next step; the end screen of a round started from the
+(`lessonOrder`: Hindi Class 1 the vowels first, then the consonant rows; everything else in row order). Each lesson's
+steps are the practice activities in order (Hear & pick, Picture match, Fill the gap in Class 1, Trace, Memory pairs). A step is done once it has
+a star, a lesson when all of them are. The card's button starts the next step; the end screen of a round started from the
 card offers **Next: …** (or **Lesson n ›**). Finished rows get a ✓ on their chip. Nothing is locked: any row and activity
 can still be picked by hand. Progress is worked out from the saved stars (`courseOf` in `shared/vyanjan.js`), so stars
-earned before the course existed count. Courses: Hindi 10 / 12 / 2 lessons, Kannada 9 / 14 / 2.
+earned before the course existed count. Courses: Hindi 10 / 12 / 3 lessons, Kannada 11 / 14 / 2. (Kannada Class 1 rows
+changed on 1 Dec 2026 to the book's lessons, so Kannada Class 1 stars from that first day no longer line up.)
 
 **Classes 4 and 5 are not built.** They wait for the school's textbooks (the owner is finding them, Dec 2026): from Class 3
 on NCERT's Veena books are stories and poems, and the letter work per chapter is not available online. It is also open
@@ -51,7 +58,8 @@ whether the school uses Sarangi/Veena at all (Hindi may be a second or third lan
 | Activity | What happens | Stars |
 |---|---|---|
 | Hear & pick | The phone says a letter; tap it from four. A wrong tap says which letter it was and the child tries again | right first time out of 10: 90% ★★★, 70% ★★, 40% ★ |
-| Picture match | An emoji and its meaning in English (🔊 says the word); tap the first letter | same |
+| Picture match | An emoji and its meaning in English (🔊 says the word); tap the first letter, or the letter that fills the gap when the letter is inside the word | same |
+| Fill the gap (Class 1) | A word with one letter left out (ಗರ__ಸ); tap the missing letter. Words: Kannada the lesson's practice words, Hindi the book's words for each letter. No wrong option makes another word the game knows, and a word that would leave too few options is passed over. With no voice, a Kannada word is also written in English letters (garagasa) | same |
 | Trace | Trace the faint letter with a finger; **Check** | 5 letters, same scale |
 | Memory pairs | 12 cards: a letter and its picture make a pair (row topped up from others when short) | turns ≤ pairs+2 ★★★, ≤ 2×pairs ★★ |
 
@@ -70,7 +78,7 @@ checks that the child followed the letter shown; it is not handwriting recogniti
 tab says so, the 🔊 buttons are hidden and the sound is written instead ("ka"). Nothing is recorded or sent.
 
 ## Class room (room server, game id `vyanjan`)
-- Host settings: language, class (1–3), letters (a row or all), questions (sounds and pictures / sounds / pictures), 5/10/15/20
+- Host settings: language, class (1–3), letters (a row or all), questions (a mix / sounds / pictures / missing letters, which is Class 1 only), 5/10/15/20
   questions, 10/15/20/30 s each, private, reactions. No computer players, no turn timer, up to 60 players.
 - Everyone gets the same question. When all players have answered, or the time is up, the answer shows for 3.5 s, then
   the next question. Right answer: 100 points + up to 50 for speed. Host buttons: **Show answer / Next ›**, **End quiz**,

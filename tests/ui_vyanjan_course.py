@@ -31,13 +31,37 @@ async def main():
         print('course after step 1:', await card())
 
         # finish the lesson by giving the other steps a star, as a played round would
-        await a.evaluate("() => { const s = JSON.parse(localStorage.getItem('ko-vy-stars')); const set = JSON.parse(localStorage.getItem('ko-vy-set')); for (const act of ['picture','trace','memory']) s[`hi:${set}:${act}`] = 2; localStorage.setItem('ko-vy-stars', JSON.stringify(s)); }")
+        await a.evaluate("() => { const s = JSON.parse(localStorage.getItem('ko-vy-stars')); const set = JSON.parse(localStorage.getItem('ko-vy-set')); for (const act of ['picture','gap','trace','memory']) s[`hi:${set}:${act}`] = 2; localStorage.setItem('ko-vy-stars', JSON.stringify(s)); }")
         await a.reload(); await a.wait_for_timeout(400); await a.click(TAB); await a.wait_for_timeout(400)
         print('course after lesson 1:', await card(), '| ticked rows', await a.locator('.vy-set.done').all_inner_texts())
         # other classes and the other language have their own course
         await a.click('.vy-cls[data-cls="1"]'); await a.wait_for_timeout(120); print('class 2:', await card())
         await a.click('.vy-cls[data-cls="2"]'); await a.wait_for_timeout(120); print('class 3:', await card())
         await a.click('.vy-lang >> nth=1'); await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(120); print('kannada class 1:', await card())
+        # Fill the gap, Kannada lesson 1: a word made of the lesson's letters with one left out; every answer right
+        await a.click('.vy-set >> nth=1'); await a.click('.vy-act[data-act="gap"]'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        print('gap opened:', await a.text_content('#vyTitle'), '|', ' '.join((await a.inner_text('#vyBody .vy-prompt')).split()), '| options', await a.locator('.vy-opt').all_inner_texts())
+        await a.screenshot(path='vy_gap.png')
+        seen=[]
+        for _ in range(10):
+            info=await a.evaluate("async () => { const V = await import('./shared/vyanjan.js'); const P = window.KOVyanjan._p(); const q = P.items[P.i]; return { k: q.opts.indexOf(q.a), w: q.w, kind: q.kind, blank: document.querySelector('.vy-blank')?.textContent, opts: q.opts.map(i => V.letters('kn', 0)[i].row) }; }")
+            seen.append(info)
+            await a.click(f'.vy-opt[data-k="{info["k"]}"]'); await a.click('#vyFoot .primary'); await a.wait_for_timeout(60)
+        print('gap round: all gap questions', all(x['kind']=='gap' for x in seen), '| blanks shown', all('__' in (x['blank'] or '') for x in seen), '| options only from lesson 1', all(max(x['opts'])==0 for x in seen), '| words', [x['w'] for x in seen][:5])
+        print('gap end:', ' '.join((await a.inner_text('#vyBody')).split()))
+        await a.click('#vyFoot .ghost >> nth=0'); await a.wait_for_timeout(150)
+        # a picture word with its letter inside (ನಯನ for ಯ) is shown with a gap in Picture match
+        await a.click('.vy-set >> nth=3'); await a.click('.vy-act[data-act="picture"]'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        pics=[]
+        for _ in range(10):
+            info=await a.evaluate("async () => { const V = await import('./shared/vyanjan.js'); const P = window.KOVyanjan._p(); const q = P.items[P.i], A = V.letters('kn', 0)[q.a]; return { k: q.opts.indexOf(q.a), ch: A.ch, w: A.w, blank: document.querySelector('.vy-blank')?.textContent || '', ask: document.querySelector('.vy-ask').textContent }; }")
+            pics.append(info); await a.click(f'.vy-opt[data-k="{info["k"]}"]'); await a.click('#vyFoot .primary'); await a.wait_for_timeout(60)
+        inside=[x for x in pics if not x['w'].startswith(x['ch'])]; start=[x for x in pics if x['w'].startswith(x['ch'])]
+        print('picture, letter inside:', inside[0]['ch'], inside[0]['w'], inside[0]['blank'], '|', inside[0]['ask'], '| letter first:', start[0]['ch'], start[0]['w'], repr(start[0]['blank']), '|', start[0]['ask'])
+        await a.click('#vyFoot .ghost >> nth=0'); await a.wait_for_timeout(150)
+        # Classes 2 and 3 have no Fill the gap tile
+        await a.click('.vy-cls[data-cls="1"]'); await a.wait_for_timeout(100); print('class 2 activities:', [t.split('\n')[1] for t in await a.locator('.vy-act').all_inner_texts()])
+        await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(100)
         for w,h in [(320,568),(360,640),(412,915)]:
             await a.set_viewport_size({'width':w,'height':h}); await a.wait_for_timeout(120)
             print(f'fit {w}x{h}:', await a.evaluate("() => ({ sideways: document.documentElement.scrollWidth - innerWidth, go: Math.round(document.getElementById('vyCourseGo').getBoundingClientRect().height) })"))

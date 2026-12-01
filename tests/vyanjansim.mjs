@@ -13,10 +13,13 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
     ok(x.ch && x.r, `${l} ${x.ch}: has a sound`);
     if (x.w) {
       ok(x.e && x.m && x.wr, `${l} ${x.ch}: picture word complete`);
-      if (c === 2) ok(x.w.includes(x.ch), `${l} ${x.ch}: ${x.w} has the joined letter`);
-      else ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with it`);
-      // Class 1: the word starts with the plain letter (not a joined letter made from it)
-      if (c === 0) ok(!/^.[\u094D\u0CCD]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
+      // the word has the letter: at the start, or (Class 3, and the textbook's words like ರಸ for ಸ) inside it, shown with a gap
+      ok(x.w.includes(x.ch), `${l} ${x.ch}: ${x.w} has the letter`);
+      if (c === 1) ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with it`);
+      ok(V.askOf(x, c) === (c === 2 || !x.w.startsWith(x.ch) ? 'has' : 'start'), 'what the picture question asks');
+      if (V.askOf(x, c) === 'has') ok(V.blankWord(x.w, x.ch).includes('__'), `${l} ${x.ch}: ${x.w} can be shown with a gap`);
+      // Class 1: a single letter's word starts with the plain letter (not a joined letter made from it)
+      if (c === 0 && x.ch.length === 1 && x.w.startsWith(x.ch)) ok(!/^.[\u094D\u0CCD]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
       // Class 2: the first syllable is exactly this one (no further vowel sign or joined letter on it)
       if (c === 1) ok(!/^[\u094D\u0CCD\u093E-\u094C\u0CBE-\u0CCC\u0902\u0C82]/u.test(x.w.slice(x.ch.length)), `${l} ${x.ch}: ${x.w} starts with exactly ${x.ch}`);
       if (c === 2) ok(V.blankWord(x.w, x.ch).includes('__') && !V.blankWord(x.w, x.ch).includes(x.ch), `${l} ${x.ch}: gap word`);
@@ -29,10 +32,28 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
     ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
   }
 }
-ok(V.letters('hi').length === 49 && V.letters('kn').length === 49, 'letter counts: Hindi 33 + 3 + 13 vowels, Kannada 34 + 15 vowels');
-// vowels come after the consonant rows (row numbers from before vowels are unchanged), but are taught first
-ok(V.rowsOf('hi', 0)[0][1][0].ch === 'क' && V.rowsOf('kn', 0)[0][1][0].ch === 'ಕ', 'row 0 is still the ka row');
-ok(V.rowsOf('hi', 0)[V.lessonOrder('hi', 0)[0]][1][0].ch === 'अ' && V.rowsOf('kn', 0)[V.lessonOrder('kn', 0)[0]][1][0].ch === 'ಅ', 'lesson 1 is the vowels');
+ok(V.letters('hi').length === 50 && V.letters('kn').length === 49, 'letter counts: Hindi 33 + 4 + 13 vowels, Kannada 34 + 15 vowels');
+// Hindi: vowels come after the consonant rows (row numbers from before vowels are unchanged), but are taught first
+ok(V.rowsOf('hi', 0)[0][1][0].ch === 'क' && V.rowsOf('hi', 0)[V.lessonOrder('hi', 0)[0]][1][0].ch === 'अ', 'Hindi: row 0 is the ka row, lesson 1 is the vowels');
+// Kannada: the textbook's 11 lessons in its order, every letter once, and every word made of letters taught so far
+{
+  const rows = V.rowsOf('kn', 0), taught = new Set();
+  ok(rows.length === 11 && rows[0][1].map(x => x.ch).join(' ') === 'ರ ಗ ಸ ದ ಅ' && V.lessonOrder('kn', 0).join() === [...rows.keys()].join(), 'Kannada: 11 lessons, ರ ಗ ಸ ದ ಅ first');
+  const full = 'ಅ ಆ ಇ ಈ ಉ ಊ ಋ ಎ ಏ ಐ ಒ ಓ ಔ ಅಂ ಅಃ ಕ ಖ ಗ ಘ ಙ ಚ ಛ ಜ ಝ ಞ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ ಳ'.split(' ');
+  ok(full.every(ch => V.letters('kn').some(x => x.ch === ch)), 'Kannada: the whole alphabet is in the lessons');
+  for (const [name, list, words] of rows) {
+    for (const x of list) for (const ch of x.ch) taught.add(ch);
+    for (const w of [...list.map(x => x.w).filter(Boolean), ...words.split(' ')]) ok([...w].every(ch => taught.has(ch)), `Kannada ${name}: ${w} uses only letters taught so far`);
+    ok(V.gapItems('kn', rows.findIndex(r => r[0] === name)).length >= 3, `Kannada ${name}: gap words`);
+  }
+  ok(V.romanOf('kn', 'ಗರಗಸ') === 'garagasa' && V.romanOf('kn', 'ಅಂಗಳ') === 'aṁgaḷa' && V.romanOf('hi', 'घर') === '', 'Kannada words in English letters');
+}
+// gap words: each has its letter, can be shown with a gap, and is listed once
+for (const l of Object.keys(V.LANGS)) {
+  const g = V.gapItems(l, -1), L = V.letters(l);
+  ok(g.length >= 60 && new Set(g.map(x => x.w)).size === g.length, `${l}: gap words, none twice`);
+  for (const x of g) ok(x.w.includes(L[x.i].ch) && V.blankWord(x.w, L[x.i].ch).includes('__'), `${l}: ${x.w} has ${L[x.i].ch}`);
+}
 
 // ── course: lessons in order, four steps each ──
 for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
@@ -40,15 +61,17 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
   ok(order.length === n && new Set(order).size === n, `${l} class ${c + 1}: every row is a lesson once`);
   const st = {};
   let co = V.courseOf(l, c, st);
+  const acts = V.stepsOf(c);
+  ok(acts.length === (c === 0 ? 5 : 4) && co.acts.join() === acts.join(), 'Fill the gap is a step in Class 1 only');
   ok(co.done === 0 && co.total === n && co.next.lesson === 0 && co.next.act === 'hear', 'course starts at lesson 1, Hear & pick');
   let steps = 0;
   while (co.next && steps < 500) {
     const before = co.next;
     st[V.starKey(l, c, before.set, before.act)] = 1 + (steps % 3);
     co = V.courseOf(l, c, st); steps++;
-    if (co.next) ok(co.next.lesson > before.lesson || (co.next.lesson === before.lesson && V.STEPS.indexOf(co.next.act) > V.STEPS.indexOf(before.act)), 'course moves forward');
+    if (co.next) ok(co.next.lesson > before.lesson || (co.next.lesson === before.lesson && acts.indexOf(co.next.act) > acts.indexOf(before.act)), 'course moves forward');
   }
-  ok(steps === n * 4 && co.done === n && !co.next, `${l} class ${c + 1}: ${n} lessons × 4 steps finish the course`);
+  ok(steps === n * acts.length && co.done === n && !co.next, `${l} class ${c + 1}: ${n} lessons × ${acts.length} steps finish the course`);
   // a step with no stars (a poor round) is not done; stars of another class or language do not count
   ok(V.courseOf(l, c, { [V.starKey(l, c, order[0], 'hear')]: 0 }).next.act === 'hear', 'no stars: step not done');
   ok(V.courseOf(l, c, { [V.starKey(l === 'hi' ? 'kn' : 'hi', c, order[0], 'hear')]: 3, [V.starKey(l, (c + 1) % 3, order[0], 'hear')]: 3 }).next.act === 'hear', 'other class or language: not counted');
@@ -71,10 +94,18 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
           ok(q.opts.includes(q.a), 'answer among the options');
           ok(set < 0 || A.row === set, `${l} set ${set}: answer from the chosen row`);
           if (q.kind === 'picture') ok(!!A.w, 'picture questions only for letters with a word');
+          if (q.kind === 'gap') {
+            ok(c === 0 && q.w.includes(A.ch), 'gap questions: Class 1, the word has the answer');
+            // no wrong option makes another word the game knows, and none is a part of the answer (ಅ / ಅಂ)
+            for (const i of q.opts) if (i !== q.a) { const o = V.letters(l, c)[i].ch; ok(!o.startsWith(A.ch) && !A.ch.startsWith(o), `gap ${q.w}: ${o} is not a part of ${A.ch}`); }
+          }
+          // Kannada lessons build on each other: every option is a letter taught by this lesson
+          if (l === 'kn' && c === 0) ok(q.opts.every(i => V.letters(l, c)[i].row <= A.row), `kn ${q.kind} ${q.w || A.ch}: options are letters taught so far`);
+          if (kind === 'gap') ok(q.kind === (c === 0 ? 'gap' : 'picture') || !V.pool(l, c, set).some(x => x.w), 'missing letters only (Classes 2-3: pictures)');
           if (kind === 'hear') ok(q.kind === 'hear', 'sounds only');
           if (kind === 'picture' && V.pool(l, c, set).some(x => x.w)) ok(q.kind === 'picture', 'pictures only');
           const cands = V.pool(l, c, set).filter(x => q.kind !== 'picture' || x.w).length;
-          if (cands > 1 && (kind !== 'mix')) ok(q.a !== prev, 'never the same letter twice in a row');
+          if (cands > 1 && kind !== 'mix' && q.kind !== 'gap') ok(q.a !== prev, 'never the same letter twice in a row');
           // Class 2: the wrong options are the same consonant with other signs (कि or की?)
           if (c === 1) ok(q.opts.every(i => V.letters(l, c)[i].base === A.base), `${l} class 2: options share the consonant`);
           prev = q.a;
@@ -84,8 +115,8 @@ for (const l of Object.keys(V.LANGS)) for (let c = 0; c < V.CLASSES; c++) {
   }
 }
 // a row with no picture words still works for "pictures only" (falls back to sounds)
-const conj = V.makeQuestions('hi', 0, 7, 'picture', 5, V.seeded(3));
-ok(conj.every(q => q.kind === 'hear'), 'क्ष त्र ज्ञ: pictures only falls back to sounds');
+const conj = V.makeQuestions('kn', 1, 5, 'picture', 5, V.seeded(3)).concat(V.makeQuestions('hi', 1, 11, 'picture', 5, V.seeded(3)));
+ok(V.pool('hi', 1, 11).every(x => !x.w) ? conj.slice(5).every(q => q.kind === 'hear') : true, 'a row with no picture words: pictures only falls back to sounds');
 ok(V.starsFor(10, 10) === 3 && V.starsFor(7, 10) === 2 && V.starsFor(4, 10) === 1 && V.starsFor(3, 10) === 0, 'stars');
 
 // ── class room ──

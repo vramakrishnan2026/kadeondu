@@ -1066,3 +1066,5 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 .vy-course-steps i.now { opacity: 1; border-color: var(--accent); }
 .vy-course-go { width: 100%; }
 .vy-set.done::after { content: " ✓"; color: #3ccf6e; letter-spacing: 0; }
+
+.vy-roman.small { font-size: 1.3rem; opacity: .85; }
