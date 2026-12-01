@@ -11,8 +11,10 @@ Since Dec 2026 the letters, their order and the words come from the school textb
 data from the books is written out in `docs/syllabus/` (start with its README).
 
 - **Hindi (Class 1):** 13 vowels in 2 rows, 33 consonants in 7 rows (क-वर्ग … श ष स ह) and the row क्ष त्र ज्ञ श्र: 50 letters, in
-  the usual order, which is also the order of the Karnataka Class 1 Hindi book (a page a letter). Each letter's picture
-  word (`w`) and its other words (`x`) are that book's. The vowel rows come **after** the consonant rows in the data (so
+  the usual order, which is also the order of Karnataka's Hindi books. Each letter's picture word (`w`) and its other
+  words (`x`) are from the Class 6 **third-language** book first (the teacher this tab was made for teaches Hindi as a
+  third language), then the Class 1 first-language book. Class 2's picture words are from the third-language book's
+  lesson on vowel signs, and two of Class 3's rows from its lessons on joined letters and on the forms of र (रेफ, पदेन). The vowel rows come **after** the consonant rows in the data (so
   row numbers and saved stars from before did not move), but the course teaches them first.
 - **Kannada (Class 1):** the 11 letter lessons of the Karnataka second-language book (ಕಲಿ ಕನ್ನಡ, where they are Class 2), in
   the book's order: ರ ಗ ಸ ದ ಅ, ಜ ಉ ಮ ಬ ನ, ಪ ಯ ವ ಟ ಚ, … 4-5 mixed vowels and consonants a lesson, 49 letters in all. Each
@@ -32,7 +34,7 @@ The tab has three classes, chosen with the **Class** buttons above the letter ro
 |---|---|---|---|---|
 | 1 | वर्णमाला: 13 vowels + 37 consonants | ವರ್ಣಮಾಲೆ: 49 letters in the book's 11 lessons | Hindi: vargas and two vowel rows. Kannada: one row per lesson | the word starts with the letter, or (when the letter is inside the word: ರಸ for ಸ, बाण for ण) the word is shown with a gap |
 | 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
-| 3 | संयुक्ताक्षर: 27 (doubled, mixed, then 12 from the Class 1 book's संयुक्ताक्षरों का परिचय) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
+| 3 | संयुक्ताक्षर: 36 (doubled, mixed, 12 from the third-language book's lesson 6, 9 forms of र from its lesson 5) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
 
 Why: NCERT's Class 1 Hindi book (Sarangi) teaches all the consonants क to ज्ञ in Class 1, so the consonants alone would all be Class 1.
 The owner chose to grow the tab by class instead. **The split is our reading of the usual teaching order, not taken from
@@ -47,7 +49,7 @@ steps are the practice activities in order (Hear & pick, Picture match, Fill the
 a star, a lesson when all of them are. The card's button starts the next step; the end screen of a round started from the
 card offers **Next: …** (or **Lesson n ›**). Finished rows get a ✓ on their chip. Nothing is locked: any row and activity
 can still be picked by hand. Progress is worked out from the saved stars (`courseOf` in `shared/vyanjan.js`), so stars
-earned before the course existed count. Courses: Hindi 10 / 12 / 3 lessons, Kannada 11 / 14 / 2. (Kannada Class 1 rows
+earned before the course existed count. Courses: Hindi 10 / 12 / 4 lessons, Kannada 11 / 14 / 2. (Kannada Class 1 rows
 changed on 1 Dec 2026 to the book's lessons, so Kannada Class 1 stars from that first day no longer line up.)
 
 **Classes 4 and 5 are not built.** They wait for the school's textbooks (the owner is finding them, Dec 2026): from Class 3
