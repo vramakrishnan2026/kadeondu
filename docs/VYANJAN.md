@@ -28,40 +28,47 @@ data from the books is written out in `docs/syllabus/` (start with its README).
   ours. The books were read as page images, so a teacher should still check the lists.
 
 ## Classes
-The tab has three classes, chosen with the **Class** buttons above the letter rows (and in the class-room settings):
+The tab has four classes, chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 
 | Class | Hindi | Kannada | Rows | Picture question |
 |---|---|---|---|---|
 | 1 | वर्णमाला: 13 vowels + 37 consonants | ವರ್ಣಮಾಲೆ: 49 letters in the book's 11 lessons | Hindi: vargas and two vowel rows. Kannada: one row per lesson | the word starts with the letter, or (when the letter is inside the word: ರಸ for ಸ, बाण for ण) the word is shown with a gap |
 | 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
 | 3 | संयुक्ताक्षर: 36 (doubled, mixed, 12 from the third-language book's lesson 6, 9 forms of र from its lesson 5) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
+| 4 | शब्द: 190 words to read, a row per vowel sign (का कि की … कं कँ), from lesson 4 of the Class 6 third-language book | ಪದಗಳು: 77 words, a row per sign (ಕಾ … ಕಂ), from the two ಗುಣಿತಾಕ್ಷರ lessons of the Class 2 second-language book | one row per sign | a picture asks **which word** it is; the options are words |
 
 Why: NCERT's Class 1 Hindi book (Sarangi) teaches all the consonants क to ज्ञ in Class 1, so the consonants alone would all be Class 1.
 The owner chose to grow the tab by class instead. **The split is our reading of the usual teaching order, not taken from
 the NCERT or Karnataka textbooks** (the owner's share.google links to them could not be opened): a teacher should check it.
-Class 2 and 3 words are in `SIGN_WORDS` and `JOINED` in `shared/vyanjan.js`. Stars are kept per class (`lang:c2:set:act`;
+**Class 4's items are whole words** (`WORD_ROWS`): Hear & pick says a word and shows four words, Picture match shows a
+picture and four words, Fill the gap leaves out the syllable that carries the row's sign (__ताब: कि, की, के, क), and
+Memory pairs a word with its picture. There is no Trace. With no voice, the word is written in English letters by
+`translit` (letter by letter: कागज → kāgaj). Class 2 and 3 words are in `SIGN_WORDS` and `JOINED` in `shared/vyanjan.js`. Stars are kept per class (`lang:c2:set:act`;
 Class 1 keeps the older `lang:set:act` keys), and the chosen class in `ko-vy-cls`.
 
 ## Course (per class and language)
 The home shows a **course card** under the Class buttons: the rows of the class as lessons in teaching order
 (`lessonOrder`: Hindi Class 1 the vowels first, then the consonant rows; everything else in row order). Each lesson's
-steps are the practice activities in order (Hear & pick, Picture match, Fill the gap in Class 1, Trace, Memory pairs). A step is done once it has
+steps are the practice activities in order (Hear & pick, Picture match, Fill the gap in Classes 1 and 4, Trace except in
+Class 4, Memory pairs). A step is done once it has
 a star, a lesson when all of them are. The card's button starts the next step; the end screen of a round started from the
 card offers **Next: …** (or **Lesson n ›**). Finished rows get a ✓ on their chip. Nothing is locked: any row and activity
 can still be picked by hand. Progress is worked out from the saved stars (`courseOf` in `shared/vyanjan.js`), so stars
-earned before the course existed count. Courses: Hindi 10 / 12 / 4 lessons, Kannada 11 / 14 / 2. (Kannada Class 1 rows
+earned before the course existed count. Courses: Hindi 10 / 12 / 4 / 12 lessons, Kannada 11 / 14 / 2 / 13. (Kannada Class 1 rows
 changed on 1 Dec 2026 to the book's lessons, so Kannada Class 1 stars from that first day no longer line up.)
 
-**Classes 4 and 5 are not built.** They wait for the school's textbooks (the owner is finding them, Dec 2026): from Class 3
-on NCERT's Veena books are stories and poems, and the letter work per chapter is not available online. It is also open
-whether the school uses Sarangi/Veena at all (Hindi may be a second or third language there), and which Kannada book.
+**The class numbers are the tab's own steps, not the books' classes.** Kannada second language teaches letters and vowel
+signs in Class 2 and joined letters in Class 3; Hindi third language teaches all of it in Class 6. The owner chose
+(1 Dec 2026) to keep Classes 1-3 as they are and add further classes after them from the textbooks.
+**Still to build from the books already read:** Hindi numbers, pronouns, possessives, का/की/के and verb endings (lessons
+7-17 of the Class 6 book), its sentences, and a Class 4 for Kannada joined-letter words once those lessons are read.
 
 ## Practice (on the phone, no server)
 | Activity | What happens | Stars |
 |---|---|---|
 | Hear & pick | The phone says a letter; tap it from four. A wrong tap says which letter it was and the child tries again | right first time out of 10: 90% ★★★, 70% ★★, 40% ★ |
 | Picture match | An emoji and its meaning in English (🔊 says the word); tap the first letter, or the letter that fills the gap when the letter is inside the word | same |
-| Fill the gap (Class 1) | A word with one letter left out (ಗರ__ಸ); tap the missing letter. Words: Kannada the lesson's practice words, Hindi the book's words for each letter. No wrong option makes another word the game knows, and a word that would leave too few options is passed over. With no voice, a Kannada word is also written in English letters (garagasa) | same |
+| Fill the gap (Classes 1 and 4; Class 4 leaves out a syllable, see above) | A word with one letter left out (ಗರ__ಸ); tap the missing letter. Words: Kannada the lesson's practice words, Hindi the book's words for each letter. No wrong option makes another word the game knows, and a word that would leave too few options is passed over. With no voice, a Kannada word is also written in English letters (garagasa) | same |
 | Trace | Trace the faint letter with a finger; **Check** | 5 letters, same scale |
 | Memory pairs | 12 cards: a letter and its picture make a pair (row topped up from others when short) | turns ≤ pairs+2 ★★★, ≤ 2×pairs ★★ |
 
@@ -80,7 +87,7 @@ checks that the child followed the letter shown; it is not handwriting recogniti
 tab says so, the 🔊 buttons are hidden and the sound is written instead ("ka"). Nothing is recorded or sent.
 
 ## Class room (room server, game id `vyanjan`)
-- Host settings: language, class (1–3), letters (a row or all), questions (a mix / sounds / pictures / missing letters, which is Class 1 only), 5/10/15/20
+- Host settings: language, class (1–4), letters (a row or all), questions (a mix / sounds / pictures / missing letters, which is Classes 1 and 4 only), 5/10/15/20
   questions, 10/15/20/30 s each, private, reactions. No computer players, no turn timer, up to 60 players.
 - Everyone gets the same question. When all players have answered, or the time is up, the answer shows for 3.5 s, then
   the next question. Right answer: 100 points + up to 50 for speed. Host buttons: **Show answer / Next ›**, **End quiz**,

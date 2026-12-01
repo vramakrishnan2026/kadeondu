@@ -1068,3 +1068,9 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 .vy-set.done::after { content: " ✓"; color: #3ccf6e; letter-spacing: 0; }
 
 .vy-roman.small { font-size: 1.3rem; opacity: .85; }
+
+/* Vyanjan Class 4 (words): four class buttons in a 2 × 2 grid; word options and written-out words are smaller than letters */
+.vy-classes { grid-template-columns: repeat(2, 1fr); }
+.vy-cls { min-height: 64px; }
+.vy-opts.words .vy-opt { font-size: clamp(1.25rem, 6vw, 1.7rem); letter-spacing: 0; padding-left: .3rem; padding-right: .3rem; overflow-wrap: anywhere; }
+.vy-roman.word { font-size: 1.7rem; }

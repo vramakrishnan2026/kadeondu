@@ -1,5 +1,5 @@
 // Vyanjan: learn the consonants (vyanjan / vyanjanagalu) of Hindi and Kannada, then vowel signs and joined letters
-// (Classes 1–3, see CLASS_NAMES below). The letters, their order and the words come from the school textbooks where
+// (Classes 1–3), then words to read (Class 4); see CLASS_NAMES below. The letters, their order and the words come from the school textbooks where
 // those have been read: see docs/syllabus/.
 // This file holds the letters, the picture words, the question maker, and the rules for a class room
 // (a room where everyone answers the same questions at the same time). The room server and the phones use it.
@@ -15,7 +15,7 @@ export const MAX_BOTS = 0;          // no computer players in a class room
 export const TURN_TIMES = [];       // (no turn timer: each question has its own time, below)
 export const Q_TIMES = [10, 15, 20, 30];
 export const Q_COUNTS = [5, 10, 15, 20];
-export const KINDS = ['mix', 'hear', 'picture', 'gap']; // gap: a word with one letter missing (Class 1)
+export const KINDS = ['mix', 'hear', 'picture', 'gap']; // gap: a word with a letter (Class 1) or a syllable (Class 4) missing
 export const IDLE_KICK = 99;
 export const SHOW_MS = 3500;        // how long the right answer stays up before the next question
 export const OPTIONS = 4;
@@ -197,15 +197,16 @@ export const VOWELS = {
 // Class 3: joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ): doubled ones, then mixed ones.
 // The split into classes is our reading of the usual order of teaching, not copied from a textbook: a teacher should check it.
 export const CLASS_NAMES = {
-  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर'],
-  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ'],
-  en: ['Letters', 'Vowel signs', 'Joined letters'],
+  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द'],
+  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು'],
+  en: ['Letters', 'Vowel signs', 'Joined letters', 'Words'],
 };
-export const CLASSES = 3;
+export const CLASSES = 4;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
 // what a picture question asks: the first letter of the word, or (Class 3, and any word that has its letter inside,
 // like ರಸ for ಸ or बाण for ण) the letter that fills the gap in the word
-export const askOf = (x, cls) => (cls === 2 || (x.w && !x.w.startsWith(x.ch)) ? 'has' : 'start');
+// Class 4's items are whole words, so its picture question asks which word the picture is.
+export const askOf = (x, cls) => (cls === 3 ? 'word' : cls === 2 || (x.w && !x.w.startsWith(x.ch)) ? 'has' : 'start');
 
 // Class 2: vowel signs, and the consonants they are practised on
 const MATRAS = {
@@ -227,7 +228,7 @@ const SIGN_WORDS = {
     ['टि', 'टिकट', 'ṭikaṭ', '🎫', 'ticket'], ['सि', 'सितार', 'sitār', '🪕', 'sitar'],
     ['ची', 'चील', 'chīl', '🦅', 'eagle'], ['खी', 'खीरा', 'khīrā', '🥒', 'cucumber'], ['सी', 'सीढ़ी', 'sīṛhī', '🪜', 'ladder'], ['दी', 'दीवार', 'dīvār', '🧱', 'wall'],
     ['गु', 'गुलाब', 'gulāb', '🌹', 'rose'], ['पु', 'पुलिस', 'pulis', '👮', 'police'], ['कु', 'कुरता', 'kurtā', '👕', 'kurta'], ['दु', 'दुकान', 'dukān', '🏪', 'shop'],
-    ['तु', 'तुलसी', 'tulsī', '🌿', 'tulsi plant'],
+    ['तु', 'तुलसी', 'tulsī', '🌿', 'tulsi_plant'],
     ['दू', 'दूध', 'dūdh', '🥛', 'milk'], ['चू', 'चूहा', 'chūhā', '🐭', 'mouse'], ['सू', 'सूरज', 'sūraj', '☀️', 'sun'], ['जू', 'जूता', 'jūtā', '👞', 'shoe'],
     ['पू', 'पूजा', 'pūjā', '🪔', 'worship'],
     ['गृ', 'गृह', 'gṛih', '🏠', 'house'], ['नृ', 'नृप', 'nṛip', '🤴', 'king'], ['कृ', 'कृषक', 'kṛiṣhak', '🧑‍🌾', 'farmer'],
@@ -332,6 +333,103 @@ const JOINED = {
   ],
 };
 
+// Class 4: words to read, a row per vowel sign, from the textbooks' own word lists: Hindi from lesson 4 ("स्वर और उनकी
+// मात्राएँ") of the Class 6 third-language book, Kannada from the two ಗುಣಿತಾಕ್ಷರ lessons of the Class 2 second-language book.
+// Each row: [the sign, 'word word:picture:meaning …']. Every word has its row's sign. See docs/syllabus/.
+const WORD_ROWS = {
+  hi: [
+    ['ा', 'कान:👂:ear नाव:⛵:boat गाजर:🥕:carrot नाक:👃:nose गाय:🐄:cow चाय:☕:tea जाल:🕸️:net बादल:☁️:cloud चावल:🍚:rice पालक:🥬:spinach कागज:📄:paper काम घास चार सात बाल छाल मानव चादर काजल बालक जानवर पाठशाला'],
+    ['ि', 'किताब:📖:book किसान:🧑‍🌾:farmer गिटार:🎸:guitar हिरन:🦌:deer दिल:❤️:heart टिकट:🎫:ticket विमान:✈️:aeroplane लिफाफा:✉️:envelope दिन तिल सिर पिता किला सितार गिलास चिमटा शिला विधि'],
+    ['ी', 'चील:🦅:eagle खीरा:🥒:cucumber सीढ़ी:🪜:ladder दीवार:🧱:wall कीड़ा:🐛:insect दीपक:🪔:lamp गीत:🎵:song बीमार:🤒:ill पीला नीला बीस सीटी दीदी लीची गीदड़ तीतर जीवन पीपल कीचड़'],
+    ['ु', 'गुलाब:🌹:rose पुलिस:👮:police गुड़िया:🪆:doll कुरता:👕:kurta दुकान:🏪:shop तुलसी:🌿:tulsi_plant पुल:🌉:bridge चुप:🤫:quiet खुशी:😊:happiness कुटिया:🛖:hut मुनि सुन बुन सुनार लुहार कुमार'],
+    ['ू', 'दूध:🥛:milk चूहा:🐭:mouse जूता:👞:shoe पूजा:🙏:worship सूरज:☀️:sun मूली चूड़ी झूला धूल धूप भूख चूना सूरत खूबसूरत दूधवाला'],
+    ['ृ', 'वृक्ष:🌳:tree नृप:🤴:king गृह:🏠:house हृदय:🫀:heart मृग कृषक अमृत कृपाण तृण मृदु'],
+    ['े', 'केला:🍌:banana पेड़:🌲:tree सेब:🍎:apple शेर:🦁:lion रेल:🚆:train मेला:🎡:fair केतली:🫖:kettle खेल खेत देश जेब बेल रेत सपेरा नेवला लेखक'],
+    ['ै', 'तैराक:🏊:swimmer पैसा:💰:money पैर:🦶:foot थैला:👜:bag बैल:🐂:ox मैना भैया सैर चैन मैदान पैदल बैठक बैलगाड़ी'],
+    ['ो', 'मोर:🦚:peacock तोता:🦜:parrot गोभी:🥦:cauliflower रोटी:🫓:roti बोतल:🍾:bottle टोकरी:🧺:basket ढोलक:🥁:drum भोजन:🍽️:meal मोती लोग छोटा गोल सोच धोती पोटली मोरनी'],
+    ['ौ', 'पौधा:🪴:plant नौ:9️⃣:nine सौ:💯:hundred कौआ:🐦‍⬛:crow मौसम:🌦️:weather चौकीदार:💂:watchman लौकी नौका सौदा मौसी कौन चौथा दौलत तौलिया'],
+    ['ं', 'घंटा:🔔:bell शंख:🐚:conch पंख:🪶:feather हंस:🦢:swan झंडा:🚩:flag चंदा:🌙:moon अंडा:🥚:egg अंगूर:🍇:grapes बंदर:🐒:monkey मंदिर:🛕:temple डंडा खंभा अंदर सुंदर मंजन'],
+    ['ँ', 'अँगूठी:💍:ring दाँत:🦷:teeth पाँच:5️⃣:five साँप:🐍:snake बूँद:💧:drop आँख:👁️:eye बाँसुरी:🪈:flute ऊँट:🐫:camel आँधी टाँग चाँद पूँछ आँगन'],
+  ],
+  kn: [
+    ['ಾ', 'ಪಾದ:🦶:foot ಬಾಣ:🏹:arrow ಸಾಗರ:🌊:sea ದಾಸವಾಳ:🌺:hibiscus ಕಾನನ:🌳:forest ಸಾಧನ'],
+    ['ಿ', 'ಕಿವಿ:👂:ear ಕಿಟಕಿ:🪟:window ವಿಮಾನ:✈️:aeroplane ಹಿಮಾಲಯ:🏔️:Himalaya ಬಿಗಿ'],
+    ['ೀ', 'ಬೀಗ:🔒:lock ಚೀಲ:👜:bag ಗೀಜಗ:🐦:weaver_bird ದೀಪಾವಳಿ:🪔:Deepavali ಕೀಲಿ:🔑:key ನೀರಾವಿ'],
+    ['ು', 'ಗುಡಿ:🛕:temple ಕುರಿ:🐑:sheep ಬುಗುರಿ:🪀:spinning_top ಗುಡಿಸಲು:🛖:hut ಚುಟುಕು'],
+    ['ೂ', 'ಹೂವು:🌸:flower ಮೂಗು:👃:nose ಕೂಸು:👶:baby ಕೂದಲು ಜೂಟಾಟ ಮೂಗುದಾರ'],
+    ['ೆ', 'ಗೆಣಸು:🍠:sweet_potato ನೆಗಡಿ:🤧:a_cold ಗೆಳೆತನ:🤝:friendship ಕೆರೆ:🏞️:lake ಹೆಡೆ ನೆಲ'],
+    ['ೇ', 'ಮೇಕೆ:🐐:goat ದೇವರು:🙏:god ಜೇನುಗೂಡು:🍯:beehive ನೇಗಿಲು ಕೇಶ'],
+    ['ೊ', 'ಕೊಡೆ:☂️:umbrella ದೊರೆ:👑:king ಕೊಳಲು:🪈:flute ಮೊಸಳೆ:🐊:crocodile ಕೊಡ:🏺:pot ಜೊತೆಗಾರ'],
+    ['ೋ', 'ಟೋಪಿ:🧢:cap ದೋಣಿ:🚣:boat ಯೋಗಾಸನ:🧘:yoga_pose ಕೋಡಗ:🐒:monkey ಕೋಗಿಲೆ ಜೋಕಾಲಿ'],
+    ['ೈ', 'ಕೈ:✋:hand ರೈಲು:🚂:train ಮೈದಾನ:🏟️:playground ಸೈನಿಕ:💂:soldier ಮೈಲಿ'],
+    ['ೌ', 'ನೌಕೆ:🚢:ship ಸೌತೆಕಾಯಿ:🥒:cucumber ಚೌಕ ನೌಕರ ಸೌರಭ'],
+    ['ೃ', 'ಗೃಹ:🏠:house ಕೃಷಿ:🌾:farming ಮೃಗ:🦌:deer ಮೃಗಾಲಯ:🦁:zoo ಹೃದಯ:🫀:heart ಕೃತಕ ಆಕೃತಿ ಜಾಗೃತಿ'],
+    ['ಂ', 'ಚೆಂಡು:⚽:ball ಗೊಂಬೆ:🧸:doll ಅಂಗಳ:🏡:courtyard ಚಂದಿರ:🌙:moon ಚದುರಂಗ:♟️:chess ಜಿಂಕೆ ಕಂದ'],
+  ],
+};
+// A word in English letters, for phones with no voice for the language: letter by letter, so it is a help with
+// reading and not a dictionary spelling (Hindi drops only the last silent "a": कागज → kāgaj).
+const SIGNS = {
+  hi: { 'ा': 'ā', 'ि': 'i', 'ी': 'ī', 'ु': 'u', 'ू': 'ū', 'ृ': 'ṛi', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au' },
+  kn: { 'ಾ': 'ā', 'ಿ': 'i', 'ೀ': 'ī', 'ು': 'u', 'ೂ': 'ū', 'ೃ': 'ṛu', 'ೆ': 'e', 'ೇ': 'ē', 'ೈ': 'ai', 'ೊ': 'o', 'ೋ': 'ō', 'ೌ': 'au' },
+};
+const TR = {};
+export function translit(lang, w) {
+  lang = langOf(lang);
+  if (!w) return '';
+  if (!TR[lang]) {
+    const one = [...LANGS[lang].rows, ...VOWELS[lang]].flatMap(row => row[1]).filter(x => [...x.ch].length === 1);
+    const vowel = new Set(VOWELS[lang].flatMap(row => row[1]).map(x => x.ch));
+    if (lang === 'kn') for (const ch of 'ಅಆಇಈಉಊಋಎಏಐಒಓಔ') vowel.add(ch);
+    TR[lang] = { cons: Object.fromEntries(one.filter(x => !vowel.has(x.ch)).map(x => [x.ch, x.r.replace(/a$/, '')])), vow: Object.fromEntries(one.filter(x => vowel.has(x.ch)).map(x => [x.ch, x.r])) };
+  }
+  const { cons, vow } = TR[lang], sign = SIGNS[lang], hi = lang === 'hi';
+  const nukta = { 'ड': 'ṛ', 'ढ': 'ṛh', 'ज': 'z', 'फ': 'f' };
+  const chars = [...w];
+  let out = '';
+  for (let k = 0; k < chars.length; k++) {
+    const ch = chars[k], nx = chars[k + 1];
+    if (ch === ' ') { out += ' '; continue; }
+    if (vow[ch]) { out += vow[ch]; continue; }
+    if (cons[ch] != null) {
+      let c = cons[ch], j = k + 1;
+      if (hi && chars[j] === '़') { c = nukta[ch] || c; j++; }
+      const after = chars[j];
+      if (after === '्' || after === '್') { out += c; k = j; continue; }
+      if (sign[after]) { out += c + sign[after]; k = j; continue; }
+      const last = j >= chars.length || chars[j] === ' ';
+      out += c + (hi && last && out ? '' : 'a');
+      k = j - 1;
+      continue;
+    }
+    if (ch === 'ं' || ch === 'ँ') out += 'n';
+    else if (ch === 'ಂ') out += 'ṁ';
+    else if (ch === 'ः' || ch === 'ಃ') out += 'ḥ';
+    else return '';
+  }
+  return out;
+}
+// the syllable of a Class 4 word that carries its row's sign (कि in किताब), and three near misses: the same letters
+// with other vowel signs or none (की, के, क). Returns null when the word has no such simple syllable.
+export function syllableOf(lang, x) {
+  lang = langOf(lang);
+  const signs = Object.keys(SIGNS[lang]), hi = lang === 'hi', s = x.sign, w = x.ch;
+  const C = hi ? '[क-ह]़?' : '[ಕ-ಹ]', H = hi ? '्' : '್';
+  const nasal = hi ? 'ंँ' : 'ಂ';
+  let syl, base, cur;
+  if (nasal.includes(s)) { // the nasal dot: the letter under it, without any vowel sign of its own
+    const m = w.match(new RegExp(`(${C}|[अ-औಅ-ಔ])${s}`));
+    if (!m) return null;
+    syl = m[0]; base = m[1]; cur = s;
+    const alts = [base, ...(/[अ-औಅ-ಔ]/.test(base) ? (hi ? ['आ', 'ओ', 'इ'] : ['ಆ', 'ಒ', 'ಇ']) : [base + signs[0], base + signs[2]]), base + (hi ? (s === 'ं' ? 'ः' : 'ं') : 'ಃ')];
+    return { syl, wrong: [...new Set(alts)].filter(a => a !== syl) };
+  }
+  const m = w.match(new RegExp(`((?:${C}${H})*${C})${s}`));
+  if (!m) return null;
+  syl = m[0]; base = m[1];
+  return { syl, wrong: [base, ...signs.filter(z => z !== s).map(z => base + z)] };
+}
+
 // The rows of a class: [[row name, [items]]]
 const ROWS = {};
 export function rowsOf(lang, cls = 0) {
@@ -340,6 +438,12 @@ export function rowsOf(lang, cls = 0) {
   if (ROWS[key]) return ROWS[key];
   if (cls === 0) return (ROWS[key] = [...LANGS[lang].rows, ...VOWELS[lang]]);
   if (cls === 2) return (ROWS[key] = JOINED[lang]);
+  if (cls === 3) { // words: the row is named by its sign on क / ಕ; an item's letter (ch) is the whole word
+    return (ROWS[key] = WORD_ROWS[lang].map(([sign, spec]) => [(lang === 'kn' ? 'ಕ' : 'क') + sign, spec.split(' ').map(t => {
+      const [w, e, ...m] = t.split(':'), r = translit(lang, w);
+      return { ch: w, r, sign, ...(e ? { w, wr: r, e, m: (m[0] || '').replace(/_/g, ' ') } : {}) };
+    })]));
+  }
   // Class 2: one row per vowel sign, on the core consonants
   const cons = Object.fromEntries(LANGS[lang].rows.flatMap(([, l]) => l).map(x => [x.ch, x.r.replace(/a$/, '')]));
   const words = Object.fromEntries(SIGN_WORDS[lang].map(([syl, w, wr, e, m]) => [syl, { w, wr, e, m }]));
@@ -374,7 +478,8 @@ export function pool(lang, cls, set) {
 // any row. `stars` is what the phone keeps: { 'hi:0:hear': 3, 'hi:c1:2:trace': 1, … } (Class 1 keys have no class part).
 export const STEPS = ['hear', 'picture', 'gap', 'trace', 'memory'];
 // the steps of a lesson: Fill the gap is for Class 1 only (Class 3's picture questions are gap questions already)
-export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : STEPS.filter(a => a !== 'gap'));
+// and Class 4 (in a word, the syllable with the row's vowel sign is left out). Class 4 has no Trace: its items are words.
+export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : clsOf(cls) === 3 ? STEPS.filter(a => a !== 'trace') : STEPS.filter(a => a !== 'gap'));
 export const starKey = (lang, cls, set, act) => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`);
 // row numbers in the order they are taught: in Class 1 the vowels come first, then the consonants
 export function lessonOrder(lang, cls = 0) {
@@ -428,13 +533,7 @@ function knownWords(lang) {
   return WORDS[lang];
 }
 // a Kannada word with no vowel signs, in English letters (ರಸ → rasa): for phones with no Kannada voice
-export function romanOf(lang, w) {
-  if (langOf(lang) !== 'kn' || !w) return '';
-  const map = Object.fromEntries(letters('kn', 0).filter(x => x.ch.length === 1).map(x => [x.ch, x.r]));
-  let out = '';
-  for (const ch of w) { if (ch === 'ಂ') out += 'ṁ'; else if (ch === 'ಃ') out += 'ḥ'; else if (map[ch]) out += map[ch]; else return ''; }
-  return out;
-}
+export function romanOf(lang, w) { return langOf(lang) === 'kn' ? translit('kn', w) : ''; }
 
 // ── Random numbers: crypto in the browser and on the server, or a seeded one for tests ──
 function cryptoRand() {
@@ -466,7 +565,8 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
   lang = langOf(lang); cls = clsOf(cls);
   const all = letters(lang, cls);
   const base = pool(lang, cls, set);
-  const gaps = cls === 0 ? gapItems(lang, set) : [];
+  const gaps = cls === 0 ? gapItems(lang, set) : cls === 3 ? base.filter(x => syllableOf(lang, x)).map(x => ({ i: x.i, w: x.ch })) : [];
+  const words4 = cls === 3 ? new Set(all.map(x => x.ch)) : null;
   const known = cls === 0 ? knownWords(lang) : null;
   const mixKinds = gaps.length ? ['hear', 'picture', 'gap'] : ['hear', 'picture'];
   const out = [];
@@ -498,8 +598,9 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
       // go through the words in a shuffled order before repeating any, never the same word twice in a row, and pass
       // over a word that leaves too few wrong options (__ರ in lesson 1: ಅರ, ದರ, ಸರ and ಗರ are all words)
       if (!gapBag.length) gapBag = shuffle(gaps, rand);
-      let pick = gapBag.findIndex(g => g.w !== lastWord && wrongFor(all[g.i], g.w).length >= OPTIONS - 1);
-      if (pick < 0) { const more = shuffle(gaps, rand).find(g => g.w !== lastWord && wrongFor(all[g.i], g.w).length >= OPTIONS - 1); if (more) { gapBag.unshift(more); pick = 0; } }
+      const enough = g => cls === 3 || wrongFor(all[g.i], g.w).length >= OPTIONS - 1;
+      let pick = gapBag.findIndex(g => g.w !== lastWord && enough(g));
+      if (pick < 0) { const more = shuffle(gaps, rand).find(g => g.w !== lastWord && enough(g)); if (more) { gapBag.unshift(more); pick = 0; } }
       if (pick < 0) pick = Math.max(0, gapBag.findIndex(g => g.w !== lastWord));
       const g = gapBag.splice(pick, 1)[0];
       a = all[g.i]; word = lastWord = g.w;
@@ -512,6 +613,14 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
       a = bag.splice(pick, 1)[0];
     }
     last = a.i;
+    if (qk === 'gap' && cls === 3) {
+      // Class 4: the options are syllables (की, कि, के, क), not items, so they travel as text with the place of the answer
+      const sy = syllableOf(lang, a);
+      const near = shuffle(sy.wrong.filter(t => !words4.has(word.replace(sy.syl, t))), rand).slice(0, OPTIONS - 1);
+      const texts = shuffle([sy.syl, ...near], rand);
+      out.push({ kind: 'gap', a: a.i, w: word, blank: word.replace(sy.syl, '__'), texts, ans: texts.indexOf(sy.syl), opts: texts.map((_, i) => i) });
+      continue;
+    }
     wrong = wrongFor(a, qk === 'gap' ? word : qk === 'picture' && askOf(a, cls) === 'has' ? a.w : '');
     // (a very small pool: top up with letters taught so far, then with any other letter)
     for (const x of [...shuffle(all.filter(y => y.row <= a.row), rand), ...shuffle(all, rand)]) { if (wrong.length >= OPTIONS - 1) break; if (x.i !== a.i && !wrong.includes(x) && !x.ch.startsWith(a.ch) && !a.ch.startsWith(x.ch)) wrong.push(x); }
@@ -720,7 +829,7 @@ function handleInner(s, pid, msg) {
     const o = msg.o;
     if (!Number.isInteger(o) || o < 0 || o >= q.opts.length) return { error: 'Pick one of the letters' };
     const now = Date.now();
-    const ok = q.opts[o] === q.a;
+    const ok = q.ans != null ? o === q.ans : q.opts[o] === q.a;
     const pts = ok ? pointsFor(s.deadline - now, s.settings.qTime * 1000) : 0;
     s.ans[pid] = { o, ok, pts };
     p.score += pts; if (ok) p.right++;
@@ -757,18 +866,20 @@ export function viewFor(s, pid, online) {
     // the question: the letters as text, so the phone needs nothing else. (In a sound question the phone has to know
     // which letter to say, so `say` is sent while it is open; that is the answer, but only to someone reading the code.)
     question: q ? (() => {
-      const A = L[q.a], cls = s.settings.cls || 0;
-      // a gap question (Fill the gap, or a picture whose letter is inside the word) shows the word with the letter left out
+      const A = L[q.a], cls = s.settings.cls || 0, lang = s.settings.lang;
+      // a gap question (Fill the gap, or a picture whose letter is inside the word) shows the word with a part left out
       const word = q.kind === 'gap' ? q.w : A.w || '';
       const ask = q.kind === 'gap' ? 'gap' : askOf(A, cls);
       const isPic = word === A.w;
+      const hint = cls === 3 ? A.r : romanOf(lang, word);
       return {
         n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
-        opts: q.opts.map(i => L[i].ch),
+        opts: q.texts || q.opts.map(i => L[i].ch),
         ...(q.kind === 'hear' ? { say: A.ch, roman: A.r }
           : { ask, ...(q.kind === 'picture' || isPic ? { e: A.e, m: A.m } : {}),
-            ...(ask !== 'start' ? { blank: blankWord(word, A.ch), say: word, hint: romanOf(s.settings.lang, word) } : {}) }),
-        ...(show ? { right: q.opts.indexOf(q.a), word: q.kind === 'hear' ? A.w || '' : word, wordRoman: (q.kind === 'gap' && !isPic ? romanOf(s.settings.lang, word) : A.wr) || '', letter: A.ch, roman: A.r } : {}),
+            ...(ask === 'has' || ask === 'gap' ? { blank: q.blank || blankWord(word, A.ch), say: word, hint } : {}) }),
+        ...(show ? { right: q.ans != null ? q.ans : q.opts.indexOf(q.a), word: cls === 3 ? '' : q.kind === 'hear' ? A.w || '' : word,
+          wordRoman: (q.kind === 'gap' && !isPic ? romanOf(lang, word) : A.wr) || '', letter: A.ch, roman: A.r } : {}),
         mine: mine ? mine.o : null,
         ...(show && mine ? { ok: mine.ok, pts: mine.pts } : {}),
         answeredCount: Object.keys(s.ans).length,

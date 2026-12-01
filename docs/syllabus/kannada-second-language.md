@@ -78,8 +78,37 @@ found *inside* words, not only at the start.
 - Picture word: ಅಂಗಳ courtyard (ಅಂ). ಅಃ ಙ ಞ are shown as letters only, with no picture word.
 - Read: ಅಂದ ಅಂಗ ಅಂಶ ಅಂಕ · ಅಂಜನ ಅಂತಃಕರಣ ಅಂತಃಕಲಹ ಅಂತಃಪುರ
 
+## Class 2 Part 2: the two ಗುಣಿತಾಕ್ಷರ (vowel sign) lessons
+Read at small size: check single words before relying on them. Words left out here were not legible.
+
+**Lesson 1: the signs of ಅ ಆ ಇ ಈ ಉ ಊ ಎ ಏ ಒ ಓ.** A table of the signs, a grid to fill (every consonant with every sign),
+then words to read, one row a sign:
+- (no sign) ಸರ ದನ ನಗರ ಉದಯ ಮದಗಜ
+- ಾ ಪಾದ ಬಾಣ ಸಾಧನ ಸಾಗರ ದಾಸವಾಳ
+- ಿ ಕಿವಿ ಬಿಗಿ ಕಿಟಕಿ ವಿಮಾನ ಹಿಮಾಲಯ
+- ೀ ಬೀಗ ಚೀಲ ನೀರಾವಿ ಗೀಜಗ ದೀಪಾವಳಿ
+- ು ಗುಡಿ ಕುರಿ ಬುಗುರಿ ಚುಟುಕು ಗುಡಿಸಲು
+- ೂ ಹೂವು ಮೂಗು ಕೂದಲು ಜೂಟಾಟ ಮೂಗುದಾರ
+- ೆ ಹೆಡೆ ನೆಲ ಗೆಣಸು ನೆಗಡಿ ಗೆಳೆತನ
+- ೇ ಮೇಕೆ (one word (?)) ದೇವರು ನೇಗಿಲು ಜೇನುಗೂಡು
+- ೊ ಕೊಡೆ ದೊರೆ ಕೊಳಲು ಮೊಸಳೆ ಜೊತೆಗಾರ
+- ೋ ಟೋಪಿ ದೋಣಿ ಕೋಗಿಲೆ ಜೋಕಾಲಿ ಯೋಗಾಸನ
+
+Exercises: write the word for a picture; **choose the syllable that completes the word** from three that sound alike
+(__ಹಸ : ಸಾ ಸ ಶ · ದಿನ__ : ಸಿ ಶಿ ಷಿ); make words from a set of syllables.
+
+**Lesson 2: ಐ ಔ ಋ ಅಂ ಅಃ.** Picture words ರೈಲು, ಸೌತೆಕಾಯಿ, ಹೃದಯ, ಜಿಂಕೆ. Words: ಕೈ ಮೈಲಿ ಮೈದಾನ ಸೈನಿಕ · ನೌಕೆ ಚೌಕ ನೌಕರ ಸೌರಭ ಸೌತೆಕಾಯಿ ·
+ಗೃಹ ಕೃಷಿ ಮೃಗ ಕೃತಕ ಆಕೃತಿ ಜಾಗೃತಿ ಮೃಗಾಲಯ ಮೃಗರಾಜ ಕೃಷಿಕಾರ ಗೃಹಶಾಂತಿ · ಚೆಂಡು ಗೊಂಬೆ ಅಂಗಳ ಚಂದಿರ ಚದುರಂಗ ಬಾನಂಗಳ ·
+ದುಃಖ ಅಂತಃಕರಣ ಅಂತಃಪುರ ಮನಃಪಟಲ
+
+**ಕ with every sign, a word and a picture each:** ಕ ಕದ · ಕಾ ಕಾನನ · ಕಿ ಕಿಟಕಿ · ಕೀ ಕೀಲಿ · ಕು ಕುರಿ · ಕೂ ಕೂಸು · ಕೃ ಕೃತಿ · ಕೆ ಕೆರೆ ·
+ಕೇ ಕೇಶ · ಕೈ ಕೈ · ಕೊ ಕೊಡ · ಕೋ ಕೋಡಗ · ಕೌ ಕೌಂಗು · ಕಂ ಕಂದ · ಕಃ
+
+Then a full ಕಾಗುಣಿತ grid to fill, a letter square to find ten words in (ರೈಲು …), and review 4.
+
+The Vyanjan tab's Class 4 (Kannada) is these words, a row per sign.
+
 ## Not read yet
-- Class 2 Part 2: review 3, the two ಗುಣಿತಾಕ್ಷರ (vowel sign) lessons (book pages 36-58), review 4.
 - Class 3 Part 1: the three ಒತ್ತಕ್ಷರ (joined letter) lessons (book pages 7-21).
 
 ## How this differs from the Vyanjan tab as built (1 Dec 2026)

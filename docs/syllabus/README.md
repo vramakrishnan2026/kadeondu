@@ -14,7 +14,7 @@ working on Vyanjan or a later learning game can build from the real syllabus wit
 
 | File | Book | State |
 |---|---|---|
-| `kannada-second-language.md` | ಕಲಿ ಕನ್ನಡ (Kannada as second language), Classes 1-3 | Class 2 letter lessons 1-11 read. Vowel signs (Class 2) and joined letters (Class 3): contents only |
+| `kannada-second-language.md` | ಕಲಿ ಕನ್ನಡ (Kannada as second language), Classes 1-3 | Class 2 letter lessons 1-11 and the two vowel-sign lessons read. Joined letters (Class 3): contents only |
 | (to do) | Kannada first language, Class 1 | contents only: letters from lesson 8 of Part 1; vowel signs lesson 10 and joined letters lesson 12 of Part 2 |
 | `hindi-third-language.md` | Hindi third language (Karnataka), Class 6 Part 1 | lessons 2-6 read: letters, vowel signs, forms of र, joined letters. Lessons 7-25 (numbers, pronouns, verbs, poems): contents only |
 | `hindi-first-language.md` | Hindi first language (Karnataka), Class 1 Part 1 | all letter pages and the joined-letter list read |
