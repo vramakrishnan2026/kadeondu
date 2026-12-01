@@ -4,16 +4,18 @@ import * as L from '../public/shared/ludo.js';
 import * as PK from '../public/shared/poker.js';
 import * as CR from '../public/shared/carrom.js';
 import * as VY from '../public/shared/vyanjan.js';
+import * as GC from '../public/shared/geechu.js';
 import * as RU from '../public/shared/ruthless.js';
 
 // A room plays one game, chosen when it is created: Kade Ondu (the card game, the default) or Ludo.
 // Both rules engines offer the same functions, so the room server below works for either.
-const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : G);
+const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : game === 'geechu' ? GC : G);
 const E = room => engineFor(room?.game);
 
 const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000; // forget a room 24 h after its last activity
 const LIST_STALE_MS = 6 * 60 * 60 * 1000;    // drop a room from the list if it hasn't reported for 6 h
 const MAX_SOCKETS = 300;
+const INK_MAX_CHARS = 6000;      // one Geechu drawing message (a piece of a stroke, or a batch of strokes for a late joiner)
 const MAX_VOICE_CHARS = 300000; // 5 s of speech, with room for iPhone recordings
 const VOICE_GAP_MS = 2500;      // one voice note every 2.5 s per player
 const REACTIONS = ['up', 'lol', 'wow', 'sad', 'angry', 'evil', 'clap', 'fire']; // emoji reactions; ids match public/config.js
@@ -317,6 +319,7 @@ export class GameRoom extends DurableObject {
     if (msg.t === 'voice') return this.relayVoice(ws, att, msg);
     if (msg.t === 'react') return this.relayReaction(ws, att, msg);
     if (msg.t === 'aim') return this.relayAim(ws, att, msg);
+    if (msg.t === 'ink') return raw.length <= INK_MAX_CHARS ? this.relayInk(ws, att, msg) : undefined;
     if (msg.t === 'chat') return this.onChat(ws, att, msg);
     if (raw.length > 2000) return;
     const now = Date.now();
@@ -412,6 +415,8 @@ export class GameRoom extends DurableObject {
     if (!p) return;
     const text = msg.text.slice(0, 1000).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX_CHARS);
     if (!text) return;
+    // Geechu: the word being drawn cannot be typed into the chat
+    if (E(s).chatBlocked?.(s, att.pid, text)) return this.send(ws, { t: 'error', msg: 'That would give the word away' });
     this.chatAt ||= new Map();
     const now = Date.now();
     if (now - (this.chatAt.get(att.pid) || 0) < CHAT_GAP_MS) return this.send(ws, { t: 'error', msg: 'One message a second, please' });
@@ -459,6 +464,33 @@ export class GameRoom extends DurableObject {
     for (const other of this.ctx.getWebSockets()) {
       if (other !== ws && other.deserializeAttachment()?.pid) { try { other.send(out); } catch {} }
     }
+  }
+
+  // Geechu: the drawing. Strokes go straight from the drawer's phone to everyone else and are never stored here.
+  // Someone who arrives in the middle of a turn asks ('ask'), and the drawer's phone sends them the picture so far.
+  relayInk(ws, att, msg) {
+    const s = this.room;
+    if (s?.game !== 'geechu' || s.phase !== 'playing' || s.stage !== 'draw' || !att.pid) return;
+    const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
+    const to = pid => { const out = []; for (const o of this.ctx.getWebSockets()) { const id = o.deserializeAttachment()?.pid; if (o !== ws && id && (!pid || id === pid)) out.push(o); } return out; };
+    const sendAll = (list, obj) => { const out = JSON.stringify(obj); for (const o of list) { try { o.send(out); } catch {} } };
+    if (msg.k === 'ask') {
+      if (att.pid === s.drawerId) return;
+      this.inkAsk ||= new Map();
+      const now = Date.now();
+      if (now - (this.inkAsk.get(att.pid) || 0) < 1500) return;
+      this.inkAsk.set(att.pid, now);
+      return sendAll(to(s.drawerId), { t: 'ink', k: 'ask', n: s.turnNo, from: att.pid });
+    }
+    if (att.pid !== s.drawerId || msg.n !== s.turnNo) return;
+    const stroke = x => ({ id: int(x?.id, 0, 100000), c: int(x?.c, 0, 15), w: int(x?.w, 0, 3), p: (Array.isArray(x?.p) ? x.p.slice(0, 800) : []).map(v => int(v, 0, 1000)) });
+    const only = typeof msg.to === 'string' ? msg.to.slice(0, 20) : '';
+    let out;
+    if (msg.k === 's') out = { t: 'ink', k: 's', n: s.turnNo, ...stroke(msg) };
+    else if (msg.k === 'b') out = { t: 'ink', k: 'b', n: s.turnNo, first: !!msg.first, list: (Array.isArray(msg.list) ? msg.list.slice(0, 60) : []).map(stroke) };
+    else if (msg.k === 'u' || msg.k === 'c') out = { t: 'ink', k: msg.k, n: s.turnNo };
+    else return;
+    sendAll(to(only), out);
   }
 
   relayReaction(ws, att, msg) {

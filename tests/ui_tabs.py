@@ -23,7 +23,7 @@ async def main():
         print('Ludo: title', await a.text_content('#homeTitle'), '| no brewing', not await a.is_visible('#brewing'), '| name step', await a.is_visible('#nameStep'), '| tagline:', await a.text_content('.home-card .tagline'),
               '| how:', await a.locator('.how li:visible').last.inner_text())
         await a.screenshot(path='tabs2_ludo.png')
-        for i,name in ((6,'Coming Up'),):
+        for i,name in ((7,'Coming Up'),):  # the pretend not-ready tab is the last one (after the seven real tabs)
             await a.click(f'.game-tab >> nth={i}'); await a.wait_for_timeout(900)
             print(f'{name}: brewing shown', await a.is_visible('#brewing'), '| cup', await a.is_visible('#brewing .cup'), '| text:', ' '.join((await a.inner_text('#brewing')).split()),
                   '| game hidden', not await a.is_visible('#nameStep') and not await a.is_visible('#menu'), '| title:', await a.text_content('#homeTitle'),
@@ -37,7 +37,7 @@ async def main():
         await a.click('#brewBack'); await a.wait_for_timeout(200)
         print('Back button:', await a.is_visible('#nameStep'), not await a.is_visible('#brewing'), await a.text_content('#homeTitle'), '| tagline back', await a.is_visible('.tagline'))
         await a.fill('#nameInput','Arun'); await a.click('#nameGo'); await a.wait_for_timeout(300)
-        await a.click('.game-tab >> nth=6'); print('menu hidden while brewing:', not await a.is_visible('#menu'))
+        await a.click('.game-tab[data-game="soonx"]'); print('menu hidden while brewing:', not await a.is_visible('#menu'))
         await a.click('.game-tab >> nth=0'); print('menu back:', await a.is_visible('#menu'))
         await a.screenshot(path='tabs4_menu.png')
         await a.click('#createBtn'); await a.wait_for_selector('#lobby:not(.hidden)'); print('new room still works: True')

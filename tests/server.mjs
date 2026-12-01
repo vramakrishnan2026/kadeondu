@@ -58,6 +58,11 @@ const srv=http.createServer((req,res)=>{ const u=new URL(req.url,'http://x');
     const q=u.searchParams.get('queen'); if(q){ const [st,by]=q.split(':'); r.room.queen=st; r.room.queenBy=by||null; r.room.cover=null }
     r.broadcast(); res.writeHead(200); return res.end('ok') }
   if(u.pathname==='/__test/die'){ const code=(u.searchParams.get('room')||'').toUpperCase(); fixedDice.set(code,(u.searchParams.get('seq')||'').split(',').filter(Boolean).map(Number)); res.writeHead(200); return res.end('ok') }
+  // Test-only (Geechu): what is being drawn in ?room= (the word, who draws, the four options), and with ?ms= make the
+  // stage that is on (choosing, drawing or showing the word) end in that many milliseconds
+  if(u.pathname==='/__test/geechu'){ const r=rooms.get((u.searchParams.get('room')||'').toUpperCase()); if(!r||r.room.game!=='geechu'){res.writeHead(404);return res.end('no such room')}
+    const g=r.room, ms=u.searchParams.get('ms'); if(ms&&g.phase==='playing'){ g.deadline=Date.now()+Number(ms); if(g.stage==='draw') g.drawEnds=g.deadline; r.broadcast(); r.afterChange(); }
+    res.writeHead(200,{'content-type':'application/json'}); return res.end(JSON.stringify({phase:g.phase,stage:g.stage,word:g.word?.w||'',drawer:g.players.find(x=>x.id===g.drawerId)?.name||'',opts:g.opts||[],choices:(g.choices||[]).map(x=>x.w),round:g.round,turn:g.turnNo})) }
   // Test-only: pretend the next connections come from another place
   if(u.pathname==='/__test/geo'){ testGeo={city:u.searchParams.get('city')||'',region:u.searchParams.get('region')||'',country:u.searchParams.get('country')||''}; res.writeHead(200); return res.end('ok') }
   // Test-only shortcut (stand-in only, not in the real Worker): make a room's round time limit run out in ?ms= milliseconds

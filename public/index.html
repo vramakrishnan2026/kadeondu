@@ -74,6 +74,7 @@
           <li class="tab-carrom"><b>Flick</b> the striker and pocket your coins before the other side</li>
           <li class="tab-poker"><b>Learn</b> Texas Hold'em at your own level, then practise with play chips</li>
           <li class="tab-vyanjan"><b>Learn</b> the Hindi and Kannada letters by sound, picture and tracing</li>
+          <li class="tab-geechu"><b>Draw</b> the word on your phone while your friends race to guess it</li>
         </ol>
       </section>
 
@@ -120,6 +121,12 @@
           <div id="pkDrills" class="tiles"></div>
           <p class="muted small-text">♠ Play chips only. No real money is ever involved, and chips cannot be bought or cashed in.</p>
           <h3 class="pk-play-h">Practise at a table</h3>
+        </div>
+
+        <!-- Geechu: draw and guess (shown on the Geechu tab only; see geechu.js) -->
+        <div class="block tab-geechu gc-note">
+          <b>✏️ How Geechu works</b>
+          <span>Everyone takes a turn to draw. The drawer picks one of three words and draws it; the others guess. The quicker you guess, the more points, and the drawer scores when people get it. Needs 2 to 8 players.</span>
         </div>
 
         <!-- Vyanjan: Hindi and Kannada consonants (shown on the Vyanjan tab only; see vyanjan.js) -->
@@ -232,6 +239,21 @@
         <label class="field inline only-vyanjan">Time per question
           <select id="vyTimeInput"><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option></select>
         </label>
+        <!-- Geechu -->
+        <label class="field inline only-geechu">Rounds
+          <select id="gcRoundsInput"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        </label>
+        <label class="field inline only-geechu">Time to draw
+          <select id="gcTimeInput"><option value="40">40 s</option><option value="60">60 s</option><option value="80" selected>80 s</option><option value="100">100 s</option><option value="120">120 s</option></select>
+        </label>
+        <label class="field inline only-geechu">Words
+          <select id="gcPackInput"><option value="mix" selected>Everyday + Indian</option><option value="en">Everyday English</option><option value="in">Indian flavour</option><option value="own">Your own words</option><option value="kn">ಕನ್ನಡ Kannada (pick 1 of 4)</option><option value="hi">हिन्दी Hindi (pick 1 of 4)</option></select>
+        </label>
+        <div id="gcOwnBox" class="only-geechu gc-own hidden">
+          <label class="field" for="gcWordsInput">Your words: one on each line (5 to 150)</label>
+          <textarea id="gcWordsInput" rows="5" maxlength="5000" placeholder="mysore palace&#10;masala dosa&#10;our school bus" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="gc-own-row"><button id="gcWordsSave" type="button" class="secondary small">Save words</button><span id="gcOwnCount" class="muted small-text"></span></div>
+        </div>
         <!-- Poker table -->
         <label class="field inline only-poker">Starting chips
           <select id="pkChipsInput"><option>500</option><option selected>1000</option><option>2000</option></select>
@@ -245,16 +267,16 @@
         <label class="field inline only-ondu">Cards per hand
           <select id="handSizeInput"><option>5</option><option selected>7</option><option>10</option></select>
         </label>
-        <label class="field inline no-vyanjan">Time per turn
+        <label class="field inline no-vyanjan no-geechu">Time per turn
           <select id="turnTimeInput"><option value="0">Off</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option></select>
         </label>
         <label class="field inline only-ondu">End round after
           <select id="roundTimeInput"><option value="0">Off</option><option value="3" selected>3 min</option><option value="5">5 min</option><option value="7">7 min</option><option value="10">10 min</option></select>
         </label>
-        <label class="field inline no-vyanjan">Computer players
+        <label class="field inline no-vyanjan no-geechu">Computer players
           <select id="botLevelInput"><option value="easy">Easy</option><option value="normal" selected>Normal</option></select>
         </label>
-        <button id="addBotBtn" class="secondary no-vyanjan">🤖 Add computer player</button>
+        <button id="addBotBtn" class="secondary no-vyanjan no-geechu">🤖 Add computer player</button>
       </div>
       <p id="guestSettings" class="muted small-text"></p>
       <button id="startBtn" class="primary big hidden">Start game</button>
@@ -436,6 +458,36 @@
         <button id="vrStop" class="ghost hidden">End quiz</button>
         <button id="vrNext" class="secondary hidden">Next ›</button>
         <button id="vrAgain" class="primary hidden">Play again</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Geechu: one player draws a word, the others guess it (see geechu.js). The drawing is a canvas; strokes are
+       passed between phones by the room server and never stored. -->
+  <main id="geechu" class="screen hidden">
+    <div class="gc-wrap">
+      <div class="gc-top"><span id="gcRound" class="gc-round"></span><span id="gcWord" class="gc-word"></span><sup id="gcLen" class="gc-len"></sup><span id="gcClock" class="gc-clock"></span></div>
+      <div id="gcTimer" class="vr-timer"><i></i></div>
+      <div class="gc-paper-wrap">
+        <div id="gcPaper" class="gc-paper"><canvas id="gcCanvas" aria-label="The drawing"></canvas><div id="gcOver" class="gc-over hidden"></div></div>
+      </div>
+      <div id="gcPlayers" class="gc-players"></div>
+      <div id="gcFeed" class="gc-feed" aria-live="polite"></div>
+    </div>
+    <div id="gcWatchers" class="watchers hidden"></div>
+    <div id="gcActions" class="actions gc-actions">
+      <div class="act-main gc-main">
+        <div id="gcTools" class="gc-tools hidden">
+          <div id="gcColours" class="gc-row" role="group" aria-label="Pen colour"></div>
+          <div id="gcPens" class="gc-row" role="group" aria-label="Pen size and tools"></div>
+        </div>
+        <form id="gcForm" class="gc-form hidden" autocomplete="off">
+          <input id="gcInput" maxlength="40" placeholder="Type your guess…" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your guess">
+          <button id="gcGo" class="primary" type="submit">Guess</button>
+        </form>
+        <div id="gcOpts" class="gc-opts hidden"></div>
+        <p id="gcNote" class="gc-notice hidden"></p>
+        <button id="gcAgain" class="primary hidden">Play again</button>
       </div>
     </div>
   </main>
@@ -738,6 +790,7 @@
   <script src="poker.js"></script>
   <script src="carrom.js"></script>
   <script src="vyanjan.js"></script>
+  <script src="geechu.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@ The game supports any number of players: an extra deck is added for every 10 pla
 | [docs/RUTHLESS.md](docs/RUTHLESS.md) | Ondu Ruthless: the tougher rules, the deck, how it is built |
 | [docs/CARROM.md](docs/CARROM.md) | Carrom: rules, physics, how a shot is replayed |
 | [docs/VYANJAN.md](docs/VYANJAN.md) | Vyanjan: Hindi and Kannada consonants, practice activities, class room |
+| [docs/GEECHU.md](docs/GEECHU.md) | Geechu: draw and guess, words, how the drawing travels between phones |
 | [docs/POKER.md](docs/POKER.md) | Poker School: levels, lessons, drills, the table and the coach |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works: Cloudflare Worker, room servers, message protocol, files |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Accounts, how deploys work, domains, free-plan limits, troubleshooting |
@@ -48,6 +49,8 @@ public/            the game page (served as static files)
   carrom.js        Carrom board on screen
   shared/vyanjan.js Vyanjan letters, words and class-room rules
   vyanjan.js       Vyanjan screens
+  shared/geechu.js Geechu (draw and guess) words and rules
+  geechu.js        Geechu screen
   shared/poker.js  Texas Hold'em rules, hand reading and the coach
   poker.js         Poker School screens (home tab, lessons, drills, table)
   poker-learn.js   the lessons and quizzes (plain data)

@@ -22,6 +22,8 @@ node carromsim.mjs  # Carrom: physics, every rule as a set piece, 96 computer-on
 node pokersim.mjs   # Poker: hand reading, coach, side pots, 6,000 random hands with chip conservation
 node ludosim.mjs    # Ludo: 576 computer-only games over every mix of house rules, plus set pieces for each rule
 node vyanjansim.mjs  # Vyanjan: letters and words for Classes 1–6 (Kannada Class 1 words use only letters taught so far), gap words and syllables, numbers to 50, Class 6 sentences, 88,800 questions, the course, 300 class-room quizzes
+node geechusim.mjs   # Geechu: 168 games in every word pack, leavers and late joiners, the word never leaks to a guesser
+node vyanjansim.mjs  # Vyanjan: letters and words for Classes 1–4 (Kannada Class 1 words use only letters taught so far), gap words and syllables, 68,800 questions, the course, 300 class-room quizzes
 node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, ties, scoring, late moves, off by default
 ```
 
@@ -40,6 +42,7 @@ node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, tie
 | `ui_poker_ask.py` | Poker: hands wait vs computer; questions to the AI coach about the session; review stays open |
 | `ui_poker.py` | Poker School: home tab and levels, a lesson and quiz, every drill, vs computer with coach and review, a friends' table, fit at five screen sizes |
 | `ui_only.py` | The students' link: `/vyanjan` shows only Vyanjan (no tabs, its own name), a class-room link keeps it, the main page still has every tab, an unknown `?only=` is ignored |
+| `ui_geechu.py` | Geechu: tab and waiting room, own words, choosing a word, drawing seen on the other phones, undo / clear, late joiner gets the picture, wrong / close / right guesses, a Kannada pick room, game end, keyboard layout, fit at five sizes |
 | `ui_vyanjan.py` | Vyanjan: tab and home, Hear & pick (no-voice fallback), Picture match in Kannada, Trace and its checker, Memory pairs, stars kept, Back button, a class room with three phones, fit at five sizes |
 | `ui_vyanjan_classes.py` | Vyanjan Classes 1–3: Class buttons, Class 2 hear / picture / trace, Class 3 gap words and memory, stars per class, a class room on Class 3 |
 | `ui_vyanjan_course.py` | Vyanjan course: the course card, vowels as lesson 1 (Hindi), Next step on the end screen, ticks on finished rows, a course per class and language; Fill the gap in Kannada lesson 1 (options only from that lesson); a picture word with its letter inside shown with a gap; no Fill the gap in Class 2; Class 4 (words): rows by sign, word options, syllable gaps, which-word pictures, memory, no Trace; Class 5 (numbers): rows of ten, a number asks for its word; Class 6 (Hindi sentences): which word fits, fit on the phone; Kannada joined-letter rows and numbers 21–30 |

@@ -15,7 +15,7 @@ GameRoom ──RPC update(summary)──▶ Lobby   (only when the room's summar
 
 ## Two games, one room server
 
-A room plays the card game, **Ludo** ([LUDO.md](LUDO.md)) **poker** ([POKER.md](POKER.md)) or **carrom** ([CARROM.md](CARROM.md)), or is a **Vyanjan class room** ([VYANJAN.md](VYANJAN.md)). Each has a rules engine in `public/shared/` (`game.js`, `ludo.js`, `poker.js`, `carrom.js`) with the same function names; the room's state says which (`game: 'ludo'`, or nothing for the card game) and `E(room)` in `src/worker.js` picks the engine. Everything else below (sockets, chat, voice, reactions, timers, the lobby) is shared. Where this file says `G.`, read "the room's engine".
+A room plays the card game, **Ludo** ([LUDO.md](LUDO.md)) **poker** ([POKER.md](POKER.md)) or **carrom** ([CARROM.md](CARROM.md)), or is a **Vyanjan class room** ([VYANJAN.md](VYANJAN.md)) or a **Geechu** draw-and-guess room ([GEECHU.md](GEECHU.md)). Each has a rules engine in `public/shared/` (`game.js`, `ludo.js`, `poker.js`, `carrom.js`) with the same function names; the room's state says which (`game: 'ludo'`, or nothing for the card game) and `E(room)` in `src/worker.js` picks the engine. Everything else below (sockets, chat, voice, reactions, timers, the lobby) is shared. Where this file says `G.`, read "the room's engine".
 
 ## GameRoom (one per room code)
 

@@ -25,6 +25,9 @@ window.GAME_CONFIG = {
     { id: 'poker', label: 'Poker School', ready: true, tagline: "Learn Texas Hold'em at your own level. Lessons, drills and practice tables with play chips." },
     // Vyanjan: learn the Hindi and Kannada consonants. Practice on your own, or a class room where everyone answers together.
     // (The id 'vyanjan' is what the room server knows it by: don't change it. Letters and picture words are in shared/vyanjan.js.)
+    // Geechu ("scribble" in Kannada): one player draws a word, the others race to guess it. 2 to 8 players.
+    // (The id 'geechu' is what the room server knows it by: don't change it. Words and rules are in shared/geechu.js.)
+    { id: 'geechu', label: 'Geechu', ready: true, tagline: 'Draw it, guess it. One player draws a word and everyone else races to guess. 2 to 8 players.' },
     { id: 'vyanjan', label: 'Vyanjan', ready: true, tagline: 'Learn the Hindi and Kannada letters: hear them, match pictures, trace them, play memory, or quiz a whole class.' },
   ],
 
