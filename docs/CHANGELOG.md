@@ -74,3 +74,4 @@
 - **Vyanjan** tab: Hindi and Kannada consonants for children. Practice on the phone (Hear & pick, Picture match, Trace, Memory pairs) with stars per row, the phone's own voice with a written fallback when there is no Kannada/Hindi voice, and a **class room** where everyone answers the same questions (game id `vyanjan`). See `docs/VYANJAN.md`.
 - Six game tabs now sit in two rows of three on the home screen so every name fits.
 - **Trace check fixed** (owner's screenshot: a rough ख was marked right). It now compares the child's line with the letter's centre line instead of filled area, shows a dotted line to trace along, and shows missed parts in red.
+- **Links that open on a tab:** `?tab=vyanjan` (or `ludo`, `carrom`, `poker`, `ruthless`) opens the home screen on that game. A room link (`?room=`) still takes priority.

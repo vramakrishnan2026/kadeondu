@@ -27,6 +27,9 @@
   // the "Brewing…" notice (coffee cup) in place of the name and menu steps.
   const GAMES = (Array.isArray(CFG.games) ? CFG.games : []).filter(g => g && g.id).map((g, i) => ({ ...g, label: g.label || CFG.name, ready: i === 0 || !!g.ready }));
   let currentGame = GAMES.length ? GAMES[0].id : '';
+  // A link can open on one game's tab: ?tab=vyanjan (or ludo, carrom, poker, ruthless). A room link (?room=) still wins.
+  const linkTab = new URLSearchParams(location.search).get('tab');
+  if (linkTab && GAMES.some(g => g.id === linkTab && g.ready)) currentGame = linkTab;
   function selectGame(id) {
     if (GAMES.length < 2) return;
     const g = GAMES.find(x => x.id === id) || GAMES[0];
