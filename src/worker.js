@@ -39,6 +39,7 @@ function sameText(a, b) { // compare without stopping at the first difference
 
 // Front door: the game page is served from /public automatically.
 // /ws?room=CODE  → that room's server
+// /vyanjan       → the page with only the Vyanjan game (redirects to /?only=vyanjan)
 // /lobby         → the live list of open rooms
 // /api/stats     → the owner's join log (needs the STATS_KEY secret; see docs/DEPLOYMENT.md)
 // /api/poker-coach → Poker School: a short note written by Cloudflare's free AI from a learner's numbers
@@ -46,6 +47,8 @@ function sameText(a, b) { // compare without stopping at the first difference
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // /vyanjan: the page with only the Vyanjan tab, for sharing with a class (app.js reads ?only=)
+    if (url.pathname === '/vyanjan' || url.pathname === '/vyanjan/') return Response.redirect(`${url.origin}/?only=vyanjan`, 302);
     if (url.pathname === '/ws') {
       const room = (url.searchParams.get('room') || '').toUpperCase();
       if (!/^[A-Z0-9]{4,8}$/.test(room)) return new Response('Bad room code', { status: 400 });

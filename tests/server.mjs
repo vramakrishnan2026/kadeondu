@@ -64,7 +64,8 @@ const srv=http.createServer((req,res)=>{ const u=new URL(req.url,'http://x');
   if(u.pathname==='/__test/roundends'){ const r=rooms.get((u.searchParams.get('room')||'').toUpperCase()); if(!r||!r.room.roundEndsAt){res.writeHead(404);return res.end('no limit running')}
     r.room.roundEndsAt=Date.now()+Number(u.searchParams.get('ms')||1000); r.broadcast(); r.afterChange(); res.writeHead(200); return res.end("ok") }
   let f=u.pathname==='/'?'/index.html':u.pathname; const p=path.join(PUB,f);
-  if(!p.startsWith(PUB)||!fs.existsSync(p)){res.writeHead(404);return res.end('nf')} res.writeHead(200,{'content-type':mime[path.extname(p)]||'application/octet-stream'}); fs.createReadStream(p).pipe(res); });
+  // like Cloudflare: a path that is not a file in public/ goes to the Worker (its redirects, e.g. /vyanjan, and its 404)
+  if(!p.startsWith(PUB)||!fs.existsSync(p)){ return worker.fetch(new Request('http://'+(req.headers.host||'x')+u.pathname+u.search),env).then(async r=>{ const h={}; if(r.headers.get('location')) h.location=r.headers.get('location'); res.writeHead(r.status,h); res.end(await r.text()) }).catch(()=>{res.writeHead(404);res.end('nf')}) } res.writeHead(200,{'content-type':mime[path.extname(p)]||'application/octet-stream'}); fs.createReadStream(p).pipe(res); });
 srv.on('upgrade',(req,sock)=>{ const u=new URL(req.url,'http://x'); const code=(u.searchParams.get('room')||'').toUpperCase();
   const isLobby=u.pathname==='/lobby';
   if(!isLobby && (u.pathname!=='/ws'||!/^[A-Z0-9]{4,8}$/.test(code))){sock.destroy();return}

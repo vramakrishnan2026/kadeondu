@@ -9,6 +9,16 @@
   const SEAT_KEY = 'cardgame-seat'; // a private key for this browser: the room server uses it to give you your own seat back
   const NAME_KEY = 'cardgame-name';
 
+  // ── One game only: /vyanjan (the server sends it to ?only=vyanjan) opens the page with just that game: no game tabs,
+  // the game's own name in the header, and room and share links that keep it that way. For sharing with a class.
+  const ONLY = (() => {
+    const id = new URLSearchParams(location.search).get('only');
+    const g = id && (CFG.games || []).find(x => x && x.id === id && x.ready && x.label);
+    return g ? g.id : '';
+  })();
+  const onlyQ = sep => (ONLY ? `${sep}only=${ONLY}` : '');
+  if (ONLY) { CFG.name = CFG.games.find(x => x.id === ONLY).label; document.body.classList.add('only-game'); }
+
   // ── Apply the rename-able config ──────────────────────────
   document.title = CFG.name;
   document.querySelectorAll('[data-name]').forEach(el => (el.textContent = CFG.name));
@@ -30,6 +40,7 @@
   // A link can open on one game's tab: ?tab=vyanjan (or ludo, carrom, poker, ruthless). A room link (?room=) still wins.
   const linkTab = new URLSearchParams(location.search).get('tab');
   if (linkTab && GAMES.some(g => g.id === linkTab && g.ready)) currentGame = linkTab;
+  if (ONLY) currentGame = ONLY;
   function selectGame(id) {
     if (GAMES.length < 2) return;
     const g = GAMES.find(x => x.id === id) || GAMES[0];
@@ -218,7 +229,7 @@
     return e;
   }
   const newCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-  const roomLink = code => `${location.origin}${location.pathname}?room=${code}`;
+  const roomLink = code => `${location.origin}${location.pathname}?room=${code}${onlyQ('&')}`;
 
   function cardLabel(v) {
     return { skip: '⊘', rev: '⇄', d2: '+2', wild: '★', wd4: '+4', d4: '+4', skipall: '⊘⊘', dump: '↓↓', wrd4: '⇄+4', wd6: '+6', wd10: '+10', roul: '?' }[v] ?? v;
@@ -356,7 +367,7 @@
     ws = null; S = null; room = null; lastSeq = 0;
     session = null; store.del(SESSION_KEY);
     pendingLeave = false; clearTimeout(leaveTimer);
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + onlyQ('?'));
     $('roomChip').classList.add('hidden');
     $('leaveBtn').classList.add('hidden');
     $('inviteTopBtn').classList.add('hidden');
@@ -383,7 +394,7 @@
       session = { room, playerId: m.playerId, token: m.token };
       store.set(SESSION_KEY, session);
       if (pendingLeave) { pendingLeave = false; clearTimeout(leaveTimer); leaving = true; send({ t: 'leave' }); return; }
-      history.replaceState(null, '', `?room=${room}`);
+      history.replaceState(null, '', `?room=${room}${onlyQ('&')}`);
       $('roomChip').textContent = room;
       $('roomChip').classList.remove('hidden');
       $('leaveBtn').classList.remove('hidden');
@@ -1819,6 +1830,7 @@
 
   function showInvite(m) {
     if (inRoom() || solo) return; // already playing somewhere
+    if (ONLY && (m.game || 'ondu') !== ONLY) return; // a one-game page: no invites to the other games
     currentInvite = m;
     const ludoInvite = m.game === 'ludo' || m.game === 'poker' || m.game === 'carrom' || m.game === 'vyanjan'; // (these let a late joiner watch)
     $('inviteTitle').textContent = m.game === 'poker' ? `${m.from} invited you to a poker practice table` : m.game === 'carrom' ? `${m.from} invited you to play Carrom` : m.game === 'ruthless' ? `${m.from} invited you to play Ondu Ruthless` : m.game === 'vyanjan' ? `${m.from} invited you to a Vyanjan class room` : `${m.from} invited you to play ${ludoInvite ? (GAMES.find(g => g.id === 'ludo')?.label || 'Ludo') : CFG.name}`;
@@ -1967,7 +1979,7 @@
     if (room && (inRoom() || wantOpen)) {
       return { url: roomLink(room), title: `Join my ${CFG.name} game`, text: `Join my ${CFG.name} game! Room ${room}` };
     }
-    return { url: `${location.origin}/`, title: CFG.name, text: `Come play ${CFG.name} with me!` };
+    return { url: `${location.origin}/${ONLY ? ONLY : ''}`, title: CFG.name, text: `Come play ${CFG.name} with me!` };
   }
   async function copyLink() {
     const { url } = shareInfo();

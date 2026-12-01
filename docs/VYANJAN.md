@@ -27,6 +27,15 @@ data from the books is written out in `docs/syllabus/` (start with its README).
 - **To change a word or a sound, edit `LANGS` / `VOWELS` at the top of `shared/vyanjan.js`.** The meanings in English are
   ours. The books were read as page images, so a teacher should still check the lists.
 
+## The students' link: /vyanjan
+`https://kadeondu.goarena.workers.dev/vyanjan` opens the page with **only Vyanjan**: no game tabs, "Vyanjan" in the
+header and browser tab, and no invites to the other games. The Worker sends `/vyanjan` to `/?only=vyanjan`; `app.js`
+reads `only` (any ready game id from `config.js` works the same way). Class-room links and the share button made on
+that page keep it (`?room=CODE&only=vyanjan`), so a student who joins from a teacher's link never sees the other games.
+The main page still has the Vyanjan tab. Limits: the address is the same site, so someone who deletes the end of the
+link reaches the main page; and installing the app from the students' link installs the whole of Kade Ondu (one
+`manifest.webmanifest`, `start_url` `/`). Test: `tests/ui_only.py`.
+
 ## Classes
 The tab has six classes (Kannada has five), chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 

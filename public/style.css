@@ -1081,3 +1081,6 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 /* Vyanjan Class 6: a sentence with a word left out */
 .vy-blank.sent { font-size: clamp(1.25rem, 6vw, 1.7rem); letter-spacing: 0; line-height: 1.5; }
 .vr-prompt .vy-blank.sent { font-size: clamp(1.1rem, 3.4dvh, 1.5rem); }
+
+/* A one-game page (/vyanjan): no game tabs */
+body.only-game #gameTabs { display: none !important; }
