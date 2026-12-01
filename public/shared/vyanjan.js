@@ -430,15 +430,17 @@ export function syllableOf(lang, x) {
   return { syl, wrong: [base, ...signs.filter(z => z !== s).map(z => base + z)] };
 }
 
-// Class 5: numbers, Hindi only so far: the number words 1-50 as the Class 6 third-language book spells them (lessons 7
-// and 24: छः, पन्द्रह, अट्ठाईस …), ten to a row. The "picture" of a number word is the number, in both kinds of digits.
+// Class 5: numbers. Hindi: the number words 1-50 as the Class 6 third-language book spells them (lessons 7 and 24:
+// छः, पन्द्रह, अट्ठाईस …), ten to a row. Kannada: 1-10 (below). The "picture" of a number word is the number, in both kinds of digits.
 // A language with no entry here has no Class 5 (see classesOf).
 const NUMBERS = {
   hi: ('एक दो तीन चार पाँच छः सात आठ नौ दस ग्यारह बारह तेरह चौदह पन्द्रह सोलह सत्रह अठारह उन्नीस बीस ' +
     'इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस ' +
     'इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास').split(' '),
+  // Kannada: 1-10, from the counting poem "ಊಟದ ಆಟ" (lesson 3 of the Class 1 first-language book) and its exercises
+  kn: 'ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು'.split(' '),
 };
-const DIGITS = { hi: '०१२३४५६७८९' };
+const DIGITS = { hi: '०१२३४५६७८९', kn: '೦೧೨೩೪೫೬೭೮೯' };
 // the classes a language has, as class numbers from 0
 export const classesOf = lang => Array.from({ length: CLASSES }, (_, c) => c).filter(c => rowsOf(lang, c).length > 0);
 
@@ -453,7 +455,7 @@ export function rowsOf(lang, cls = 0) {
   if (cls === 4) { // numbers: ten to a row; the item's letter (ch) is the number word, its picture the number
     const words = NUMBERS[lang] || [], rows = [];
     for (let k = 0; k < words.length; k += 10) {
-      rows.push([`${k + 1}–${k + 10}`, words.slice(k, k + 10).map((w, j) => {
+      rows.push([`${k + 1}–${Math.min(k + 10, words.length)}`, words.slice(k, k + 10).map((w, j) => {
         const n = k + j + 1, r = translit(lang, w), own = String(n).replace(/\d/g, d => DIGITS[lang][d]);
         return { ch: w, r, w, wr: r, e: `${n} · ${own}`, m: `number ${n}`, num: n };
       })]);
@@ -798,7 +800,7 @@ function handleInner(s, pid, msg) {
     const st = s.settings;
     if (msg.lang && LANGS[msg.lang] && msg.lang !== st.lang) { st.lang = msg.lang; st.set = -1; }
     if (Number.isInteger(msg.cls) && msg.cls >= 0 && msg.cls < CLASSES && msg.cls !== (st.cls || 0)) { st.cls = msg.cls; st.set = -1; }
-    if (!rowsOf(st.lang, st.cls || 0).length) { st.cls = 0; st.set = -1; } // (Class 5 is Hindi only so far)
+    if (!rowsOf(st.lang, st.cls || 0).length) { st.cls = 0; st.set = -1; } // (a class the language does not have)
     if (Number.isInteger(msg.set) && msg.set >= -1 && msg.set < rowsOf(st.lang, st.cls || 0).length) st.set = msg.set;
     if (KINDS.includes(msg.kind)) st.kind = msg.kind;
     if (Q_COUNTS.includes(msg.count)) st.count = msg.count;

@@ -32,15 +32,16 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
     ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
   }
 }
-// Class 5: Hindi numbers 1-50 as the book spells them; Kannada has no Class 5 yet
+// Class 5: Hindi numbers 1-50 and Kannada 1-10, as the books spell them
 {
-  const N = V.letters('hi', 4);
-  ok(V.classesOf('hi').join() === '0,1,2,3,4' && V.classesOf('kn').join() === '0,1,2,3' && V.rowsOf('hi', 4).length === 5, 'Class 5 is Hindi only, five rows of ten');
-  ok(N.length === 50 && N.every((x, i) => x.num === i + 1 && x.e.startsWith(`${i + 1} · `) && x.r), 'numbers 1 to 50 in order');
-  ok(N[5].ch === 'छः' && N[14].ch === 'पन्द्रह' && N[27].ch === 'अट्ठाईस' && N[49].ch === 'पचास' && N[6].e === '7 · ७' && N[49].e === '50 · ५०' && N[10].r === 'gyārah', 'the book\'s spellings, both kinds of digits');
+  const N = V.letters('hi', 4), K = V.letters('kn', 4);
+  ok(V.classesOf('hi').join() === '0,1,2,3,4' && V.classesOf('kn').join() === '0,1,2,3,4' && V.rowsOf('hi', 4).length === 5 && V.rowsOf('kn', 4).length === 1, 'Class 5: Hindi five rows of ten, Kannada one');
+  ok(N.length === 50 && N.every((x, i) => x.num === i + 1 && x.e.startsWith(`${i + 1} · `) && x.r), 'Hindi numbers 1 to 50 in order');
+  ok(N[5].ch === 'छः' && N[14].ch === 'पन्द्रह' && N[27].ch === 'अट्ठाईस' && N[49].ch === 'पचास' && N[6].e === '7 · ७' && N[49].e === '50 · ५०' && N[10].r === 'gyārah', 'the Hindi book\'s spellings, both kinds of digits');
+  ok(K.length === 10 && K.map(x => x.ch).join(' ') === 'ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು' && K[3].e === '4 · ೪' && K[9].e === '10 · ೧೦' && K[3].r === 'nālku' && K[9].r === 'hattu' && V.rowsOf('kn', 4)[0][0] === '1–10', 'Kannada numbers 1 to 10');
   const r = V.newRoom(), h = V.addPlayer(r, 'T');
-  V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 4 }); ok(r.settings.cls === 4, 'class room: Class 5 in Hindi');
-  V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 0 && r.settings.set === -1, 'class room: switching to Kannada leaves Class 5');
+  V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 4 }); V.handle(r, h.id, { t: 'settings', set: 4 }); ok(r.settings.cls === 4 && r.settings.set === 4, 'class room: Class 5 in Hindi, row 41-50');
+  V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 4 && r.settings.set === -1, 'class room: switching to Kannada keeps Class 5, all its numbers');
 }
 ok(V.letters('hi').length === 50 && V.letters('kn').length === 49, 'letter counts: Hindi 33 + 4 + 13 vowels, Kannada 34 + 15 vowels');
 // Hindi: vowels come after the consonant rows (row numbers from before vowels are unchanged), but are taught first

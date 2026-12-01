@@ -78,7 +78,7 @@
       return b;
     }));
     // Class 1 · 2 · 3, each named in the language (व्यंजन, मात्राएँ, संयुक्ताक्षर) with the English underneath
-    if (!V.classesOf(lang).includes(cls)) { cls = 0; set = -1; KO.store.set(CLS_KEY, cls); KO.store.set(SET_KEY, set); } // (Class 5 is Hindi only so far)
+    if (!V.classesOf(lang).includes(cls)) { cls = 0; set = -1; KO.store.set(CLS_KEY, cls); KO.store.set(SET_KEY, set); } // (a class the language does not have)
     $('vyClasses').replaceChildren(...V.classesOf(lang).map(c => {
       const b = el('button', 'vy-cls' + (c === cls ? ' on' : ''));
       b.type = 'button'; b.dataset.cls = c;

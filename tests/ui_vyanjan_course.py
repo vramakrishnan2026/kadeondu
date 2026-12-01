@@ -104,6 +104,10 @@ async def main():
         await a.click('#vyBack'); await a.wait_for_timeout(150)
         await a.click('.vy-lang >> nth=1'); await a.wait_for_timeout(150)
         print('kannada after class 5:', [' '.join(t.split()) for t in await a.locator('.vy-cls').all_inner_texts()], '| on', await a.text_content('.vy-cls.on small'))
+        await a.click('.vy-act[data-act="picture"]'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        print('kannada class 5 picture:', ' '.join((await a.inner_text('#vyBody .vy-prompt')).split()), '| options', await a.locator('.vy-opt').all_inner_texts(), '| rows', await a.evaluate("async () => (await import('./shared/vyanjan.js')).rowsOf('kn', 4).map(r => r[0])"))
+        await a.screenshot(path='vy_class5_kannada.png')
+        await a.click('#vyBack'); await a.wait_for_timeout(150)
         await a.click('.vy-lang >> nth=0'); await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(100)
         for w,h in [(320,568),(360,640),(412,915)]:
             await a.set_viewport_size({'width':w,'height':h}); await a.wait_for_timeout(120)
