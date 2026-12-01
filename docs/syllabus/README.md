@@ -19,6 +19,10 @@ working on Vyanjan or a later learning game can build from the real syllabus wit
 | `hindi-third-language.md` | Hindi third language (Karnataka), Class 6 Part 1 | lessons 2-6 read: letters, vowel signs, forms of र, joined letters. Lessons 7-25 (numbers, pronouns, verbs, poems): contents only |
 | `hindi-first-language.md` | Hindi first language (Karnataka), Class 1 Part 1 | all letter pages and the joined-letter list read |
 
+**Kannada numbers:** all 11 Kannada books for Classes 1-3 (first and second language) were searched by their text for
+number words (1 Dec 2026). The only number lesson is the counting poem ಊಟದ ಆಟ (1-10) in Class 1 first language. No
+book has numbers above ten. (The search reads the text layer, so words that are only inside pictures would be missed.)
+
 Not on the KTBS site: NCERT's Hindi books for Classes 1-5 (Sarangi, Veena). Hindi as a third language starts in Class 6.
 
 The teacher the Hindi side was made for teaches Hindi as a **third language** from a Kiran Publications book (title not
