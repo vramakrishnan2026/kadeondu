@@ -66,29 +66,44 @@ async def main():
         await a.screenshot(path='vy6_trace_bad.png')
         # trace the letter: drag along every row of the letter's own pixels (what a careful child would cover)
         async def trace_letter():
-            segs=await a.evaluate("""() => { const p=window.KOVyanjan._p(); const ch=p.items[p.i].ch; const G=48; const c=document.createElement('canvas'); c.width=c.height=G; const x=c.getContext('2d');
-              x.font=document.getElementById('vyPad').getContext('2d').font.replace(/\\d+px/, Math.round(G*.62)+'px'); x.textAlign='center'; x.textBaseline='middle';
-              const m=x.measureText(ch); const asc=m.actualBoundingBoxAscent, desc=m.actualBoundingBoxDescent; x.fillText(ch, G/2, G/2+(asc-desc)/2);
-              const d=x.getImageData(0,0,G,G).data; const out=[]; for (let y=0;y<G;y+=2){ let s=-1; for (let i=0;i<=G;i++){ const on=i<G && d[(y*G+i)*4+3]>100; if(on&&s<0)s=i; if(!on&&s>=0){ out.push([s/G,y/G,(i-1)/G]); s=-1; } } } return out }""")
+            r=await a.locator('#vyPad').bounding_box()
+            pts=await a.evaluate("() => { const p=window.KOVyanjan._p(); const m=window.KOVyanjan._thin(p.items[p.i].ch); const out=[]; m.forEach((v,i)=>{ if(v) out.push([(i%96+.5)/96, (Math.floor(i/96)+.5)/96]) }); return out }")
             await a.click('#vyFoot .ghost >> text=Clear')
-            for (x0,y,x1) in segs:
-                await a.mouse.move(r['x']+x0*r['width'], r['y']+y*r['height']); await a.mouse.down(); await a.mouse.move(r['x']+x1*r['width']+1, r['y']+y*r['height'], steps=2); await a.mouse.up()
+            for (x,y) in pts:
+                await a.mouse.move(r['x']+x*r['width'], r['y']+y*r['height']); await a.mouse.down(); await a.mouse.move(r['x']+x*r['width']+1, r['y']+y*r['height']); await a.mouse.up()
             await a.click('#vyCheck')
             return await a.text_content('#vyFeedback')
+        r=await a.locator('#vyPad').bounding_box()
         print('traced:', await trace_letter())
         await a.screenshot(path='vy7_trace_good.png')
         await a.click('#vyCheck')  # next letter
         for i in range(4):
             r=await a.locator('#vyPad').bounding_box()
             fb=await trace_letter()
-            if i==0: print('next letter traced:', fb)
+            ch=await a.text_content('.vy-trace-ch')
+            print('next letter', ch, 'traced:', fb)
+            if 'wrote' not in fb:
+                q=await a.evaluate("() => { const p=window.KOVyanjan._p(); const r=window.KOVyanjan._traceScore(p.items[p.i].ch, p.strokes); return [r.cover, r.onPath, r.inside, r.part] }"); print('   scores', q)
+                await a.screenshot(path=f'vy_trace_fail_{i}.png'); await a.click('#vySkip') if await a.is_visible('#vySkip') else None
+                if not await a.is_visible('#vySkip'): await a.click('#vyCheck'); await a.click('#vyCheck'); await a.click('#vySkip')
+                continue
             await a.click('#vyCheck')
         print('trace end:', (await P(a))['end'])
-        # the checker on its own: following the letter passes (also with a shaky hand), half of it or a line beside it does not
-        sc=await a.evaluate("""() => { const T=window.KOVyanjan._traceScore; const G=96; const pts=(ch,jit,keep)=>{ const c=document.createElement('canvas'); c.width=c.height=G; const x=c.getContext('2d'); x.font='800 60px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; const m=x.measureText(ch); x.fillText(ch,48,48+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2); const d=x.getImageData(0,0,G,G).data; const s=[]; for(let i=0;i<G*G;i+=3) if(d[i*4+3]>100 && keep(i%G, Math.floor(i/G))) s.push([[ (i%G + (Math.random()*2-1)*jit)/G, (Math.floor(i/G) + (Math.random()*2-1)*jit)/G ]]); return s };
-            const r=(ch,s)=>{ const q=T(ch,s); return [Math.round(q.cover*100), Math.round(q.onLetter*100), q.cover>=.6 && q.onLetter>=.65] }; const all=()=>true;
-            return { 'क traced': r('क',pts('क',0,all)), 'क shaky': r('क',pts('क',3,all)), 'क left half only': r('क',pts('क',0,(x)=>x<48)), 'ಕ traced': r('ಕ',pts('ಕ',0,all)), 'ಕ shaky': r('ಕ',pts('ಕ',3,all)), 'ಕ a line below': r('ಕ',[[[.1,.92],[.9,.92]]]) } }""")
-        print('checker [cover %, on letter %, passes]:', sc)
+        # the checker on its own. A real trace from the owner's phone (ख: a straight stroke for the loop, a zig-zag for the
+        # rest) must fail. Following the centre line passes, also with a hand that drifts up to about 2 of 96; half the letter does not.
+        import json
+        fx=json.load(open('fixtures/trace_kha_real.json'))
+        real=await a.evaluate("([l,i]) => { const r=window.KOVyanjan._scoreMasks([...l].map(Number),[...i].map(Number)); return [Math.round(r.cover*100),Math.round(r.onPath*100),Math.round(r.inside*100),Math.round(r.part*100)] }", [fx['letter'],fx['ink']])
+        print('owner\'s real ख trace [cover, on path, inside, worst part %]:', real)
+        sc=await a.evaluate("""() => { const V=window.KOVyanjan; const ok=q=>q.cover>=.75&&q.onPath>=.7&&q.inside>=.85&&q.part>=.5;
+            let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647 };
+            const run=(ch,drift,keep)=>{ const m=V._thin(ch); const ax=rnd()*6, ay=rnd()*6; const s=[]; m.forEach((v,i)=>{ if(!v) return; const x=i%96, y=Math.floor(i/96); if(!keep(x,y)) return;
+                s.push([[ (x+.5+drift*Math.sin(y/9+ax))/96, (y+.5+drift*Math.cos(x/9+ay))/96 ]]) }); const q=V._traceScore(ch,s); return [Math.round(q.cover*100),Math.round(q.onPath*100),Math.round(q.inside*100),Math.round(q.part*100), ok(q)] };
+            const all=()=>true; const out={};
+            for (const ch of ['क','ख','म','ज्ञ','ಕ','ಖ','ಮ','ಳ']) { out[ch+' traced']=run(ch,0,all); out[ch+' wobbly']=run(ch,2,all); out[ch+' left half']=run(ch,0,x=>x<48) }
+            out['ಕ a line below']=(q=>[Math.round(q.cover*100),0,0,0,ok(q)])(V._traceScore('ಕ',[[[.1,.92],[.9,.92]]]));
+            return out }""")
+        for k,v in sc.items(): print('  checker', k, v)
         await a.click('#vyFoot .ghost'); await a.wait_for_selector('#home:not(.hidden)')
 
         # Memory pairs

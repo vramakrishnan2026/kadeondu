@@ -27,9 +27,13 @@ and the phone) and `public/vyanjan.js` (the screens, `window.KOVyanjan`).
 Wrong options come from the same row first (look-alike sounds are the useful practice). Stars are kept per
 language + row + activity in `localStorage` (`ko-vy-stars`); language and row in `ko-vy-lang`, `ko-vy-set`.
 
-**Trace check:** the letter and the ink are drawn on a 96 × 96 copy. It passes when the ink covers 60% of the letter and
-65% of the ink is on (or just beside) the letter. It checks that the child followed the letter shown; it is not
-handwriting recognition, and stroke order is not checked. After two misses a **Skip** button appears.
+**Trace check:** the letter is shown with a dotted centre line to trace along. The letter and the child's line are
+drawn on a 96 × 96 copy and both are thinned to centre lines. It passes when 75% of the letter's centre line has the
+child's line within 3.5 pixels, 70% of the child's line runs that close to the letter's centre line, 85% of the ink is
+on the letter, and every part of the letter (3 × 3 grid) is at least half traced. After a miss, the parts not traced
+show in red. After two misses a **Skip** button appears. `tests/fixtures/trace_kha_real.json` is a real trace from the
+owner's phone that the first version (filled-area overlap) wrongly passed; `ui_vyanjan.py` checks it now fails. It
+checks that the child followed the letter shown; it is not handwriting recognition, and stroke order is not checked.
 
 **Sounds:** the phone's own text-to-speech (`speechSynthesis`, free). Many Android phones have no Kannada voice: then the
 tab says so, the 🔊 buttons are hidden and the sound is written instead ("ka"). Nothing is recorded or sent.

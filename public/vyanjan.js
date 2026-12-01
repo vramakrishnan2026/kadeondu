@@ -238,10 +238,17 @@
     $('vyFoot').replaceChildren(back, again);
   }
 
-  // Trace: draw over the faint letter with a finger. Checked by how much of the letter the ink covers and how much
-  // of the ink is on the letter (both on a small 96 × 96 copy). This checks that the child followed the letter shown;
-  // it is not handwriting recognition, and the stroke order is not checked.
-  const GRID = 96, BRUSH = 0.07;
+  // Trace: draw along the letter with a finger. The check works on a small 96 × 96 copy and compares the child's
+  // line with the letter's centre line (the dotted line shown on the letter), not with its filled shape:
+  //   cover     – how much of the centre line has the child's line near it (within 3.5 of 96, about a fingertip)
+  //   onPath    – how much of the child's line runs near the centre line (a zig-zag or a stray stroke lowers it)
+  //   inside    – how much of the child's ink is on the letter at all
+  //   parts     – the letter is split 3 × 3; every part with some of the letter in it must be traced at least half
+  // A thick finger line that wanders over a fat letter used to pass on filled area alone (owner's screenshot of ख,
+  // Dec 2026: a straight stroke for the loop and a zig-zag for the rest was marked right). This version fails it.
+  // It checks that the child followed the letter shown; it is not handwriting recognition, and stroke order is not checked.
+  const GRID = 96, INK = 0.0525, TOL = 3.5;
+  const PASS = { cover: 0.75, onPath: 0.7, inside: 0.85, part: 0.5 };
   function letterFont(px) { return `800 ${px}px ${lang === 'kn' ? '"Baloo Tamma 2"' : '"Baloo 2"'}, "Noto Sans ${lang === 'kn' ? 'Kannada' : 'Devanagari'}", sans-serif`; }
   function paintLetter(ctx, size, ch, style, outline = 0) {
     ctx.font = letterFont(Math.round(size * 0.62));
@@ -263,11 +270,63 @@
     for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 100 ? 1 : 0;
     return m;
   }
-  function traceScore(ch, strokes) {
-    const letter = maskOf(ctx => paintLetter(ctx, GRID, ch, '#000'));
-    const near = maskOf(ctx => paintLetter(ctx, GRID, ch, '#000', GRID * 0.06));
-    const ink = maskOf(ctx => {
-      ctx.strokeStyle = '#000'; ctx.lineWidth = GRID * BRUSH; ctx.lineCap = ctx.lineJoin = 'round';
+  // Zhang–Suen thinning: a filled shape → its one-pixel centre line. Then (for the letter) 3 rounds of trimming
+  // loose ends, which removes the little spurs a bold font's corners leave.
+  function thin(src, trims = 3) {
+    const G = GRID, m = Uint8Array.from(src);
+    const at = (x, y) => (x < 0 || y < 0 || x >= G || y >= G ? 0 : m[y * G + x]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const step of [0, 1]) {
+        const del = [];
+        for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+          if (!m[y * G + x]) continue;
+          const n = [at(x, y - 1), at(x + 1, y - 1), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1), at(x - 1, y + 1), at(x - 1, y), at(x - 1, y - 1)];
+          const b = n.reduce((a, v) => a + v, 0);
+          if (b < 2 || b > 6) continue;
+          let a = 0; for (let k = 0; k < 8; k++) if (!n[k] && n[(k + 1) % 8]) a++;
+          if (a !== 1) continue;
+          if (step === 0 ? (n[0] * n[2] * n[4] || n[2] * n[4] * n[6]) : (n[0] * n[2] * n[6] || n[0] * n[4] * n[6])) continue;
+          del.push(y * G + x);
+        }
+        for (const i of del) m[i] = 0;
+        if (del.length) changed = true;
+      }
+    }
+    for (let r = 0; r < trims; r++) {
+      const ends = [];
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        if (!m[y * G + x]) continue;
+        let b = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && at(x + dx, y + dy)) b++;
+        if (b <= 1) ends.push(y * G + x);
+      }
+      for (const i of ends) m[i] = 0;
+    }
+    return m;
+  }
+  // distance from every pixel to the nearest set pixel of a mask (two-pass chamfer, close to straight-line distance)
+  function distTo(mask) {
+    const G = GRID, D = new Float32Array(G * G), F = 1e6, d1 = 1, d2 = Math.SQRT2;
+    for (let i = 0; i < D.length; i++) D[i] = mask[i] ? 0 : F;
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const i = y * G + x; let v = D[i];
+      if (x > 0) v = Math.min(v, D[i - 1] + d1);
+      if (y > 0) { v = Math.min(v, D[i - G] + d1); if (x > 0) v = Math.min(v, D[i - G - 1] + d2); if (x < G - 1) v = Math.min(v, D[i - G + 1] + d2); }
+      D[i] = v;
+    }
+    for (let y = G - 1; y >= 0; y--) for (let x = G - 1; x >= 0; x--) {
+      const i = y * G + x; let v = D[i];
+      if (x < G - 1) v = Math.min(v, D[i + 1] + d1);
+      if (y < G - 1) { v = Math.min(v, D[i + G] + d1); if (x < G - 1) v = Math.min(v, D[i + G + 1] + d2); if (x > 0) v = Math.min(v, D[i + G - 1] + d2); }
+      D[i] = v;
+    }
+    return D;
+  }
+  const letterMask = ch => maskOf(ctx => paintLetter(ctx, GRID, ch, '#000'));
+  function inkMask(strokes) {
+    return maskOf(ctx => {
+      ctx.strokeStyle = '#000'; ctx.lineWidth = GRID * INK; ctx.lineCap = ctx.lineJoin = 'round';
       for (const s of strokes) {
         ctx.beginPath();
         s.forEach(([x, y], i) => (i ? ctx.lineTo(x * GRID, y * GRID) : ctx.moveTo(x * GRID, y * GRID)));
@@ -275,14 +334,36 @@
         ctx.stroke();
       }
     });
-    let L1 = 0, cov = 0, I = 0, on = 0;
-    for (let i = 0; i < letter.length; i++) {
-      if (letter[i]) { L1++; if (ink[i]) cov++; }
-      if (ink[i]) { I++; if (near[i]) on++; }
-    }
-    return { cover: L1 ? cov / L1 : 0, onLetter: I ? on / I : 0 };
   }
-  const traceOk = r => r.cover >= 0.6 && r.onLetter >= 0.65;
+  // the scoring itself, on masks (so a test can feed in a trace taken from a real phone)
+  function scoreMasks(letter, ink) {
+    const G = GRID, path = thin(letter), line = thin(ink, 0); // (the child's line keeps its ends: a short dab, like a dot, must still count)
+    const dLine = distTo(line), dPath = distTo(path), dLetter = distTo(letter);
+    let P1 = 0, c = 0, K = 0, k = 0, I = 0, n = 0, x0 = G, x1 = 0, y0 = G, y1 = 0;
+    for (let i = 0; i < G * G; i++) {
+      if (path[i]) { P1++; if (dLine[i] <= TOL) c++; const x = i % G, y = (i / G) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (line[i]) { K++; if (dPath[i] <= TOL) k++; }
+      if (ink[i]) { I++; if (dLetter[i] <= 1.5) n++; }
+    }
+    // the 3 × 3 parts of the letter, and which centre-line pixels were missed (shown in red after a miss)
+    const cells = Array.from({ length: 9 }, () => [0, 0]), missed = [];
+    for (let i = 0; i < G * G; i++) {
+      if (!path[i]) continue;
+      const x = i % G, y = (i / G) | 0;
+      const cx = Math.min(2, Math.floor((x - x0) * 3 / (x1 - x0 + 1))), cy = Math.min(2, Math.floor((y - y0) * 3 / (y1 - y0 + 1)));
+      const cell = cells[cy * 3 + cx]; cell[0]++;
+      if (dLine[i] <= TOL) cell[1]++; else missed.push(i);
+    }
+    const parts = cells.filter(([t]) => t >= 0.06 * P1).map(([t, h]) => h / t);
+    return { cover: P1 ? c / P1 : 0, onPath: K ? k / K : 0, inside: I ? n / I : 0, part: parts.length ? Math.min(...parts) : 0, missed };
+  }
+  function traceScore(ch, strokes) { return scoreMasks(letterMask(ch), inkMask(strokes)); }
+  const traceOk = r => r.cover >= PASS.cover && r.onPath >= PASS.onPath && r.inside >= PASS.inside && r.part >= PASS.part;
+  function traceHint(r) {
+    if (r.inside < PASS.inside) return 'Your line went outside the letter. Clear and try again.';
+    if (r.part < PASS.part || r.cover < PASS.cover) return 'You missed the red part. Clear and trace the whole letter along the dots.';
+    return 'Follow the dotted line through the middle of the letter. Clear and try again.';
+  }
   function drawTrace() {
     const A = P.items[P.i];
     progress(P.i, P.items.length);
@@ -291,15 +372,15 @@
     const head = el('div', 'vy-trace-head');
     head.append(el('span', 'vy-trace-ch', A.ch), el('span', 'vy-trace-r', A.r));
     if (canSpeak(lang)) head.append(speakBtn('Hear it', A.ch));
-    body.append(head, el('p', 'vy-ask', 'Trace over the letter with your finger'));
+    body.append(head, el('p', 'vy-ask', 'Trace the letter along the dotted line'));
     const wrap = el('div', 'vy-pad');
     const cv = el('canvas'); cv.id = 'vyPad'; cv.setAttribute('aria-label', `Trace the letter ${A.r}`);
     wrap.append(cv);
     body.append(wrap);
     const fb = el('div', 'vy-feedback'); fb.id = 'vyFeedback'; fb.setAttribute('aria-live', 'polite');
     body.append(fb);
-    P.strokes = []; P.done = false;
-    const clear = el('button', 'ghost', 'Clear'); clear.onclick = () => { P.strokes = []; padPaint(); fb.className = 'vy-feedback'; fb.textContent = ''; };
+    P.strokes = []; P.done = false; P.missed = null; P.path = null;
+    const clear = el('button', 'ghost', 'Clear'); clear.onclick = () => { P.strokes = []; P.missed = null; padPaint(); fb.className = 'vy-feedback'; fb.textContent = ''; };
     const check = el('button', 'primary big', 'Check'); check.id = 'vyCheck';
     check.onclick = () => {
       if (P.done) return advanceTrace();
@@ -316,7 +397,8 @@
       } else {
         P.tries++;
         fb.className = 'vy-feedback bad';
-        fb.textContent = r.onLetter < 0.65 ? 'Stay on the letter. Clear and try again.' : 'Nearly! Cover all of the letter.';
+        fb.textContent = traceHint(r);
+        P.missed = r.missed; padPaint();
         if (P.tries >= 2 && !$('vySkip')) {
           const skip = el('button', 'ghost', 'Skip'); skip.id = 'vySkip'; skip.onclick = advanceTrace;
           $('vyFoot').prepend(skip);
@@ -325,7 +407,7 @@
     };
     $('vyFoot').replaceChildren(clear, check);
     padSetup(cv);
-    if (document.fonts?.load) document.fonts.load(letterFont(60), A.ch).then(() => padPaint()).catch(() => {});
+    if (document.fonts?.load) document.fonts.load(letterFont(60), A.ch).then(() => { if (P) P.path = null; padPaint(); }).catch(() => {});
   }
   function advanceTrace() {
     P.i++; P.tries = 0;
@@ -353,7 +435,17 @@
     ctx.beginPath(); ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2); ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size); ctx.stroke();
     ctx.setLineDash([]);
     paintLetter(ctx, size, A.ch, good ? 'rgba(60,207,110,.35)' : 'rgba(255,255,255,.2)');
-    ctx.strokeStyle = good ? '#3ccf6e' : '#ff8a4c'; ctx.lineWidth = size * BRUSH * 0.75; ctx.lineCap = ctx.lineJoin = 'round';
+    // the dotted centre line to trace along (worked out once per letter, after the font has loaded)
+    if (!P.path) { const m = thin(letterMask(A.ch)); P.path = []; for (let i = 0; i < m.length; i++) if (m[i]) P.path.push(i); }
+    const k = size / GRID;
+    ctx.fillStyle = good ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.75)';
+    for (const i of P.path) { const x = i % GRID, y = (i / GRID) | 0; if ((x + y) % 3) continue; ctx.beginPath(); ctx.arc((x + 0.5) * k, (y + 0.5) * k, k * 0.42, 0, 7); ctx.fill(); }
+    // after a miss: the parts of the centre line that were not traced, in red
+    if (P.missed && !good) {
+      ctx.fillStyle = 'rgba(255,77,82,.95)';
+      for (const i of P.missed) { const x = i % GRID, y = (i / GRID) | 0; ctx.beginPath(); ctx.arc((x + 0.5) * k, (y + 0.5) * k, k * 0.75, 0, 7); ctx.fill(); }
+    }
+    ctx.strokeStyle = good ? '#3ccf6e' : '#ff8a4c'; ctx.lineWidth = size * INK; ctx.lineCap = ctx.lineJoin = 'round';
     for (const s of P.strokes || []) {
       ctx.beginPath();
       s.forEach(([x, y], i) => (i ? ctx.lineTo(x * size, y * size) : ctx.moveTo(x * size, y * size)));
@@ -577,6 +669,8 @@
     open: () => !$('vyanjan').classList.contains('hidden'),
     back: stopPractice,
     _traceScore: (ch, strokes) => traceScore(ch, strokes), // test hooks
+    _scoreMasks: (letter, ink) => scoreMasks(Uint8Array.from(letter), Uint8Array.from(ink)),
+    _thin: ch => Array.from(thin(letterMask(ch))),
     _p: () => P,
     _say: say,
     logText(e) {
