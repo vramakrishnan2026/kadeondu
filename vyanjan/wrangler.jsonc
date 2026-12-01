@@ -1,0 +1,25 @@
+{
+  // The students' address: https://vyanjan.<your-subdomain>.workers.dev
+  // A second Worker made from the SAME code as Kade Ondu (../src and ../public). The page sees that its address
+  // starts with "vyanjan." and shows only the Vyanjan game (see ONLY in public/app.js).
+  // In the Cloudflare dashboard this Worker's build has Root directory = vyanjan (see docs/DEPLOYMENT.md).
+  // It has its own rooms: a class room made here cannot be joined from the Kade Ondu address, or the other way round.
+  "name": "vyanjan",
+  "main": "../src/worker.js",
+  "compatibility_date": "2025-10-01",
+  "assets": { "directory": "../public" },
+
+  // Tells the server it is the one-game address (it then refuses the Poker School AI calls)
+  "vars": { "ONLY_GAME": "vyanjan" },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "GameRoom" },
+      { "name": "LOBBY", "class_name": "Lobby" }
+    ]
+  },
+  // Never edit or remove an existing entry: only add new ones at the end.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GameRoom", "Lobby"] }
+  ]
+}

@@ -26,6 +26,12 @@ async def main():
         # an unknown or not-ready game in ?only= is ignored
         await m.goto(BASE+'?only=nothing'); await m.wait_for_timeout(300)
         print('?only=nothing:', await m.evaluate("() => ({ shown: !!document.getElementById('gameTabs').offsetParent, brand: document.querySelector('.brand').textContent })"))
+        # the second Worker's address starts with the game's id: vyanjan.….workers.dev (here vyanjan.localhost)
+        c4=await b.new_context(viewport={'width':390,'height':780}); h=await c4.new_page(); h.on('pageerror', lambda e: errs.append(str(e)))
+        await h.goto('http://vyanjan.localhost:8788/'); await h.fill('#nameInput','Mira'); await h.click('#nameGo'); await h.wait_for_timeout(400)
+        print('vyanjan address:', await st(h), '| manifest', await h.get_attribute('link[rel=manifest]','href'), '| app name', await h.evaluate("async () => (await (await fetch(document.querySelector('link[rel=manifest]').href)).json()).name"))
+        await h.click('#vyClassBtn'); await h.wait_for_timeout(700)
+        print('vyanjan address, class room link:', (await h.evaluate("() => location.search"))[:6], '| no only= needed', 'only=' not in await h.evaluate("() => location.href"))
         print('errors:', errs or 'none')
         await b.close()
 asyncio.run(main())

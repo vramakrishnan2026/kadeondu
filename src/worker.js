@@ -48,7 +48,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     // /vyanjan: the page with only the Vyanjan tab, for sharing with a class (app.js reads ?only=)
-    if (url.pathname === '/vyanjan' || url.pathname === '/vyanjan/') return Response.redirect(`${url.origin}/?only=vyanjan`, 302);
+    if (url.pathname === '/vyanjan' || url.pathname === '/vyanjan/') return Response.redirect(`${url.origin}/${env.ONLY_GAME ? '' : '?only=vyanjan'}`, 302);
+    // the one-game Worker (vyanjan/wrangler.jsonc sets ONLY_GAME): no Poker School AI there
+    if (env.ONLY_GAME && url.pathname.startsWith('/api/poker-')) return new Response('Not found', { status: 404 });
     if (url.pathname === '/ws') {
       const room = (url.searchParams.get('room') || '').toUpperCase();
       if (!/^[A-Z0-9]{4,8}$/.test(room)) return new Response('Bad room code', { status: 400 });

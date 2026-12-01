@@ -32,7 +32,8 @@ data from the books is written out in `docs/syllabus/` (start with its README).
 header and browser tab, and no invites to the other games. The Worker sends `/vyanjan` to `/?only=vyanjan`; `app.js`
 reads `only` (any ready game id from `config.js` works the same way). Class-room links and the share button made on
 that page keep it (`?room=CODE&only=vyanjan`), so a student who joins from a teacher's link never sees the other games.
-The main page still has the Vyanjan tab. Limits: the address is the same site, so someone who deletes the end of the
+A second Worker gives students an address of their own, `https://vyanjan.goarena.workers.dev`, where the page is
+always Vyanjan-only and the installed app is "Vyanjan" (see docs/DEPLOYMENT.md). The main page still has the Vyanjan tab. Limits: the address is the same site, so someone who deletes the end of the
 link reaches the main page; and installing the app from the students' link installs the whole of Kade Ondu (one
 `manifest.webmanifest`, `start_url` `/`). Test: `tests/ui_only.py`.
 

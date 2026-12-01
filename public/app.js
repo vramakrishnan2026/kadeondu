@@ -11,12 +11,16 @@
 
   // ── One game only: /vyanjan (the server sends it to ?only=vyanjan) opens the page with just that game: no game tabs,
   // the game's own name in the header, and room and share links that keep it that way. For sharing with a class.
-  const ONLY = (() => {
-    const id = new URLSearchParams(location.search).get('only');
-    const g = id && (CFG.games || []).find(x => x && x.id === id && x.ready && x.label);
-    return g ? g.id : '';
-  })();
-  const onlyQ = sep => (ONLY ? `${sep}only=${ONLY}` : '');
+  // The same happens, with nothing in the link, on an address that starts with the game's id: vyanjan.….workers.dev
+  // (the second Worker, vyanjan/wrangler.jsonc). There the installed app is that game's too (vyanjan.webmanifest).
+  const onlyGame = id => { const g = id && (CFG.games || []).find(x => x && x.id === id && x.ready && x.label); return g ? g.id : ''; };
+  const HOST_ONLY = onlyGame(location.hostname.split('.')[0]);
+  const ONLY = HOST_ONLY || onlyGame(new URLSearchParams(location.search).get('only'));
+  const onlyQ = sep => (ONLY && !HOST_ONLY ? `${sep}only=${ONLY}` : '');
+  if (HOST_ONLY) {
+    document.querySelector('link[rel=manifest]')?.setAttribute('href', `${HOST_ONLY}.webmanifest`);
+    document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content', CFG.games.find(x => x.id === HOST_ONLY).label);
+  }
   if (ONLY) { CFG.name = CFG.games.find(x => x.id === ONLY).label; document.body.classList.add('only-game'); }
 
   // ── Apply the rename-able config ──────────────────────────
@@ -1979,7 +1983,7 @@
     if (room && (inRoom() || wantOpen)) {
       return { url: roomLink(room), title: `Join my ${CFG.name} game`, text: `Join my ${CFG.name} game! Room ${room}` };
     }
-    return { url: `${location.origin}/${ONLY ? ONLY : ''}`, title: CFG.name, text: `Come play ${CFG.name} with me!` };
+    return { url: `${location.origin}/${ONLY && !HOST_ONLY ? ONLY : ''}`, title: CFG.name, text: `Come play ${CFG.name} with me!` };
   }
   async function copyLink() {
     const { url } = shareInfo();

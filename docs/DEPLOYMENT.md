@@ -27,6 +27,19 @@ Deploying by hand (fallback): `npm install`, then `npx wrangler login` (signed i
 - **After changing the subdomain:** the Domains tab still showed the old `kadeondu.kadeondu.workers.dev` and the browser showed `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`. Fix: redeploy (push a commit), toggle the workers.dev route off and on if needed, and wait 10–30 min for the certificate.
 - **Claude pushing to GitHub:** needs the Claude GitHub App installed on `vramakrishnan2026` with access to `kadeondu`, and GitHub connected in claude.ai Settings → Connectors.
 
+## The second Worker: `vyanjan` (the students' address)
+`https://vyanjan.goarena.workers.dev` is a second Worker built from the same repo, for sharing with students: the page
+shows only Vyanjan there (`ONLY` in `public/app.js` looks at the first part of the address) and the installed app is
+"Vyanjan" (`public/vyanjan.webmanifest`). Its config is `vyanjan/wrangler.jsonc` (name `vyanjan`, code from `../src`
+and `../public`, `ONLY_GAME` variable). It has its own rooms, separate from Kade Ondu's.
+
+Set up once in the dashboard (owner): Workers & Pages → Create → import the GitHub repo `vramakrishnan2026/kadeondu` →
+project name **vyanjan** → Advanced settings → Root directory (Path) **vyanjan** → deploy command `npx wrangler deploy`
+→ Deploy. After that every push to `main` deploys both Workers.
+- If the build cannot find the config, clear the root directory and use the deploy command `npx wrangler deploy --config vyanjan/wrangler.jsonc`.
+- **Never merge a pull request from Cloudflare that changes `name` in the root `wrangler.jsonc`**: that file belongs to the `kadeondu` Worker.
+- Not set there: `STATS_KEY` and the AI binding (the students' address has no stats page and no Poker School AI).
+
 ## Custom domain (not done; see OPEN-ITEMS)
 
 `goarena.in` is registered at **GoDaddy** and already uses **Cloudflare nameservers (etta / gerardo .ns.cloudflare.com) in a different Cloudflare account** that runs another project. **Don't change the nameservers at GoDaddy**, or the other project breaks. Options:
