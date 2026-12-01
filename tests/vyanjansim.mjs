@@ -10,7 +10,7 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   const chars = new Set(all.map(x => x.ch));
   ok(chars.size === all.length, `${l} class ${c + 1}: no letter twice`);
   for (const x of all) {
-    ok(x.ch && x.r, `${l} ${x.ch}: has a sound`);
+    ok(x.ch && (x.r || c === 5), `${l} ${x.ch}: has a sound`);
     if (x.w) {
       ok(x.e && x.m && x.wr, `${l} ${x.ch}: picture word complete`);
       // the word has the letter: at the start, or (Class 3, and the textbook's words like ರಸ for ಸ) inside it, shown with a gap
@@ -32,16 +32,33 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
     ok(all.filter(x => x.w).length >= 30, `${l} class 2: picture words for most signs`);
   }
 }
-// Class 5: Hindi numbers 1-50 and Kannada 1-10, as the books spell them
+// Class 5: Hindi numbers 1-50 as the book spells them; Kannada 1-10 from the book, 11-50 standard Kannada
 {
   const N = V.letters('hi', 4), K = V.letters('kn', 4);
-  ok(V.classesOf('hi').join() === '0,1,2,3,4' && V.classesOf('kn').join() === '0,1,2,3,4' && V.rowsOf('hi', 4).length === 5 && V.rowsOf('kn', 4).length === 1, 'Class 5: Hindi five rows of ten, Kannada one');
+  ok(V.classesOf('hi').join() === '0,1,2,3,4,5' && V.classesOf('kn').join() === '0,1,2,3,4' && V.rowsOf('hi', 4).length === 5 && V.rowsOf('kn', 4).length === 5, 'Class 5: five rows of ten in both; Class 6 is Hindi only');
   ok(N.length === 50 && N.every((x, i) => x.num === i + 1 && x.e.startsWith(`${i + 1} · `) && x.r), 'Hindi numbers 1 to 50 in order');
   ok(N[5].ch === 'छः' && N[14].ch === 'पन्द्रह' && N[27].ch === 'अट्ठाईस' && N[49].ch === 'पचास' && N[6].e === '7 · ७' && N[49].e === '50 · ५०' && N[10].r === 'gyārah', 'the Hindi book\'s spellings, both kinds of digits');
-  ok(K.length === 10 && K.map(x => x.ch).join(' ') === 'ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು' && K[3].e === '4 · ೪' && K[9].e === '10 · ೧೦' && K[3].r === 'nālku' && K[9].r === 'hattu' && V.rowsOf('kn', 4)[0][0] === '1–10', 'Kannada numbers 1 to 10');
+  ok(K.length === 50 && K.every((x, i) => x.num === i + 1 && x.r) && new Set(K.map(x => x.ch)).size === 50 && K[10].ch === 'ಹನ್ನೊಂದು' && K[19].ch === 'ಇಪ್ಪತ್ತು' && K[24].ch === 'ಇಪ್ಪತ್ತೈದು' && K[38].ch === 'ಮೂವತ್ತೊಂಬತ್ತು' && K[49].ch === 'ಐವತ್ತು' && K[49].e === '50 · ೫೦' && K.slice(0, 10).map(x => x.ch).join(' ') === 'ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು' && K[3].e === '4 · ೪' && K[9].e === '10 · ೧೦' && K[3].r === 'nālku' && K[9].r === 'hattu' && V.rowsOf('kn', 4)[0][0] === '1–10', 'Kannada numbers 1 to 50');
   const r = V.newRoom(), h = V.addPlayer(r, 'T');
   V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 4 }); V.handle(r, h.id, { t: 'settings', set: 4 }); ok(r.settings.cls === 4 && r.settings.set === 4, 'class room: Class 5 in Hindi, row 41-50');
-  V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 4 && r.settings.set === -1, 'class room: switching to Kannada keeps Class 5, all its numbers');
+  V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 4, 'class room: switching to Kannada keeps Class 5');
+  V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 5 }); ok(r.settings.cls === 5, 'class room: Class 6 in Hindi');
+  V.handle(r, h.id, { t: 'settings', lang: 'kn' }); ok(r.settings.cls === 0 && r.settings.set === -1, 'class room: Kannada has no Class 6, back to Class 1');
+}
+// Kannada Class 3: the book's three joined-letter lessons, in its order
+ok(V.rowsOf('kn', 2).slice(0, 3).map(r => r[1].map(x => x.ch).join(' ')).join(' / ') === 'ಜ್ಜ ಟ್ಟ ಣ್ಣ ಬ್ಬ ವ್ವ / ಕ್ಕ ಗ್ಗ ಚ್ಚ ಡ್ಡ ದ್ದ ಪ್ಪ ಸ್ಸ ಳ್ಳ / ತ್ತ ನ್ನ ಮ್ಮ ಯ್ಯ ಲ್ಲ ರ್ರ', 'Kannada joined letters: the three lessons of the Class 3 book');
+// Class 6 (Hindi): sentences with a word left out
+{
+  const S = V.letters('hi', 5);
+  ok(V.rowsOf('hi', 5).length === 10 && S.length >= 60, 'Class 6: ten lessons of sentences');
+  for (const x of S) {
+    ok(x.blank.split('__').length === 2 && x.ch === x.blank.replace('__', x.ans) && !x.ch.includes('_') && x.m, `${x.blank}: one gap, an English line`);
+    ok(x.wrong.length === 3 && new Set([x.ans, ...x.wrong]).size === 4, `${x.blank}: four different words`);
+  }
+  const r = V.newRoom(), h = V.addPlayer(r, 'T'); V.addPlayer(r, 'A');
+  V.handle(r, h.id, { t: 'settings', lang: 'hi', cls: 5, kind: 'hear' }); V.handle(r, h.id, { t: 'start' });
+  const q = V.viewFor(r, h.id, new Set([h.id])).question;
+  ok(q && q.kind === 'gap' && q.ask === 'gap' && q.blank.includes('__') && q.opts.length === 4 && !q.say && q.hint && !q.e, 'class room, Class 6: a sentence with a gap, four words, English hint, nothing read out');
 }
 ok(V.letters('hi').length === 50 && V.letters('kn').length === 49, 'letter counts: Hindi 33 + 4 + 13 vowels, Kannada 34 + 15 vowels');
 // Hindi: vowels come after the consonant rows (row numbers from before vowels are unchanged), but are taught first
@@ -74,8 +91,8 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   const st = {};
   let co = V.courseOf(l, c, st);
   const acts = V.stepsOf(c);
-  ok(acts.length === (c === 0 ? 5 : c === 4 ? 3 : 4) && co.acts.join() === acts.join() && acts.includes('gap') === (c === 0 || c === 3) && acts.includes('trace') === (c < 3), 'Fill the gap is a step in Classes 1 and 4; Classes 4 and 5 have no Trace');
-  ok(co.done === 0 && co.total === n && co.next.lesson === 0 && co.next.act === 'hear', 'course starts at lesson 1, Hear & pick');
+  ok(acts.length === (c === 0 ? 5 : c === 4 ? 3 : c === 5 ? 1 : 4) && co.acts.join() === acts.join() && acts.includes('gap') === (c === 0 || c === 3 || c === 5) && acts.includes('trace') === (c < 3), 'Fill the gap is a step in Classes 1, 4 and 6 (the only one in 6); Classes 4 to 6 have no Trace');
+  ok(co.done === 0 && co.total === n && co.next.lesson === 0 && co.next.act === acts[0], 'course starts at lesson 1, its first step');
   let steps = 0;
   while (co.next && steps < 500) {
     const before = co.next;
@@ -85,8 +102,8 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
   }
   ok(steps === n * acts.length && co.done === n && !co.next, `${l} class ${c + 1}: ${n} lessons × ${acts.length} steps finish the course`);
   // a step with no stars (a poor round) is not done; stars of another class or language do not count
-  ok(V.courseOf(l, c, { [V.starKey(l, c, order[0], 'hear')]: 0 }).next.act === 'hear', 'no stars: step not done');
-  ok(V.courseOf(l, c, { [V.starKey(l === 'hi' ? 'kn' : 'hi', c, order[0], 'hear')]: 3, [V.starKey(l, (c + 1) % V.CLASSES, order[0], 'hear')]: 3 }).next.act === 'hear', 'other class or language: not counted');
+  ok(V.courseOf(l, c, { [V.starKey(l, c, order[0], acts[0])]: 0 }).next.act === acts[0], 'no stars: step not done');
+  ok(V.courseOf(l, c, { [V.starKey(l === 'hi' ? 'kn' : 'hi', c, order[0], acts[0])]: 3, [V.starKey(l, (c + 1) % V.CLASSES, order[0], acts[0])]: 3 }).next.act === acts[0], 'other class or language: not counted');
 }
 ok(V.starKey('hi', 0, 2, 'trace') === 'hi:2:trace' && V.starKey('kn', 1, -1, 'hear') === 'kn:c1:-1:hear', 'star keys as before');
 
@@ -103,6 +120,11 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
           qn++;
           const A = V.letters(l, c)[q.a];
           ok(q.opts.length === V.OPTIONS && new Set(q.opts).size === V.OPTIONS, 'four different options');
+          if (c === 5) {
+            ok(q.kind === 'gap' && q.texts.length === V.OPTIONS && new Set(q.texts).size === V.OPTIONS && q.texts[q.ans] === A.ans && q.blank === A.blank && q.w === A.ch, 'Class 6: the word that fits, among four');
+            ok(set < 0 || A.row === set, 'Class 6: from the chosen row');
+            continue;
+          }
           if (q.texts) { // Class 4 gap: the options are syllables, sent as text with the place of the right one
             const sy = V.syllableOf(l, A);
             ok(c === 3 && q.texts.length === V.OPTIONS && new Set(q.texts).size === V.OPTIONS && q.texts[q.ans] === sy.syl, 'Class 4 gap: four different syllables, the right one marked');

@@ -28,15 +28,21 @@ data from the books is written out in `docs/syllabus/` (start with its README).
   ours. The books were read as page images, so a teacher should still check the lists.
 
 ## Classes
-The tab has five classes, chosen with the **Class** buttons above the letter rows (and in the class-room settings):
+The tab has six classes (Kannada has five), chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 
 | Class | Hindi | Kannada | Rows | Picture question |
 |---|---|---|---|---|
 | 1 | वर्णमाला: 13 vowels + 37 consonants | ವರ್ಣಮಾಲೆ: 49 letters in the book's 11 lessons | Hindi: vargas and two vowel rows. Kannada: one row per lesson | the word starts with the letter, or (when the letter is inside the word: ರಸ for ಸ, बाण for ण) the word is shown with a gap |
 | 2 | मात्राएँ: 12 signs × 21 consonants (ृ on 9) | ಕಾಗುಣಿತ: 14 signs × 20 consonants (ೃ on 9) | one row per sign (का कि की …) | the word starts with the syllable; the wrong options are the same consonant with other signs |
-| 3 | संयुक्ताक्षर: 36 (doubled, mixed, 12 from the third-language book's lesson 6, 9 forms of र from its lesson 5) | ಒತ್ತಕ್ಷರ: 18 (same-letter, then other-letter) | two rows | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
+| 3 | संयुक्ताक्षर: 36 (doubled, mixed, 12 from the third-language book's lesson 6, 9 forms of र from its lesson 5) | ಒತ್ತಕ್ಷರ: 25: the three ಒತ್ತಕ್ಷರ lessons of the Class 3 second-language book (ಜ್ಜ ಟ್ಟ ಣ್ಣ ಬ್ಬ ವ್ವ / ಕ್ಕ ಗ್ಗ ಚ್ಚ ಡ್ಡ ದ್ದ ಪ್ಪ ಸ್ಸ ಳ್ಳ / ತ್ತ ನ್ನ ಮ್ಮ ಯ್ಯ ಲ್ಲ ರ್ರ) with words from its lists, then 6 mixed ones of our own | Hindi four rows, Kannada four | the word is shown with a gap (प__, ಬೆ__): which joined letter fills it |
 | 4 | शब्द: 190 words to read, a row per vowel sign (का कि की … कं कँ), from lesson 4 of the Class 6 third-language book | ಪದಗಳು: 77 words, a row per sign (ಕಾ … ಕಂ), from the two ಗುಣಿತಾಕ್ಷರ lessons of the Class 2 second-language book | one row per sign | a picture asks **which word** it is; the options are words |
-| 5 | गिनती: the number words 1-50 as the Class 6 third-language book spells them (छः, पन्द्रह, अट्ठाईस …) | ಸಂಖ್ಯೆಗಳು: 1-10 (ಒಂದು … ಹತ್ತು), from the counting poem ಊಟದ ಆಟ and its exercises in the Class 1 first-language book. The Kannada books read so far go no further | ten numbers a row | the number is shown in both kinds of digits (7 · ७); the options are number words |
+| 5 | गिनती: the number words 1-50 as the Class 6 third-language book spells them (छः, पन्द्रह, अट्ठाईस …) | ಸಂಖ್ಯೆಗಳು: 1-50. 1-10 (ಒಂದು … ಹತ್ತು) are from the counting poem ಊಟದ ಆಟ in the Class 1 first-language book. **11-50 are the standard Kannada number words, not from a textbook** (the Kannada books up to Class 3 go no further; the owner asked for them on 1 Dec 2026): a teacher should check the spellings | ten numbers a row | the number is shown in both kinds of digits (7 · ७); the options are number words |
+| 6 | वाक्य: 65 sentences with one word left out, ten rows after lessons 8-17 of the Class 6 third-language book (मैं हम तू तुम आप · यह ये वह वे · मेरा हमारा … · इसका इनका … · का की के · आया आये … · था थे … · ता ते ती · रहा रही रहे · जायेगा …) | none | one row per lesson | a sentence with a gap and four words: which word fits. The English is shown under it |
+
+**Class 6's items are sentences** (`SENTENCES`): one activity, Fill the gap, in practice and in a class room (whatever
+question kind the room has set). The grammar points and their order are the book's; **the sentences are our own**, in the
+book's pattern, so a teacher should check them. Nothing is read out before the answer (that would give it away); the
+whole sentence is said after a right answer.
 
 Why: NCERT's Class 1 Hindi book (Sarangi) teaches all the consonants क to ज्ञ in Class 1, so the consonants alone would all be Class 1.
 The owner chose to grow the tab by class instead. **The split is our reading of the usual teaching order, not taken from

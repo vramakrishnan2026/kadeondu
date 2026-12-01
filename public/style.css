@@ -1077,3 +1077,7 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 
 .vy-pic.num { font-size: clamp(2.2rem, 12vw, 3.4rem); font-weight: 900; letter-spacing: .02em; }
 .vy-card .vy-card-pic { white-space: nowrap; }
+
+/* Vyanjan Class 6: a sentence with a word left out */
+.vy-blank.sent { font-size: clamp(1.25rem, 6vw, 1.7rem); letter-spacing: 0; line-height: 1.5; }
+.vr-prompt .vy-blank.sent { font-size: clamp(1.1rem, 3.4dvh, 1.5rem); }

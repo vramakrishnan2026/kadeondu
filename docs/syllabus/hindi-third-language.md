@@ -79,6 +79,25 @@ The tab's Class 5 (Hindi) is these 50, ten to a row.
 - **Class 2:** 56 of lesson 4's picture and list words, one per syllable (का कान, कि किताब, ची चील …). The word lists
   above are not used yet: they are the material for a "read the word" activity.
 - **Class 3:** a row of 12 joined letters from lesson 6 and a row of 9 forms of र from lesson 5.
-- **Not in the tab:** चंद्रबिंदु (ँ), the बारहखड़ी grid, build-a-word-from-parts, the sentences, and lessons 8-17
-  (pronouns, possessives, का/की/के, verb endings).
+- **Class 6:** lessons 8-17, a row each (see below).
+- **Not in the tab:** the बारहखड़ी grid, build-a-word-from-parts, and the lessons after 17.
 - **Class labels:** in this book the tab's three classes are all lessons 2-6 of Class 6.
+
+## Lessons 8-17: first sentences (Part 1 pages 67-78, Part 2 pages 1-7)
+Each lesson is a few short picture sentences, then "choose the right word" and "make the sentence" exercises.
+
+| Lesson | Teaches |
+|---|---|
+| 8 | मैं, हम, तू, तुम, आप (with हूँ, हैं, है, हो) |
+| 9 | यह, ये, वह, वे (one and many: यह कलम है / ये कलमें हैं) |
+| 10 | मेरा, हमारा, तेरा, तुम्हारा (and मेरी, हमारी …) |
+| 11 | इसका, इनका, उसका, उनका |
+| 12 | का, की, के |
+| 13 | आया, आये, आयी, आयीं |
+| 14 | था, थे, थी, थीं |
+| 15 | ता, ते, ती (गाता, उड़ते, बैठती) |
+| 16 | रहा, रही, रहे |
+| 17 | जायेगा, जायेंगे, जायेगी, जायेंगी (also लायेगा …) |
+
+The tab's Class 6 has one row per lesson. Its sentences are **our own**, written in the book's pattern with the book's
+spellings (आये, जायेगा); the book's sentences are not copied. A teacher should check them.

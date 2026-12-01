@@ -108,8 +108,20 @@ Then a full ಕಾಗುಣಿತ grid to fill, a letter square to find ten word
 
 The Vyanjan tab's Class 4 (Kannada) is these words, a row per sign.
 
+## Class 3 Part 1: the three ಒತ್ತಕ್ಷರ (joined letter) lessons (book pages 7-21)
+Same-letter joins only, with word lists to read and exercises (write the joined letter for a picture, choose the joined
+letter that completes a word, make words with a joined letter).
+- Lesson 1: ಜ್ಜ ಟ್ಟ ಣ್ಣ ಬ್ಬ ವ್ವ: ಅಜ್ಜ ಅಜ್ಜಿ ಮಜ್ಜಿಗೆ · ಬೆಟ್ಟ ಮೆಟ್ಟಿಲು ತೊಟ್ಟಿಲು · ಅಣ್ಣ ಬಣ್ಣ ಬೆಣ್ಣೆ ಕಣ್ಣು ಹಣ್ಣು · ಕಬ್ಬು ಹುಬ್ಬು ಹಬ್ಬ ಕೊಬ್ಬರಿ · ಅವ್ವ ತೊವ್ವೆ
+- Lesson 2: ಕ್ಕ ಗ್ಗ ಚ್ಚ ಡ್ಡ ದ್ದ ಪ್ಪ ಸ್ಸ ಳ್ಳ: ಅಕ್ಕ ಹಕ್ಕಿ ಮಕ್ಕಳು ಸಕ್ಕರೆ · ಹಗ್ಗ ಮಗ್ಗ ಬೆಳಿಗ್ಗೆ · ಹೆಚ್ಚು ಮೆಚ್ಚು ಅಚ್ಚು · ಗಡ್ಡ ಲಡ್ಡು · ಹದ್ದು ಮದ್ದು ಗದ್ದಲ · ಅಪ್ಪ ತುಪ್ಪ ಸೊಪ್ಪು ಹಪ್ಪಳ · ಬಸ್ಸು ವಯಸ್ಸು ಮನಸ್ಸು · ಹಳ್ಳ ಬಳ್ಳಿ ಬೆಳ್ಳುಳ್ಳಿ ಎಳ್ಳು
+- Lesson 3: ತ್ತ ನ್ನ ಮ್ಮ ಯ್ಯ ಲ್ಲ ರ್ರ: ಕತ್ತೆ ಕತ್ತು ಕತ್ತರಿ ಎತ್ತರ · ಚಿನ್ನ ಕನ್ನಡ ಬನ್ನಿ · ಅಮ್ಮ ನಮ್ಮ ಎಮ್ಮೆ · ಅಯ್ಯ ಉಯ್ಯಾಲೆ · ಹುಲ್ಲು ಕಲ್ಲು ಮಲ್ಲಿಗೆ ಚಿಲ್ಲರೆ · ಸರ್ರನೆ
+- After them: ಅರ್ಕ ಒತ್ತು words (ಸೂರ್ಯ ಧರ್ಮ ಪೂರ್ವ ಕರ್ನಾಟಕ …) and other-letter joins (ಸ್ವರ್ಗ ಪ್ರಪಂಚ ವಜ್ರ ಉದ್ಯೋಗ …).
+
+(Read from small page images: a sample of each list, not every word.) The Vyanjan tab's Class 3 (Kannada) is these three
+lessons as three rows, one word each (ಮಜ್ಜಿಗೆ ಬೆಟ್ಟ ಕಣ್ಣು ಕಬ್ಬು ತೊವ್ವೆ · ಹಕ್ಕಿ ಹಗ್ಗ ಹೆಚ್ಚು ಗಡ್ಡ ಹದ್ದು ಕಪ್ಪೆ ಬಸ್ಸು ಬಳ್ಳಿ · ಕತ್ತರಿ ಚಿನ್ನ
+ಎಮ್ಮೆ ಕಲ್ಲು; ಯ್ಯ and ರ್ರ by sound only), then a fourth row of mixed joins that is our own.
+
 ## Not read yet
-- Class 3 Part 1: the three ಒತ್ತಕ್ಷರ (joined letter) lessons (book pages 7-21).
+- The stories and poems of Classes 2 and 3.
 
 ## How this differs from the Vyanjan tab as built (1 Dec 2026)
 - The tab teaches vowels first, then consonants by varga row. The book teaches 4-5 mixed letters a lesson, chosen so

@@ -197,11 +197,11 @@ export const VOWELS = {
 // Class 3: joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ): doubled ones, then mixed ones.
 // The split into classes is our reading of the usual order of teaching, not copied from a textbook: a teacher should check it.
 export const CLASS_NAMES = {
-  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द', 'गिनती'],
-  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು', 'ಸಂಖ್ಯೆಗಳು'],
-  en: ['Letters', 'Vowel signs', 'Joined letters', 'Words', 'Numbers'],
+  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द', 'गिनती', 'वाक्य'],
+  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು', 'ಸಂಖ್ಯೆಗಳು', 'ವಾಕ್ಯಗಳು'],
+  en: ['Letters', 'Vowel signs', 'Joined letters', 'Words', 'Numbers', 'Sentences'],
 };
-export const CLASSES = 5;
+export const CLASSES = 6;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
 // what a picture question asks: the first letter of the word, or (Class 3, and any word that has its letter inside,
 // like ರಸ for ಸ or बाण for ण) the letter that fills the gap in the word
@@ -307,23 +307,36 @@ const JOINED = {
       { ch: 'भ्र', r: 'bhra', w: 'भ्रम', wr: 'bhram', e: '😵', m: 'confusion' },
     ]],
   ],
+  // Kannada: the three ಒತ್ತಕ್ಷರ lessons of the Class 3 second-language book (Part 1), in the book's order and with
+  // words from its own lists; then a row of mixed ones (ours, with ಸೂರ್ಯ from the book's ಅರ್ಕ ಒತ್ತು list).
   kn: [
-    ['ಒಂದೇ ಅಕ್ಷರದ ಒತ್ತು', [
-      { ch: 'ಕ್ಕ', r: 'kka', w: 'ಬೆಕ್ಕು', wr: 'bekku', e: '🐈', m: 'cat' },
-      { ch: 'ಗ್ಗ', r: 'gga', w: 'ಹಗ್ಗ', wr: 'hagga', e: '🪢', m: 'rope' },
+    ['ಪಾಠ ೧', [
+      { ch: 'ಜ್ಜ', r: 'jja', w: 'ಮಜ್ಜಿಗೆ', wr: 'majjige', e: '🥛', m: 'buttermilk' },
       { ch: 'ಟ್ಟ', r: 'ṭṭa', w: 'ಬೆಟ್ಟ', wr: 'beṭṭa', e: '⛰️', m: 'hill' },
-      { ch: 'ಡ್ಡ', r: 'ḍḍa', w: 'ಗಡ್ಡ', wr: 'gaḍḍa', e: '🧔', m: 'beard' },
       { ch: 'ಣ್ಣ', r: 'ṇṇa', w: 'ಕಣ್ಣು', wr: 'kaṇṇu', e: '👁️', m: 'eye' },
-      { ch: 'ತ್ತ', r: 'tta', w: 'ಹತ್ತು', wr: 'hattu', e: '🔟', m: 'ten' },
-      { ch: 'ನ್ನ', r: 'nna', w: 'ಕನ್ನಡಿ', wr: 'kannaḍi', e: '🪞', m: 'mirror' },
+      { ch: 'ಬ್ಬ', r: 'bba', w: 'ಕಬ್ಬು', wr: 'kabbu', e: '🎋', m: 'sugarcane' },
+      { ch: 'ವ್ವ', r: 'vva', w: 'ತೊವ್ವೆ', wr: 'tovve', e: '🍲', m: 'dal' },
+    ]],
+    ['ಪಾಠ ೨', [
+      { ch: 'ಕ್ಕ', r: 'kka', w: 'ಹಕ್ಕಿ', wr: 'hakki', e: '🐦', m: 'bird' },
+      { ch: 'ಗ್ಗ', r: 'gga', w: 'ಹಗ್ಗ', wr: 'hagga', e: '🪢', m: 'rope' },
+      { ch: 'ಚ್ಚ', r: 'chcha', w: 'ಹೆಚ್ಚು', wr: 'hechchu', e: '➕', m: 'more' },
+      { ch: 'ಡ್ಡ', r: 'ḍḍa', w: 'ಗಡ್ಡ', wr: 'gaḍḍa', e: '🧔', m: 'beard' },
+      { ch: 'ದ್ದ', r: 'dda', w: 'ಹದ್ದು', wr: 'haddu', e: '🦅', m: 'eagle' },
       { ch: 'ಪ್ಪ', r: 'ppa', w: 'ಕಪ್ಪೆ', wr: 'kappe', e: '🐸', m: 'frog' },
-      { ch: 'ಬ್ಬ', r: 'bba', w: 'ಡಬ್ಬ', wr: 'ḍabba', e: '📦', m: 'box' },
-      { ch: 'ಮ್ಮ', r: 'mma', w: 'ಅಮ್ಮ', wr: 'amma', e: '👩', m: 'mother' },
-      { ch: 'ಲ್ಲ', r: 'lla', w: 'ಹಲ್ಲು', wr: 'hallu', e: '🦷', m: 'tooth' },
+      { ch: 'ಸ್ಸ', r: 'ssa', w: 'ಬಸ್ಸು', wr: 'bassu', e: '🚌', m: 'bus' },
       { ch: 'ಳ್ಳ', r: 'ḷḷa', w: 'ಬಳ್ಳಿ', wr: 'baḷḷi', e: '🌿', m: 'creeper' },
     ]],
+    ['ಪಾಠ ೩', [
+      { ch: 'ತ್ತ', r: 'tta', w: 'ಕತ್ತರಿ', wr: 'kattari', e: '✂️', m: 'scissors' },
+      { ch: 'ನ್ನ', r: 'nna', w: 'ಚಿನ್ನ', wr: 'chinna', e: '🥇', m: 'gold' },
+      { ch: 'ಮ್ಮ', r: 'mma', w: 'ಎಮ್ಮೆ', wr: 'emme', e: '🐃', m: 'buffalo' },
+      { ch: 'ಯ್ಯ', r: 'yya' },
+      { ch: 'ಲ್ಲ', r: 'lla', w: 'ಕಲ್ಲು', wr: 'kallu', e: '🪨', m: 'stone' },
+      { ch: 'ರ್ರ', r: 'rra' },
+    ]],
     ['ಬೇರೆ ಅಕ್ಷರದ ಒತ್ತು', [
-      { ch: 'ಕ್ಷ', r: 'kṣa', w: 'ಪಕ್ಷಿ', wr: 'pakṣi', e: '🐦', m: 'bird' },
+      { ch: 'ಕ್ಷ', r: 'kṣa', w: 'ಅಕ್ಷರ', wr: 'akṣara', e: '🔤', m: 'letter' },
       { ch: 'ಜ್ಞ', r: 'jña' },
       { ch: 'ಸ್ತ', r: 'sta', w: 'ಪುಸ್ತಕ', wr: 'pustaka', e: '📖', m: 'book' },
       { ch: 'ತ್ರ', r: 'tra', w: 'ಚಿತ್ರ', wr: 'chitra', e: '🖼️', m: 'picture' },
@@ -431,14 +444,53 @@ export function syllableOf(lang, x) {
 }
 
 // Class 5: numbers. Hindi: the number words 1-50 as the Class 6 third-language book spells them (lessons 7 and 24:
-// छः, पन्द्रह, अट्ठाईस …), ten to a row. Kannada: 1-10 (below). The "picture" of a number word is the number, in both kinds of digits.
+// छः, पन्द्रह, अट्ठाईस …), ten to a row. Kannada: 1-50 (below). The "picture" of a number word is the number, in both kinds of digits.
 // A language with no entry here has no Class 5 (see classesOf).
 const NUMBERS = {
   hi: ('एक दो तीन चार पाँच छः सात आठ नौ दस ग्यारह बारह तेरह चौदह पन्द्रह सोलह सत्रह अठारह उन्नीस बीस ' +
     'इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस ' +
     'इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास').split(' '),
   // Kannada: 1-10, from the counting poem "ಊಟದ ಆಟ" (lesson 3 of the Class 1 first-language book) and its exercises
-  kn: 'ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು'.split(' '),
+  // 11-50 are the standard Kannada number words: NOT from a textbook (no KTBS book up to Class 3 that we have lists them),
+  // so a teacher should check the spellings
+  kn: ('ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು ' +
+    'ಹನ್ನೊಂದು ಹನ್ನೆರಡು ಹದಿಮೂರು ಹದಿನಾಲ್ಕು ಹದಿನೈದು ಹದಿನಾರು ಹದಿನೇಳು ಹದಿನೆಂಟು ಹತ್ತೊಂಬತ್ತು ಇಪ್ಪತ್ತು ' +
+    'ಇಪ್ಪತ್ತೊಂದು ಇಪ್ಪತ್ತೆರಡು ಇಪ್ಪತ್ತಮೂರು ಇಪ್ಪತ್ತನಾಲ್ಕು ಇಪ್ಪತ್ತೈದು ಇಪ್ಪತ್ತಾರು ಇಪ್ಪತ್ತೇಳು ಇಪ್ಪತ್ತೆಂಟು ಇಪ್ಪತ್ತೊಂಬತ್ತು ಮೂವತ್ತು ' +
+    'ಮೂವತ್ತೊಂದು ಮೂವತ್ತೆರಡು ಮೂವತ್ತಮೂರು ಮೂವತ್ತನಾಲ್ಕು ಮೂವತ್ತೈದು ಮೂವತ್ತಾರು ಮೂವತ್ತೇಳು ಮೂವತ್ತೆಂಟು ಮೂವತ್ತೊಂಬತ್ತು ನಲವತ್ತು ' +
+    'ನಲವತ್ತೊಂದು ನಲವತ್ತೆರಡು ನಲವತ್ತಮೂರು ನಲವತ್ತನಾಲ್ಕು ನಲವತ್ತೈದು ನಲವತ್ತಾರು ನಲವತ್ತೇಳು ನಲವತ್ತೆಂಟು ನಲವತ್ತೊಂಬತ್ತು ಐವತ್ತು').split(' '),
+};
+// Class 6 (Hindi): sentences with one word left out. The grammar points and their order are lessons 8 to 17 of the
+// Class 6 third-language book (see docs/syllabus/hindi-third-language.md); the sentences are our own, in the book's
+// pattern, so a teacher should check them. Each: 'sentence with __|the word|three wrong words|in English'.
+// A language with no entry here has no Class 6.
+const SENTENCES = {
+  hi: [
+    ['मैं हम तू तुम आप', ['मैं छात्र __।|हूँ|है,हो,हैं|I am a student.', '__ रोज़ स्कूल जाता हूँ।|मैं|तुम,हम,आप|I go to school every day.', 'हम दोस्त __।|हैं|हूँ,हो,है|We are friends.',
+      'तू पानी पीता __।|है|हूँ,हो,हैं|You drink water.', 'तुम किसान __।|हो|हूँ,है,हैं|You are a farmer.', '__ खेत में काम करते हो।|तुम|मैं,वह,तू|You work in the field.',
+      'आप अध्यापक __।|हैं|हूँ,हो,है|You are a teacher.', 'मैं कविता लिखती __।|हूँ|है,हो,हैं|I write a poem.']],
+    ['यह ये वह वे', ['यह कलम __।|है|हैं,हूँ,हो|This is a pen.', 'ये पुस्तकें __।|हैं|है,हूँ,हो|These are books.', '__ संतरे हैं।|ये|यह,वह,मैं|These are oranges.',
+      '__ तितली है।|वह|वे,ये,हम|That is a butterfly.', '__ फूल हैं।|वे|वह,यह,तू|Those are flowers.', 'वह गाना सुनता __।|है|हैं,हूँ,हो|He listens to a song.',
+      'वे कहानी लिखते __।|हैं|है,हूँ,हो|They write a story.']],
+    ['मेरा हमारा तेरा तुम्हारा', ['रवि __ भाई है।|मेरा|मेरी,तेरी,हमारी|Ravi is my brother.', 'मीना __ बहन है।|मेरी|मेरा,तेरा,हमारा|Meena is my sister.', 'यह __ घर है।|हमारा|हमारी,मेरी,तेरी|This is our house.',
+      '__ नाम क्या है?|तेरा|तेरी,मेरी,हमारी|What is your name?', '__ गाँव कहाँ है?|तुम्हारा|तुम्हारी,मेरी,हमारी|Where is your village?', '__ पाठशाला साफ़ है।|हमारी|हमारा,मेरा,तेरा|Our school is clean.',
+      'यह __ कुत्ता है।|मेरा|मेरी,तेरी,तुम्हारी|This is my dog.']],
+    ['इसका इनका उसका उनका', ['यह घोड़ा है। __ रंग काला है।|इसका|इनका,इसकी,इनकी|This is a horse. Its colour is black.', 'यह हाथी है। __ शरीर बड़ा है।|इसका|इसकी,इनका,इनकी|This is an elephant. Its body is big.',
+      'वह किसान है। __ खेत हरा है।|उसका|उसकी,उनका,उनकी|That is a farmer. His field is green.', 'ये बच्चे हैं। __ स्कूल पास है।|इनका|इसका,इनकी,इसकी|These are children. Their school is near.',
+      'वे डॉक्टर हैं। __ अस्पताल बड़ा है।|उनका|उसका,उनकी,उसकी|They are doctors. Their hospital is big.', 'वह लड़की है। __ नाम गीता है।|उसका|उसकी,उनका,उनकी|That is a girl. Her name is Geeta.']],
+    ['का की के', ['अनिल गीता __ भाई है।|का|की,के,को|Anil is Geeta\'s brother.', 'यह मोहन __ अलमारी है।|की|का,के,को|This is Mohan\'s cupboard.', 'ये किसान __ बैल हैं।|के|का,की,को|These are the farmer\'s bullocks.',
+      'अलमारी __ चाबी मेज़ पर है।|की|का,के,को|The key of the cupboard is on the table.', 'बगीचे में आम __ पेड़ हैं।|के|का,की,को|There are mango trees in the garden.', 'यह हिंदी __ पुस्तक है।|की|का,के,को|This is a Hindi book.',
+      'राम श्याम __ मित्र है।|का|की,के,को|Ram is Shyam\'s friend.']],
+    ['आया आये आयी आयीं', ['माली खेत से __।|आया|आये,आयी,आयीं|The gardener came from the field.', 'दादाजी बाज़ार से __।|आये|आया,आयी,आयीं|Grandfather came from the market.', 'सीमा पाठशाला से __।|आयी|आया,आये,आयीं|Seema came from school.',
+      'चिड़ियाँ पेड़ पर __।|आयीं|आया,आये,आयी|The birds came to the tree.', 'मामाजी गाँव से __।|आये|आया,आयी,आयीं|Uncle came from the village.', 'लड़का घर __।|आया|आये,आयी,आयीं|The boy came home.']],
+    ['था थे थी थीं', ['अमर सिपाही __।|था|थे,थी,थीं|Amar was a soldier.', 'रवि और राजू मित्र __।|थे|था,थी,थीं|Ravi and Raju were friends.', 'आशा अच्छी खिलाड़ी __।|थी|था,थे,थीं|Asha was a good player.',
+      'रीना और सीमा सहेलियाँ __।|थीं|था,थे,थी|Reena and Seema were friends.', 'लड़का रोज़ खेलता __।|था|थे,थी,थीं|The boy used to play every day.', 'लड़कियाँ झूला झूलती __।|थीं|था,थे,थी|The girls used to swing.']],
+    ['ता ते ती', ['सुरेश गाना __ है।|गाता|गाते,गाती,गाना|Suresh sings a song.', 'पंछी आसमान में __ हैं।|उड़ते|उड़ता,उड़ती,उड़ना|Birds fly in the sky.', 'तितली फूल पर __ है।|बैठती|बैठता,बैठते,बैठना|The butterfly sits on the flower.',
+      'बंदर केला __ है।|खाता|खाते,खाती,खाना|The monkey eats a banana.', 'लड़कियाँ मैदान में __ हैं।|खेलती|खेलता,खेलते,खेलना|The girls play in the field.', 'अध्यापक पाठ __ हैं।|पढ़ाते|पढ़ाता,पढ़ाती,पढ़ाना|The teacher teaches the lesson.']],
+    ['रहा रही रहे', ['बच्चा रोटी खा __ है।|रहा|रही,रहे,रहीं|The child is eating roti.', 'कोयल गीत गा __ है।|रही|रहा,रहे,रहीं|The cuckoo is singing a song.', 'नानाजी आ __ हैं।|रहे|रहा,रही,रहीं|Grandfather is coming.',
+      'नीता गाड़ी चला __ है।|रही|रहा,रहे,रहीं|Neeta is driving the car.', 'बच्चे आँगन में खेल __ हैं।|रहे|रहा,रही,रहीं|The children are playing in the courtyard.', 'दुकानदार फल बेच __ है।|रहा|रही,रहे,रहीं|The shopkeeper is selling fruit.']],
+    ['जायेगा जायेंगे जायेगी जायेंगी', ['मनोज दुकान __।|जायेगा|जायेंगे,जायेगी,जायेंगी|Manoj will go to the shop.', 'चाचाजी शहर __।|जायेंगे|जायेगा,जायेगी,जायेंगी|Uncle will go to the city.', 'सरिता स्कूल __।|जायेगी|जायेगा,जायेंगे,जायेंगी|Sarita will go to school.',
+      'महिलाएँ मेला देखने __।|जायेंगी|जायेगा,जायेंगे,जायेगी|The women will go to see the fair.', 'लड़के खिलौने __।|लायेंगे|लायेगा,लायेगी,लायेंगी|The boys will bring toys.', 'भाई किताब __।|लायेगा|लायेंगे,लायेगी,लायेंगी|Brother will bring a book.']],
+  ],
 };
 const DIGITS = { hi: '०१२३४५६७८९', kn: '೦೧೨೩೪೫೬೭೮೯' };
 // the classes a language has, as class numbers from 0
@@ -452,6 +504,12 @@ export function rowsOf(lang, cls = 0) {
   if (ROWS[key]) return ROWS[key];
   if (cls === 0) return (ROWS[key] = [...LANGS[lang].rows, ...VOWELS[lang]]);
   if (cls === 2) return (ROWS[key] = JOINED[lang]);
+  if (cls === 5) { // sentences: the item's letter (ch) is the whole sentence; ans is the word left out of `blank`
+    return (ROWS[key] = (SENTENCES[lang] || []).map(([name, list]) => [name, list.map(t => {
+      const [blank, ans, wrong, m] = t.split('|');
+      return { ch: blank.replace('__', ans), r: '', blank, ans, wrong: wrong.split(','), m };
+    })]));
+  }
   if (cls === 4) { // numbers: ten to a row; the item's letter (ch) is the number word, its picture the number
     const words = NUMBERS[lang] || [], rows = [];
     for (let k = 0; k < words.length; k += 10) {
@@ -503,7 +561,7 @@ export function pool(lang, cls, set) {
 export const STEPS = ['hear', 'picture', 'gap', 'trace', 'memory'];
 // the steps of a lesson: Fill the gap is for Class 1 only (Class 3's picture questions are gap questions already)
 // and Class 4 (in a word, the syllable with the row's vowel sign is left out). Class 4 has no Trace: its items are words.
-export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : clsOf(cls) === 3 ? STEPS.filter(a => a !== 'trace') : clsOf(cls) === 4 ? ['hear', 'picture', 'memory'] : STEPS.filter(a => a !== 'gap'));
+export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : clsOf(cls) === 3 ? STEPS.filter(a => a !== 'trace') : clsOf(cls) === 4 ? ['hear', 'picture', 'memory'] : clsOf(cls) === 5 ? ['gap'] : STEPS.filter(a => a !== 'gap'));
 export const starKey = (lang, cls, set, act) => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`);
 // row numbers in the order they are taught: in Class 1 the vowels come first, then the consonants
 export function lessonOrder(lang, cls = 0) {
@@ -589,7 +647,7 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
   lang = langOf(lang); cls = clsOf(cls);
   const all = letters(lang, cls);
   const base = pool(lang, cls, set);
-  const gaps = cls === 0 ? gapItems(lang, set) : cls === 3 ? base.filter(x => syllableOf(lang, x)).map(x => ({ i: x.i, w: x.ch })) : [];
+  const gaps = cls === 0 ? gapItems(lang, set) : cls === 3 ? base.filter(x => syllableOf(lang, x)).map(x => ({ i: x.i, w: x.ch })) : cls === 5 ? base.map(x => ({ i: x.i, w: x.ch })) : [];
   const words4 = cls === 3 ? new Set(all.map(x => x.ch)) : null;
   const known = cls === 0 ? knownWords(lang) : null;
   const mixKinds = gaps.length ? ['hear', 'picture', 'gap'] : ['hear', 'picture'];
@@ -597,6 +655,7 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
   let last = -1, bag = [], gapBag = [], lastWord = '';
   for (let k = 0; k < n; k++) {
     let qk = kind === 'mix' ? mixKinds[Math.floor(rand() * mixKinds.length)] : kind;
+    if (cls === 5) qk = 'gap'; // (Class 6 has one kind of question: the word that fits the sentence)
     if (qk === 'gap' && !gaps.length) qk = 'picture'; // (Classes 2 and 3, or a row with no words)
     let cands = qk === 'picture' ? base.filter(x => x.w) : base;
     if (qk === 'picture' && !cands.length) { // a row with no picture words: ask by sound instead
@@ -623,7 +682,7 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
       // go through the words in a shuffled order before repeating any, never the same word twice in a row, and pass
       // over a word that leaves too few wrong options (__ರ in lesson 1: ಅರ, ದರ, ಸರ and ಗರ are all words)
       if (!gapBag.length) gapBag = shuffle(gaps, rand);
-      const enough = g => cls === 3 || wrongFor(all[g.i], g.w).length >= OPTIONS - 1;
+      const enough = g => cls === 3 || cls === 5 || wrongFor(all[g.i], g.w).length >= OPTIONS - 1;
       let pick = gapBag.findIndex(g => g.w !== lastWord && enough(g));
       if (pick < 0) { const more = shuffle(gaps, rand).find(g => g.w !== lastWord && enough(g)); if (more) { gapBag.unshift(more); pick = 0; } }
       if (pick < 0) pick = Math.max(0, gapBag.findIndex(g => g.w !== lastWord));
@@ -638,6 +697,11 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
       a = bag.splice(pick, 1)[0];
     }
     last = a.i;
+    if (qk === 'gap' && cls === 5) {
+      const texts = shuffle([a.ans, ...a.wrong], rand);
+      out.push({ kind: 'gap', a: a.i, w: word, blank: a.blank, texts, ans: texts.indexOf(a.ans), opts: texts.map((_, i) => i) });
+      continue;
+    }
     if (qk === 'gap' && cls === 3) {
       // Class 4: the options are syllables (की, कि, के, क), not items, so they travel as text with the place of the answer
       const sy = syllableOf(lang, a);
@@ -897,13 +961,13 @@ export function viewFor(s, pid, online) {
       const word = q.kind === 'gap' ? q.w : A.w || '';
       const ask = q.kind === 'gap' ? 'gap' : askOf(A, cls);
       const isPic = word === A.w;
-      const hint = cls >= 3 ? A.r : romanOf(lang, word);
+      const hint = cls === 5 ? A.m : cls >= 3 ? A.r : romanOf(lang, word);
       return {
         n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
         opts: q.texts || q.opts.map(i => L[i].ch),
         ...(q.kind === 'hear' ? { say: A.ch, roman: A.r }
           : { ask, ...(q.kind === 'picture' || isPic ? { e: A.e, m: A.m } : {}),
-            ...(ask === 'has' || ask === 'gap' ? { blank: q.blank || blankWord(word, A.ch), say: word, hint } : {}) }),
+            ...(ask === 'has' || ask === 'gap' ? { blank: q.blank || blankWord(word, A.ch), ...(cls === 5 ? {} : { say: word }), hint } : {}) }),
         ...(show ? { right: q.ans != null ? q.ans : q.opts.indexOf(q.a), word: cls >= 3 ? '' : q.kind === 'hear' ? A.w || '' : word,
           wordRoman: (q.kind === 'gap' && !isPic ? romanOf(lang, word) : A.wr) || '', letter: A.ch, roman: A.r } : {}),
         mine: mine ? mine.o : null,
