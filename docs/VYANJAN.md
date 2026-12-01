@@ -37,6 +37,12 @@ always Vyanjan-only and the installed app is "Vyanjan" (see docs/DEPLOYMENT.md).
 link reaches the main page; and installing the app from the students' link installs the whole of Kade Ondu (one
 `manifest.webmanifest`, `start_url` `/`). Test: `tests/ui_only.py`.
 
+## On a computer screen
+From 900 px wide (the end of `public/style.css`) the Vyanjan tab uses the width: the home is two columns (language,
+class and course on the left; letters, activities and the class room on the right), the practice card is 760 px,
+Memory pairs is four across and the Trace pad grows with the screen height. Phones and upright tablets are unchanged.
+Only Vyanjan does this: the other games stay phone-shaped. Test: `tests/ui_vyanjan_desktop.py`.
+
 ## Classes
 The tab has six classes (Kannada has five), chosen with the **Class** buttons above the letter rows (and in the class-room settings):
 

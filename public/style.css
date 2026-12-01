@@ -1159,3 +1159,23 @@ body.lefty #geechu.with-chat .gc-feed { padding-right: 0; padding-left: 46px; }
 #geechu.gc-kb { position: fixed; left: 0; right: 0; z-index: 60; background: var(--bg); padding: .3rem .5rem .3rem; }
 #geechu.gc-kb .gc-players, #geechu.gc-kb .act-side, #geechu.gc-kb .watchers, #geechu.gc-kb ~ .mic-enable { display: none; }
 #geechu.gc-kb .gc-feed { height: 1.1rem; padding-right: 0; }
+
+/* ── Vyanjan on a computer screen (900 px and wider): use the width. Phones and tablets held upright are unchanged. ── */
+@media (min-width: 900px) {
+  body[data-tab="vyanjan"] .home-card { max-width: 980px; }
+  /* home: two columns: language, class and course on the left; letters, activities and the class room on the right */
+  body[data-tab="vyanjan"] #vyHome { display: block; column-count: 2; column-gap: 2.4rem; }
+  body[data-tab="vyanjan"] #vyHome > * { break-inside: avoid; margin-top: 0; margin-bottom: .7rem; }
+  body[data-tab="vyanjan"] #vyHome > h3 { margin-top: 1.1rem; }
+  body[data-tab="vyanjan"] #vyHome > h3:nth-of-type(2) { break-before: column; margin-top: 0; }
+  body[data-tab="vyanjan"] .vy-classes { grid-template-columns: repeat(3, 1fr); }
+  body[data-tab="vyanjan"] .home-card > .block:not(#vyHome), body[data-tab="vyanjan"] .home-card > details, body[data-tab="vyanjan"] .home-card > label, body[data-tab="vyanjan"] .home-card > p { width: 100%; max-width: 520px; align-self: center; }
+  /* practice and class room: a wider card, bigger answers, memory four across */
+  #vyanjan .sc-card { max-width: 760px; }
+  #vyanjan .vy-body { padding: 1.4rem; gap: 1rem; }
+  #vyanjan .vy-opts, #vyroom .vy-opts { max-width: 640px; gap: .8rem; }
+  #vyanjan .vy-opt { min-height: clamp(92px, calc((100dvh - 440px) / 2), 118px); }
+  #vyanjan .vy-pad { width: min(100%, max(260px, calc(100dvh - 415px)), 480px); } /* (the Check button stays on the screen) */
+  #vyanjan .vy-mem { grid-template-columns: repeat(4, 1fr); max-width: min(680px, calc((100dvh - 250px) / 0.96)); }
+  #vyroom .vr-wrap { max-width: 760px; }
+}
