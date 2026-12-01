@@ -1074,3 +1074,6 @@ body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 .vy-cls { min-height: 64px; }
 .vy-opts.words .vy-opt { font-size: clamp(1.25rem, 6vw, 1.7rem); letter-spacing: 0; padding-left: .3rem; padding-right: .3rem; overflow-wrap: anywhere; }
 .vy-roman.word { font-size: 1.7rem; }
+
+.vy-pic.num { font-size: clamp(2.2rem, 12vw, 3.4rem); font-weight: 900; letter-spacing: .02em; }
+.vy-card .vy-card-pic { white-space: nowrap; }

@@ -84,7 +84,27 @@ async def main():
         print('class 4 picture:', ' '.join((await a.inner_text('#vyBody .vy-prompt')).split()), '| options', await a.locator('.vy-opt').all_inner_texts(), '| no blank shown', await a.locator('.vy-blank').count()==0)
         await a.click('#vyBack'); await a.wait_for_timeout(150)
         await a.click('.vy-act[data-act="memory"]'); await a.wait_for_selector('.vy-mem'); print('class 4 memory cards:', await a.locator('.vy-card').count())
-        await a.click('#vyBack'); await a.wait_for_timeout(150); await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(100)
+        await a.click('#vyBack'); await a.wait_for_timeout(150)
+        # Class 5 (numbers, Hindi only): rows of ten, a number asks for its word, hear a word, memory; Kannada has no Class 5
+        await a.click('.vy-cls[data-cls="4"]'); await a.wait_for_timeout(150)
+        print('class 5 rows:', await a.locator('.vy-set').all_inner_texts(), '| activities', [t.split('\n')[1] for t in await a.locator('.vy-act').all_inner_texts()], '| course', await card())
+        await a.click('.vy-set >> nth=1'); await a.click('.vy-act[data-act="picture"]'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        print('class 5 picture:', ' '.join((await a.inner_text('#vyBody .vy-prompt')).split()), '| options', await a.locator('.vy-opt').all_inner_texts())
+        await a.screenshot(path='vy_class5_number.png')
+        nums=[]
+        for _ in range(10):
+            info=await a.evaluate("async () => { const V = await import('./shared/vyanjan.js'); const P = window.KOVyanjan._p(); const q = P.items[P.i], A = V.letters('hi', 4)[q.a]; return { k: q.opts.indexOf(q.a), n: A.num, shown: document.querySelector('.vy-pic').textContent, word: A.ch }; }")
+            nums.append(info); await a.click(f'.vy-opt[data-k="{info["k"]}"]'); await a.click('#vyFoot .primary'); await a.wait_for_timeout(60)
+        print('class 5 round: numbers 1-10 each once', sorted(x['n'] for x in nums)==list(range(1,11)), '| shown as', nums[0]['shown'], '=', nums[0]['word'], '|', ' '.join((await a.inner_text('#vyBody')).split()))
+        await a.click('#vyFoot .ghost >> nth=0'); await a.wait_for_timeout(150)
+        await a.click('.vy-act[data-act="hear"]'); await a.wait_for_selector('#vyanjan:not(.hidden)')
+        print('class 5 hear:', ' '.join((await a.inner_text('#vyBody .vy-prompt')).split()), '| options', await a.locator('.vy-opt').all_inner_texts())
+        await a.click('#vyBack'); await a.wait_for_timeout(150)
+        await a.click('.vy-act[data-act="memory"]'); await a.wait_for_selector('.vy-mem'); print('class 5 memory cards:', await a.locator('.vy-card').count())
+        await a.click('#vyBack'); await a.wait_for_timeout(150)
+        await a.click('.vy-lang >> nth=1'); await a.wait_for_timeout(150)
+        print('kannada after class 5:', [' '.join(t.split()) for t in await a.locator('.vy-cls').all_inner_texts()], '| on', await a.text_content('.vy-cls.on small'))
+        await a.click('.vy-lang >> nth=0'); await a.click('.vy-cls[data-cls="0"]'); await a.wait_for_timeout(100)
         for w,h in [(320,568),(360,640),(412,915)]:
             await a.set_viewport_size({'width':w,'height':h}); await a.wait_for_timeout(120)
             print(f'fit {w}x{h}:', await a.evaluate("() => ({ sideways: document.documentElement.scrollWidth - innerWidth, go: Math.round(document.getElementById('vyCourseGo').getBoundingClientRect().height) })"))

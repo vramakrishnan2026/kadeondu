@@ -197,16 +197,16 @@ export const VOWELS = {
 // Class 3: joined letters (संयुक्ताक्षर / ಒತ್ತಕ್ಷರ): doubled ones, then mixed ones.
 // The split into classes is our reading of the usual order of teaching, not copied from a textbook: a teacher should check it.
 export const CLASS_NAMES = {
-  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द'],
-  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು'],
-  en: ['Letters', 'Vowel signs', 'Joined letters', 'Words'],
+  hi: ['वर्णमाला', 'मात्राएँ', 'संयुक्ताक्षर', 'शब्द', 'गिनती'],
+  kn: ['ವರ್ಣಮಾಲೆ', 'ಕಾಗುಣಿತ', 'ಒತ್ತಕ್ಷರ', 'ಪದಗಳು', 'ಸಂಖ್ಯೆಗಳು'],
+  en: ['Letters', 'Vowel signs', 'Joined letters', 'Words', 'Numbers'],
 };
-export const CLASSES = 4;
+export const CLASSES = 5;
 export const clsOf = c => (Number.isInteger(c) && c >= 0 && c < CLASSES ? c : 0);
 // what a picture question asks: the first letter of the word, or (Class 3, and any word that has its letter inside,
 // like ರಸ for ಸ or बाण for ण) the letter that fills the gap in the word
-// Class 4's items are whole words, so its picture question asks which word the picture is.
-export const askOf = (x, cls) => (cls === 3 ? 'word' : cls === 2 || (x.w && !x.w.startsWith(x.ch)) ? 'has' : 'start');
+// The items of Classes 4 and 5 are whole words, so their picture question asks which word the picture (or number) is.
+export const askOf = (x, cls) => (cls >= 3 ? 'word' : cls === 2 || (x.w && !x.w.startsWith(x.ch)) ? 'has' : 'start');
 
 // Class 2: vowel signs, and the consonants they are practised on
 const MATRAS = {
@@ -430,6 +430,18 @@ export function syllableOf(lang, x) {
   return { syl, wrong: [base, ...signs.filter(z => z !== s).map(z => base + z)] };
 }
 
+// Class 5: numbers, Hindi only so far: the number words 1-50 as the Class 6 third-language book spells them (lessons 7
+// and 24: छः, पन्द्रह, अट्ठाईस …), ten to a row. The "picture" of a number word is the number, in both kinds of digits.
+// A language with no entry here has no Class 5 (see classesOf).
+const NUMBERS = {
+  hi: ('एक दो तीन चार पाँच छः सात आठ नौ दस ग्यारह बारह तेरह चौदह पन्द्रह सोलह सत्रह अठारह उन्नीस बीस ' +
+    'इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस ' +
+    'इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास').split(' '),
+};
+const DIGITS = { hi: '०१२३४५६७८९' };
+// the classes a language has, as class numbers from 0
+export const classesOf = lang => Array.from({ length: CLASSES }, (_, c) => c).filter(c => rowsOf(lang, c).length > 0);
+
 // The rows of a class: [[row name, [items]]]
 const ROWS = {};
 export function rowsOf(lang, cls = 0) {
@@ -438,6 +450,16 @@ export function rowsOf(lang, cls = 0) {
   if (ROWS[key]) return ROWS[key];
   if (cls === 0) return (ROWS[key] = [...LANGS[lang].rows, ...VOWELS[lang]]);
   if (cls === 2) return (ROWS[key] = JOINED[lang]);
+  if (cls === 4) { // numbers: ten to a row; the item's letter (ch) is the number word, its picture the number
+    const words = NUMBERS[lang] || [], rows = [];
+    for (let k = 0; k < words.length; k += 10) {
+      rows.push([`${k + 1}–${k + 10}`, words.slice(k, k + 10).map((w, j) => {
+        const n = k + j + 1, r = translit(lang, w), own = String(n).replace(/\d/g, d => DIGITS[lang][d]);
+        return { ch: w, r, w, wr: r, e: `${n} · ${own}`, m: `number ${n}`, num: n };
+      })]);
+    }
+    return (ROWS[key] = rows);
+  }
   if (cls === 3) { // words: the row is named by its sign on क / ಕ; an item's letter (ch) is the whole word
     return (ROWS[key] = WORD_ROWS[lang].map(([sign, spec]) => [(lang === 'kn' ? 'ಕ' : 'क') + sign, spec.split(' ').map(t => {
       const [w, e, ...m] = t.split(':'), r = translit(lang, w);
@@ -479,7 +501,7 @@ export function pool(lang, cls, set) {
 export const STEPS = ['hear', 'picture', 'gap', 'trace', 'memory'];
 // the steps of a lesson: Fill the gap is for Class 1 only (Class 3's picture questions are gap questions already)
 // and Class 4 (in a word, the syllable with the row's vowel sign is left out). Class 4 has no Trace: its items are words.
-export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : clsOf(cls) === 3 ? STEPS.filter(a => a !== 'trace') : STEPS.filter(a => a !== 'gap'));
+export const stepsOf = cls => (clsOf(cls) === 0 ? STEPS : clsOf(cls) === 3 ? STEPS.filter(a => a !== 'trace') : clsOf(cls) === 4 ? ['hear', 'picture', 'memory'] : STEPS.filter(a => a !== 'gap'));
 export const starKey = (lang, cls, set, act) => (cls ? `${lang}:c${cls}:${set}:${act}` : `${lang}:${set}:${act}`);
 // row numbers in the order they are taught: in Class 1 the vowels come first, then the consonants
 export function lessonOrder(lang, cls = 0) {
@@ -591,7 +613,8 @@ export function makeQuestions(lang, cls, set, kind, n, rand = cryptoRand) {
         const fits = x => !known.has(w.replace(a.ch, x.ch)) && !x.ch.startsWith(a.ch) && !a.ch.startsWith(x.ch);
         same = same.filter(fits); rest = rest.filter(fits);
       }
-      return (sameBase.length ? [...sameBase, ...same, ...rest] : [...same.slice(0, 2), ...rest, ...same.slice(2)]).slice(0, OPTIONS - 1);
+      // words and numbers (Classes 4 and 5): the other choices come from the same row (the same vowel sign, the same ten)
+      return (sameBase.length || cls >= 3 ? [...sameBase, ...same, ...rest] : [...same.slice(0, 2), ...rest, ...same.slice(2)]).slice(0, OPTIONS - 1);
     };
     let a, word = '', wrong;
     if (qk === 'gap') {
@@ -775,6 +798,7 @@ function handleInner(s, pid, msg) {
     const st = s.settings;
     if (msg.lang && LANGS[msg.lang] && msg.lang !== st.lang) { st.lang = msg.lang; st.set = -1; }
     if (Number.isInteger(msg.cls) && msg.cls >= 0 && msg.cls < CLASSES && msg.cls !== (st.cls || 0)) { st.cls = msg.cls; st.set = -1; }
+    if (!rowsOf(st.lang, st.cls || 0).length) { st.cls = 0; st.set = -1; } // (Class 5 is Hindi only so far)
     if (Number.isInteger(msg.set) && msg.set >= -1 && msg.set < rowsOf(st.lang, st.cls || 0).length) st.set = msg.set;
     if (KINDS.includes(msg.kind)) st.kind = msg.kind;
     if (Q_COUNTS.includes(msg.count)) st.count = msg.count;
@@ -871,14 +895,14 @@ export function viewFor(s, pid, online) {
       const word = q.kind === 'gap' ? q.w : A.w || '';
       const ask = q.kind === 'gap' ? 'gap' : askOf(A, cls);
       const isPic = word === A.w;
-      const hint = cls === 3 ? A.r : romanOf(lang, word);
+      const hint = cls >= 3 ? A.r : romanOf(lang, word);
       return {
         n: s.q, total: s.qs.length, kind: q.kind, stage: s.stage,
         opts: q.texts || q.opts.map(i => L[i].ch),
         ...(q.kind === 'hear' ? { say: A.ch, roman: A.r }
           : { ask, ...(q.kind === 'picture' || isPic ? { e: A.e, m: A.m } : {}),
             ...(ask === 'has' || ask === 'gap' ? { blank: q.blank || blankWord(word, A.ch), say: word, hint } : {}) }),
-        ...(show ? { right: q.ans != null ? q.ans : q.opts.indexOf(q.a), word: cls === 3 ? '' : q.kind === 'hear' ? A.w || '' : word,
+        ...(show ? { right: q.ans != null ? q.ans : q.opts.indexOf(q.a), word: cls >= 3 ? '' : q.kind === 'hear' ? A.w || '' : word,
           wordRoman: (q.kind === 'gap' && !isPic ? romanOf(lang, word) : A.wr) || '', letter: A.ch, roman: A.r } : {}),
         mine: mine ? mine.o : null,
         ...(show && mine ? { ok: mine.ok, pts: mine.pts } : {}),
