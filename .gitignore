@@ -14,3 +14,4 @@ tests/server.log
 tests/mock/poker.js
 tests/mock/carrom.js
 tests/mock/ruthless.js
+tests/mock/vyanjan.js

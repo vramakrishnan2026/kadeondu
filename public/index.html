@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Kade Ondu">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Baloo+Tamma+2:wght@700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
 </head>
@@ -73,6 +73,7 @@
           <li class="tab-ruthless"><b>Ruthless:</b> if you can play you must, draw cards pile up, and 25 cards puts you out</li>
           <li class="tab-carrom"><b>Flick</b> the striker and pocket your coins before the other side</li>
           <li class="tab-poker"><b>Learn</b> Texas Hold'em at your own level, then practise with play chips</li>
+          <li class="tab-vyanjan"><b>Learn</b> the Hindi and Kannada consonants by sound, picture and tracing</li>
         </ol>
       </section>
 
@@ -121,6 +122,20 @@
           <h3 class="pk-play-h">Practise at a table</h3>
         </div>
 
+        <!-- Vyanjan: Hindi and Kannada consonants (shown on the Vyanjan tab only; see vyanjan.js) -->
+        <div id="vyHome" class="block tab-vyanjan">
+          <div class="rooms-head"><h3>Language</h3><span class="muted small-text">switch any time</span></div>
+          <div id="vyLangs" class="vy-langs" role="radiogroup" aria-label="Language"></div>
+          <h3>Letters</h3>
+          <div id="vySets" class="vy-sets" role="radiogroup" aria-label="Which letters"></div>
+          <h3>Practise</h3>
+          <div id="vyActs" class="tiles vy-acts"></div>
+          <p id="vyVoiceNote" class="muted small-text vy-voice-note hidden"></p>
+          <h3>Class room</h3>
+          <p class="muted small-text">Start a room and share the link: everyone answers the same questions together, and the quickest right answers score most.</p>
+          <button id="vyClassBtn" class="secondary big">🏫 Start a class room</button>
+        </div>
+
         <div class="block">
           <div class="rooms-head"><h3>Join a game</h3><span id="roomsCount" class="muted small-text"></span></div>
           <ul id="roomList" class="room-list"></ul>
@@ -134,7 +149,7 @@
           </details>
         </div>
 
-        <div class="block">
+        <div class="block start-block">
           <h3>Or start your own</h3>
           <div class="tiles">
             <button id="createBtn" class="tile primary-tile">
@@ -195,6 +210,22 @@
         <label class="field inline only-carrom">Rules
           <select id="crRulesInput"><option value="classic" selected>Classic: black against white</option><option value="points">Points: any coin scores</option></select>
         </label>
+        <!-- Vyanjan class room -->
+        <label class="field inline only-vyanjan">Language
+          <select id="vyLangInput"><option value="hi">हिन्दी Hindi</option><option value="kn">ಕನ್ನಡ Kannada</option></select>
+        </label>
+        <label class="field inline only-vyanjan">Letters
+          <select id="vySetInput"><option value="-1">All letters</option></select>
+        </label>
+        <label class="field inline only-vyanjan">Questions
+          <select id="vyKindInput"><option value="mix" selected>Sounds and pictures</option><option value="hear">Sounds only</option><option value="picture">Pictures only</option></select>
+        </label>
+        <label class="field inline only-vyanjan">How many
+          <select id="vyCountInput"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+        </label>
+        <label class="field inline only-vyanjan">Time per question
+          <select id="vyTimeInput"><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option></select>
+        </label>
         <!-- Poker table -->
         <label class="field inline only-poker">Starting chips
           <select id="pkChipsInput"><option>500</option><option selected>1000</option><option>2000</option></select>
@@ -208,16 +239,16 @@
         <label class="field inline only-ondu">Cards per hand
           <select id="handSizeInput"><option>5</option><option selected>7</option><option>10</option></select>
         </label>
-        <label class="field inline">Time per turn
+        <label class="field inline no-vyanjan">Time per turn
           <select id="turnTimeInput"><option value="0">Off</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option></select>
         </label>
         <label class="field inline only-ondu">End round after
           <select id="roundTimeInput"><option value="0">Off</option><option value="3" selected>3 min</option><option value="5">5 min</option><option value="7">7 min</option><option value="10">10 min</option></select>
         </label>
-        <label class="field inline">Computer players
+        <label class="field inline no-vyanjan">Computer players
           <select id="botLevelInput"><option value="easy">Easy</option><option value="normal" selected>Normal</option></select>
         </label>
-        <button id="addBotBtn" class="secondary">🤖 Add computer player</button>
+        <button id="addBotBtn" class="secondary no-vyanjan">🤖 Add computer player</button>
       </div>
       <p id="guestSettings" class="muted small-text"></p>
       <button id="startBtn" class="primary big hidden">Start game</button>
@@ -364,6 +395,41 @@
         <label id="crSlideWrap" class="cr-slide"><span>Striker</span><input id="crSlide" type="range" min="0" max="1000" value="500" aria-label="Slide the striker left or right"></label>
         <button id="crSound" class="cr-sound" type="button" aria-pressed="false">🔇</button>
         <button id="crAgain" class="primary hidden">Play again</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Vyanjan practice: one child on their own (Hear & pick, Picture match, Trace, Memory pairs). This screen may scroll. -->
+  <main id="vyanjan" class="screen hidden">
+    <div class="sc-card vy-card-wrap">
+      <div class="sc-head">
+        <button id="vyBack" class="ghost small" aria-label="Back to Vyanjan">‹ Back</button>
+        <div id="vyTitle" class="sc-title"></div>
+        <div id="vyStep" class="muted small-text"></div>
+      </div>
+      <div id="vyBar" class="sc-bar"><i></i></div>
+      <div id="vyBody" class="vy-body"></div>
+      <div id="vyFoot" class="sc-foot vy-foot"></div>
+    </div>
+  </main>
+
+  <!-- Vyanjan class room: the same question for everyone, then the right answer and the scores -->
+  <main id="vyroom" class="screen hidden">
+    <div class="vr-wrap">
+      <div class="vr-top"><span id="vrCount"></span><span id="vrAnswered" class="muted"></span></div>
+      <div id="vrTimer" class="vr-timer"><i></i></div>
+      <div id="vrPrompt" class="vy-prompt vr-prompt"></div>
+      <div id="vrOpts" class="vy-opts vr-opts"></div>
+      <div id="vrNote" class="vr-note" aria-live="polite"></div>
+      <ol id="vrBoard" class="vr-board"></ol>
+      <p id="vrWait" class="muted small-text hidden">Waiting for the host to start the next quiz…</p>
+    </div>
+    <div id="vrWatchers" class="watchers hidden"></div>
+    <div id="vyActions" class="actions vy-actions">
+      <div class="act-main">
+        <button id="vrStop" class="ghost hidden">End quiz</button>
+        <button id="vrNext" class="secondary hidden">Next ›</button>
+        <button id="vrAgain" class="primary hidden">Play again</button>
       </div>
     </div>
   </main>
@@ -665,6 +731,7 @@
   <script src="poker-learn.js"></script>
   <script src="poker.js"></script>
   <script src="carrom.js"></script>
+  <script src="vyanjan.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

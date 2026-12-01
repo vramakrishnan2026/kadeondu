@@ -1,0 +1,127 @@
+// Vyanjan: letters data, question maker, and the class-room rules (no browser needed)
+//   node vyanjansim.mjs
+import * as V from '../public/shared/vyanjan.js';
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+
+// ── letters and picture words ──
+for (const l of Object.keys(V.LANGS)) {
+  const all = V.letters(l);
+  const chars = new Set(all.map(x => x.ch));
+  ok(chars.size === all.length, `${l}: no letter twice`);
+  for (const x of all) {
+    ok(x.ch && x.r, `${l} ${x.ch}: has a sound`);
+    if (x.w) {
+      ok(x.e && x.m && x.wr, `${l} ${x.ch}: picture word complete`);
+      ok(x.w.startsWith(x.ch), `${l} ${x.ch}: ${x.w} starts with the letter`);
+      // the word must not start with a conjunct of that letter (e.g. क्ष…): the next character is not a virama
+      ok(!/^.[्್]/u.test(x.w), `${l} ${x.ch}: ${x.w} starts with the plain letter`);
+    }
+  }
+  const emoji = all.filter(x => x.e).map(x => x.e);
+  ok(new Set(emoji).size === emoji.length, `${l}: every picture is different`);
+}
+ok(V.letters('hi').length === 36 && V.letters('kn').length === 34, 'letter counts: Hindi 33 + 3, Kannada 34');
+
+// ── questions ──
+let qn = 0;
+for (const l of Object.keys(V.LANGS)) {
+  for (let set = -1; set < V.LANGS[l].rows.length; set++) {
+    for (const kind of V.KINDS) {
+      for (let seed = 1; seed <= 25; seed++) {
+        const qs = V.makeQuestions(l, set, kind, 20, V.seeded(seed * 97 + set));
+        ok(qs.length === 20, 'count');
+        let prev = -1;
+        for (const q of qs) {
+          qn++;
+          const A = V.letters(l)[q.a];
+          ok(q.opts.length === V.OPTIONS && new Set(q.opts).size === V.OPTIONS, 'four different options');
+          ok(q.opts.includes(q.a), 'answer among the options');
+          ok(set < 0 || A.row === set, `${l} set ${set}: answer from the chosen row`);
+          if (q.kind === 'picture') ok(!!A.w, 'picture questions only for letters with a word');
+          if (kind === 'hear') ok(q.kind === 'hear', 'sounds only');
+          if (kind === 'picture' && V.pool(l, set).some(x => x.w)) ok(q.kind === 'picture', 'pictures only');
+          if (V.pool(l, set).length > 1) ok(q.a !== prev, 'never the same letter twice in a row');
+          prev = q.a;
+        }
+      }
+    }
+  }
+}
+// a row with no picture words still works for "pictures only" (falls back to sounds)
+const conj = V.makeQuestions('hi', 7, 'picture', 5, V.seeded(3));
+ok(conj.every(q => q.kind === 'hear'), 'क्ष त्र ज्ञ: pictures only falls back to sounds');
+ok(V.starsFor(10, 10) === 3 && V.starsFor(7, 10) === 2 && V.starsFor(4, 10) === 1 && V.starsFor(3, 10) === 0, 'stars');
+
+// ── class room ──
+const online = s => new Set([...s.players, ...s.spectators].map(p => p.id));
+for (let g = 0; g < 300; g++) {
+  const s = V.newRoom();
+  const n = 1 + (g % 12);
+  const ps = Array.from({ length: n }, (_, i) => V.addPlayer(s, 'Kid' + i));
+  const host = ps[0];
+  ok(s.hostId === host.id, 'first in is host');
+  ok(V.handle(s, ps[1]?.id || 'x', { t: 'settings', count: 5 }).error || n === 1, 'only host changes settings');
+  V.handle(s, host.id, { t: 'settings', lang: g % 2 ? 'kn' : 'hi', count: V.Q_COUNTS[g % 4], kind: V.KINDS[g % 3], qTime: 10, set: (g % 9) - 1 });
+  ok(V.handle(s, host.id, { t: 'addbot' }).error, 'no computer players');
+  ok(!V.handle(s, host.id, { t: 'start' }).error, 'start');
+  ok(s.phase === 'playing' && s.stage === 'ask', 'playing');
+  const late = V.addPlayer(s, 'Late');
+  ok(s.spectators.some(p => p.id === late.id), 'late joiner waits');
+  ok(V.handle(s, late.id, { t: 'answer', q: 0, o: 0 }).error, 'late joiner cannot answer');
+  let t = Date.now();
+  let guard = 0;
+  while (s.phase === 'playing' && guard++ < 500) {
+    if (s.stage === 'ask') {
+      const v = V.viewFor(s, host.id, online(s));
+      ok(v.question && v.question.right === undefined, 'answer hidden while asking');
+      ok(v.question.opts.length === 4, 'four letters shown');
+      for (const p of s.players) {
+        if (Math.random() < 0.15) continue; // some kids do not answer
+        const r = V.handle(s, p.id, { t: 'answer', q: s.q, o: Math.floor(Math.random() * 4) });
+        if (s.stage !== 'ask') break;
+        ok(!r.error, 'answer accepted: ' + r.error);
+        ok(V.handle(s, p.id, { t: 'answer', q: s.q, o: 0 }).error, 'one answer each');
+      }
+      if (s.stage === 'ask') { t = s.deadline; ok(V.timeoutMove(s, t), 'time up closes the question'); }
+      ok(s.stage === 'show', 'answer shown');
+      const v2 = V.viewFor(s, host.id, online(s));
+      ok(Number.isInteger(v2.question.right), 'answer revealed');
+    } else {
+      t = s.deadline;
+      ok(V.timeoutMove(s, t), 'moves on');
+    }
+  }
+  ok(s.phase === 'ended', 'quiz ends');
+  ok(s.lastRound.ranking.length === n, 'everyone who played is ranked');
+  ok(s.players.length === n + 1 && !s.spectators.length, 'late joiner seated for the next quiz');
+  const total = s.players.reduce((a, p) => a + p.right, 0);
+  ok(total <= s.qs.length * n, 'right answers counted sensibly');
+  for (let i = 1; i < s.lastRound.ranking.length; i++) ok(s.lastRound.ranking[i - 1].score >= s.lastRound.ranking[i].score, 'ranking sorted');
+  // play again resets scores
+  ok(!V.handle(s, host.id, { t: 'start' }).error, 'again');
+  ok(s.players.every(p => p.score === 0), 'scores reset');
+  // host leaves mid-quiz: someone else is host, the quiz goes on
+  if (n > 1) {
+    V.handle(s, host.id, { t: 'leave' });
+    ok(s.hostId && s.hostId !== host.id, 'new host');
+    ok(s.phase === 'playing', 'quiz goes on');
+    // everyone left but one answers: the question closes at once
+    const others = s.players;
+    for (const p of others) V.handle(s, p.id, { t: 'answer', q: s.q, o: 1 });
+    ok(s.stage === 'show', 'all answered: shown at once');
+  }
+  // host skips and ends
+  const h = s.hostId;
+  V.handle(s, h, { t: 'next' }); V.handle(s, h, { t: 'stop' });
+  ok(s.phase === 'ended', 'host can end the quiz');
+}
+// points: quick right answers score more
+ok(V.pointsFor(15000, 15000) === 150 && V.pointsFor(0, 15000) === 100, 'points');
+// summary for the room list
+const s0 = V.newRoom(); V.addPlayer(s0, 'Teacher');
+ok(V.summary(s0, 'ABCD', 1).game === 'vyanjan', 'summary says vyanjan');
+
+console.log(`${qn} questions checked, 300 class-room quizzes`);
+console.log(fails ? `${fails} FAILED` : 'all passed');
+process.exit(fails ? 1 : 0);

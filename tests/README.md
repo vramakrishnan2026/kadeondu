@@ -21,6 +21,7 @@ node ruthlesssim.mjs # Ondu Ruthless: each rule as a set piece, 160 computer-onl
 node carromsim.mjs  # Carrom: physics, every rule as a set piece, 96 computer-only games
 node pokersim.mjs   # Poker: hand reading, coach, side pots, 6,000 random hands with chip conservation
 node ludosim.mjs    # Ludo: 576 computer-only games over every mix of house rules, plus set pieces for each rule
+node vyanjansim.mjs  # Vyanjan: letters and picture words, 25,500 questions, 300 class-room quizzes
 node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, ties, scoring, late moves, off by default
 ```
 
@@ -38,6 +39,7 @@ node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, tie
 | `ui_poker_guard.py` | Poker: the coach stops a mistaken move; take it back or play it anyway; each setting |
 | `ui_poker_ask.py` | Poker: hands wait vs computer; questions to the AI coach about the session; review stays open |
 | `ui_poker.py` | Poker School: home tab and levels, a lesson and quiz, every drill, vs computer with coach and review, a friends' table, fit at five screen sizes |
+| `ui_vyanjan.py` | Vyanjan: tab and home, Hear & pick (no-voice fallback), Picture match in Kannada, Trace and its checker, Memory pairs, stars kept, Back button, a class room with three phones, fit at five sizes |
 | `ui_rejoin.py` | coming back to a room (lost saved seat, shared link, reopen) keeps one seat, in all five games |
 | `ui_back.py` | the phone's Back button: pop-ups, chat, lessons, asking before leaving a room, leaving the app only from home |
 | `ui_ludo_voice.py` | voice notes and reactions on the Ludo screen; the buttons row returns to the card game afterwards |

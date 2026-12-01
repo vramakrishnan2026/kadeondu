@@ -938,3 +938,108 @@ body.lefty .cr-actions.with-chat .act-main { padding-right: 0; padding-left: 44p
 /* Carrom: the board-sounds switch, beside the striker slider */
 .cr-actions .act-main > button.cr-sound { flex: 0 0 52px; width: 52px; min-height: 52px; padding: 0; border-radius: 14px; background: #1d1b26; border: 2px solid #3b3748; font-size: 1.25rem; }
 .cr-actions .act-main > button.cr-sound.on { border-color: #ffd66b; background: rgba(255,214,107,.14); }
+
+/* ───────────────────────────────────────────────────────────
+   Vyanjan: Hindi and Kannada consonants (vyanjan.js)
+   ─────────────────────────────────────────────────────────── */
+body[data-tab="vyanjan"] .tab-ondu, body:not([data-tab="vyanjan"]) .tab-vyanjan, body[data-tab="vyanjan"] .start-block { display: none; }
+body[data-tab="vyanjan"] #vyHome + .block .rooms-head h3::after { content: " (class rooms)"; font-weight: 500; color: var(--muted); font-size: .8rem; }
+.vy-hi { font-family: "Baloo 2", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif; }
+.vy-kn { font-family: "Baloo Tamma 2", "Noto Sans Kannada", "Nirmala UI", "Kannada Sangam MN", system-ui, sans-serif; }
+#vyHome h3 { margin: .7rem 0 .45rem; }
+#vyHome .rooms-head h3 { margin: 0; }
+.vy-langs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .45rem; }
+.vy-lang { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: .3rem; }
+.vy-lang b { font-size: 1.45rem; line-height: 1.25; }
+.vy-lang span { font-size: .75rem; color: var(--muted); font-family: system-ui, sans-serif; }
+.vy-lang.on, .vy-set.on { border-color: var(--accent); background: rgba(255,106,43,.16); box-shadow: 0 2px 12px rgba(255,106,43,.25); }
+.vy-sets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.vy-set { min-height: 48px; padding: .2rem .8rem; border-radius: 99px; background: var(--panel); border: 2px solid var(--line); font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; }
+.vy-set:first-child { font-size: .9rem; letter-spacing: 0; }
+.vy-act { position: relative; min-height: 112px; }
+.vy-act .t-sub { font-size: .76rem; }
+.vy-stars { margin-top: auto; padding-top: .2rem; color: rgba(255,255,255,.25); letter-spacing: .12em; font-size: 1rem; }
+.vy-stars.got { color: #ffd66b; }
+.vy-voice-note { margin: .55rem 0 0; background: rgba(242,183,5,.1); border: 1px solid rgba(242,183,5,.35); border-radius: 12px; padding: .5rem .65rem; line-height: 1.4; }
+#vyClassBtn { width: 100%; }
+
+/* practice screen */
+#vyanjan { justify-content: flex-start; }
+.vy-body { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; align-items: center; min-height: 14rem; }
+.vy-prompt { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; width: 100%; }
+.vy-ask { margin: 0; font-size: 1.02rem; color: #e4e2ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.vy-pic { font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1.1; }
+.vy-roman { font-size: 2.6rem; font-weight: 900; color: #ffd66b; font-family: system-ui, sans-serif; letter-spacing: .03em; }
+.vy-say { display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; border-radius: 99px; background: rgba(255,255,255,.1); border: 2px solid var(--line); font-weight: 700; font-family: system-ui, sans-serif; }
+.vy-say.big { min-height: 76px; padding: .4rem 1.6rem; font-size: 1.2rem; background: rgba(31,122,224,.22); border-color: rgba(31,122,224,.7); }
+.vy-say-ico { font-size: 1.3em; }
+.vy-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; width: 100%; max-width: 420px; }
+.vy-opt { min-height: 96px; font-size: clamp(2.6rem, 13vw, 3.6rem); font-weight: 800; line-height: 1; background: #24212e; border: 3px solid #3b3748; border-radius: 20px; padding: .2rem; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.vy-opt:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.vy-opt:disabled { opacity: 1; cursor: default; }
+.vy-opt.wrong { border-color: var(--red); background: rgba(229,72,77,.2); opacity: .7; }
+.vy-opt.right { border-color: #3ccf6e; background: rgba(60,207,110,.25); animation: vy-pop .35s ease-out; }
+.vy-opt.chosen { border-color: var(--accent); background: rgba(255,106,43,.22); }
+.vy-opt.chosen.wrong { border-color: var(--red); background: rgba(229,72,77,.2); }
+.vy-opt.chosen.right { border-color: #3ccf6e; background: rgba(60,207,110,.25); }
+@keyframes vy-pop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.vy-feedback { min-height: 2.6em; width: 100%; border-radius: 12px; padding: .5rem .7rem; font-size: 1rem; line-height: 1.45; text-align: center; }
+.vy-feedback:empty { visibility: hidden; }
+.vy-feedback.good { background: rgba(60,207,110,.14); }
+.vy-feedback.bad { background: rgba(229,72,77,.14); }
+.vy-feedback b { font-family: system-ui, sans-serif; }
+.vy-foot { justify-content: flex-end; }
+.vy-foot .big { flex: 1; }
+.vy-endstars { font-size: 3.4rem; color: #ffd66b; letter-spacing: .1em; margin-top: .5rem; }
+.vy-endline { margin: 0; font-size: 1.15rem; font-weight: 700; font-family: system-ui, sans-serif; }
+.vy-endsub { margin: 0; color: var(--muted); font-family: system-ui, sans-serif; }
+
+/* trace */
+.vy-trace-head { display: flex; align-items: center; gap: .7rem; }
+.vy-trace-ch { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.vy-trace-r { font-size: 1.2rem; color: #ffd66b; font-weight: 800; font-family: system-ui, sans-serif; }
+.vy-pad { width: min(100%, 52dvh, 380px); aspect-ratio: 1; border-radius: 20px; background: #1d1b26; border: 2px solid #3b3748; overflow: hidden; }
+.vy-pad canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* memory pairs */
+.vy-mem { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; width: 100%; max-width: 420px; }
+.vy-card { aspect-ratio: 4 / 5; min-height: 0; padding: .2rem; border-radius: 14px; background: linear-gradient(160deg, #2a2733, #15131b); border: 2px solid #3b3748; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; }
+.vy-card-back { font-size: 1.6rem; color: var(--accent); font-weight: 900; font-family: system-ui, sans-serif; }
+.vy-card.up { background: #f6f1e7; color: #1b1922; border-color: #f6f1e7; animation: vy-flip .25s ease-out; }
+.vy-card.found { background: rgba(60,207,110,.25); color: var(--text); border-color: #3ccf6e; }
+.vy-card-ch { font-size: clamp(2.2rem, 12vw, 3.2rem); font-weight: 800; line-height: 1; }
+.vy-card-pic { font-size: clamp(1.9rem, 10vw, 2.6rem); line-height: 1.1; }
+.vy-card-w { font-size: .9rem; font-weight: 700; line-height: 1.2; }
+@keyframes vy-flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+.vy-mem-moves { margin: 0; flex: 1; align-self: center; }
+@media (prefers-reduced-motion: reduce) { .vy-opt.right, .vy-card.up { animation: none; } }
+
+/* class room */
+#vyroom { padding: .5rem; gap: .35rem; justify-content: flex-start; }
+body.in-game #vyroom { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: .35rem .6rem calc(.3rem + env(safe-area-inset-bottom)); }
+.vr-wrap { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.vr-top { width: 100%; display: flex; justify-content: space-between; font-size: .88rem; font-weight: 700; font-family: system-ui, sans-serif; }
+.vr-timer { width: 100%; height: 8px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; visibility: hidden; flex: none; }
+.vr-timer.on { visibility: visible; }
+.vr-timer i { display: block; height: 100%; width: 100%; background: #3ccf6e; border-radius: 8px; transition: width .25s linear; }
+.vr-timer.hurry i { background: var(--red); }
+.vr-timer.showing i { background: rgba(255,255,255,.35); }
+.vr-prompt { flex: none; }
+.vr-prompt .vy-pic { font-size: clamp(3rem, 14dvh, 5.5rem); }
+.vr-opts .vy-opt { min-height: clamp(64px, 13dvh, 104px); }
+.vr-note { min-height: 1.5em; font-size: .95rem; text-align: center; font-weight: 600; }
+.vr-note.good { color: #6fe39a; } .vr-note.bad { color: #ff9a9d; }
+.vr-board { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: .25rem; min-height: 0; overflow: auto; font-family: system-ui, sans-serif; }
+.vr-board li { display: flex; align-items: center; gap: .5rem; background: var(--panel); border-radius: 10px; padding: .3rem .6rem; font-size: .9rem; }
+.vr-board li.me { background: rgba(255,106,43,.16); }
+.vr-rank { width: 1.4em; color: var(--muted); font-weight: 700; }
+.vr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vr-mark { font-size: .85rem; }
+.vr-score { min-width: 3ch; text-align: right; }
+.vy-actions .act-main { justify-content: flex-end; }
+.vy-actions .act-main:not(:has(button:not(.hidden))) { display: none; }
+.vy-actions.with-chat .act-main { padding-right: 44px; }
+body.lefty .vy-actions.with-chat .act-main { padding-right: 0; padding-left: 44px; }
+/* six or more game tabs: two rows of three, so every name fits on a phone (Vyanjan made six) */
+.game-tabs:has(.game-tab:nth-child(6)) { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+.game-tabs:has(.game-tab:nth-child(6)) .game-tab { border-radius: 18px; }

@@ -69,3 +69,7 @@
 - **Carrom looks:** coins, striker and pockets drawn with depth (lit rim, shaded top, turned grooves, soft shadow; light from the top left). The frame's corners carry a brass inlay line and the Kade Ondu four-colour star. Cache v21.
 - **Carrom board about 20% smoother** at the owner's request: `FRICTION` 52 to 42 in `shared/carrom.js`, so coins and the striker slide about a quarter further at the same pull. Cache v22.
 - **Carrom board 10% smoother again**, which the owner said settles it: `FRICTION` 42 to 37 (about 30% below the first value of 52). Cache v23.
+
+## 2026-12-01
+- **Vyanjan** tab: Hindi and Kannada consonants for children. Practice on the phone (Hear & pick, Picture match, Trace, Memory pairs) with stars per row, the phone's own voice with a written fallback when there is no Kannada/Hindi voice, and a **class room** where everyone answers the same questions (game id `vyanjan`). See `docs/VYANJAN.md`.
+- Six game tabs now sit in two rows of three on the home screen so every name fits.
