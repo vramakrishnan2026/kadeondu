@@ -53,7 +53,7 @@ for (const l of Object.keys(V.LANGS)) for (const c of V.classesOf(l)) {
 {
   const F = c => V.letters('fr', c);
   ok(V.classesOf('fr').join() === '0,1,2,3,4,5' && F(0).map(x => x.ch).join('') === 'abcdefghijklmnopqrstuvwxyz' && F(0).every(x => x.w && x.w.includes(x.ch)), 'French Class 1: a to z, each with a picture word');
-  ok(F(1).length === 13 && F(1).every(x => x.say && x.r) && F(2).length === 14 && V.rowsOf('fr', 3).length === 8 && V.rowsOf('fr', 3)[0][0] === 'Animaux', 'French: accents (their names are read out), letter groups, words by topic');
+  ok(F(1).length === 13 && F(1).every(x => x.say && x.r) && F(2).length === 14 && V.rowsOf('fr', 3).slice(0, 9).map(r => r[0]).join() === 'Vive la France,Salutations,Mon cartable,Famille,Fruits,Légumes,Couleurs,La semaine,Les mois' && V.letters('fr', 3).some(x => x.ch === 'au revoir') && V.rowsOf('fr', 5).map(r => r[0]).slice(0, 4).join() === "je tu il elle,je m'appelle,être,petit petite", 'French: accents (their names are read out), letter groups, words and sentences in the order of the book\'s lessons');
   const N = F(4);
   ok(N.length === 50 && N.every((x, i) => x.num === i + 1 && x.e === String(i + 1)) && new Set(N.map(x => x.ch)).size === 50 && N[15].ch === 'seize' && N[20].ch === 'vingt-et-un' && N[29].ch === 'trente' && N[48].ch === 'quarante-neuf' && N[49].ch === 'cinquante', 'French numbers 1 to 50');
   ok(V.translit('fr', 'chat') === '' && V.classEn('fr', 1) === 'Accents' && V.classEn('fr', 2) === 'Letter groups' && V.classEn('hi', 1) === 'Vowel signs', 'French: no transliteration; its own class names');

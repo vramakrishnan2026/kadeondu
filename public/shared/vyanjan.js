@@ -163,8 +163,9 @@ export const LANGS = {
       ], 'ಅಂದ ಅಂಗ ಅಂಶ ಅಂಕ ಅಂಜನ ಅಂಗಳ'],
     ],
   },
-  // French: standard beginner content, NOT from a textbook (the owner asked to start without the student's book on
-  // 2 Dec 2026; line it up with the book when we have it). `latin: true` marks a language written in English letters:
+  // French: for a Grade 2 student whose book is "Nouvel Apprenons le français 0" (Mahitha Ranjit, New Saraswati
+  // House). We have its contents page only: the topics and their order follow it, the words and sentences are ours
+  // (see docs/syllabus/french-apprenons-0.md). `latin: true` marks a language written in English letters:
   // no transliteration, and its Classes 2 and 3 are accents and letter groups (ACCENTS and JOINED below).
   // r of a letter is its French name, in English spelling, for phones with no French voice.
   fr: {
@@ -480,13 +481,22 @@ const WORD_ROWS = {
     ['ೃ', 'ಗೃಹ:🏠:house ಕೃಷಿ:🌾:farming ಮೃಗ:🦌:deer ಮೃಗಾಲಯ:🦁:zoo ಹೃದಯ:🫀:heart ಕೃತಕ ಆಕೃತಿ ಜಾಗೃತಿ'],
     ['ಂ', 'ಚೆಂಡು:⚽:ball ಗೊಂಬೆ:🧸:doll ಅಂಗಳ:🏡:courtyard ಚಂದಿರ:🌙:moon ಚದುರಂಗ:♟️:chess ಜಿಂಕೆ ಕಂದ'],
   ],
-  // French: rows by topic, not by vowel sign. Not from a textbook.
+  // French: rows by topic, not by vowel sign. The topics and their order follow the contents page of the student's
+  // book, "Nouvel Apprenons le français 0" (see docs/syllabus/french-apprenons-0.md): the lesson is in brackets.
+  // We have only its contents page, so THE WORDS ARE OURS (standard words for each topic), not the book's lists.
+  // The last five rows are extra topics that the book does not have. In a word, _ stands for a space.
   fr: [
+    ['Vive la France', 'tour_Eiffel:🗼:Eiffel_Tower drapeau:🇫🇷:flag croissant:🥐:croissant baguette:🥖:baguette coq:🐓:rooster musée:🖼️:museum'], // (0)
+    ['Salutations', 'bonjour:🌞:hello,_good_morning salut:🙋:hi au_revoir:👋:goodbye bonsoir:🌆:good_evening bonne_nuit:😴:good_night merci:🙏:thank_you pardon:😅:sorry oui:✅:yes non:❌:no'], // (1)
+    ['Mon cartable', 'cartable:🎒:schoolbag livre:📖:book cahier:📓:notebook stylo:🖊️:pen crayon:✏️:pencil règle:📏:ruler ciseaux:✂️:scissors trousse:👝:pencil_case colle:🧴:glue chaise:🪑:chair école:🏫:school'], // (5)
+    ['Famille', 'père:👨:father mère:👩:mother frère:👦:brother sœur:👧:sister bébé:👶:baby grand-père:👴:grandfather grand-mère:👵:grandmother oncle:🧔:uncle tante:👩‍🦰:aunt parents:👪:parents'], // (6)
+    ['Fruits', 'pomme:🍎:apple banane:🍌:banana orange:🍊:orange raisin:🍇:grapes fraise:🍓:strawberry mangue:🥭:mango citron:🍋:lemon poire:🍐:pear cerise:🍒:cherry ananas:🍍:pineapple'], // (7)
+    ['Légumes', 'carotte:🥕:carrot tomate:🍅:tomato pomme_de_terre:🥔:potato oignon:🧅:onion maïs:🌽:corn aubergine:🍆:brinjal concombre:🥒:cucumber chou:🥬:cabbage'], // (7)
+    ['Couleurs', 'rouge:🔴:red bleu:🔵:blue vert:🟢:green jaune:🟡:yellow noir:⚫:black blanc:⚪:white marron:🟤:brown violet:🟣:purple rose:🎀:pink'], // (8)
+    ['La semaine', 'lundi:1️⃣:Monday mardi:2️⃣:Tuesday mercredi:3️⃣:Wednesday jeudi:4️⃣:Thursday vendredi:5️⃣:Friday samedi:6️⃣:Saturday dimanche:7️⃣:Sunday'], // (9)
+    ['Les mois', 'janvier:⛄:January février:💌:February mars:🌱:March avril:☔:April mai:🌷:May juin:🏖️:June juillet:🎆:July août:🏝️:August septembre:🍂:September octobre:🎃:October novembre:🌫️:November décembre:🎄:December'], // (10)
     ['Animaux', 'chat:🐱:cat chien:🐶:dog oiseau:🐦:bird poisson:🐟:fish cheval:🐴:horse vache:🐄:cow lapin:🐇:rabbit souris:🐭:mouse lion:🦁:lion singe:🐒:monkey'],
-    ['Nourriture', 'pain:🍞:bread pomme:🍎:apple lait:🥛:milk fromage:🧀:cheese eau:💧:water œuf:🥚:egg banane:🍌:banana gâteau:🎂:cake riz:🍚:rice carotte:🥕:carrot'],
-    ['Famille', 'mère:👩:mother père:👨:father frère:👦:brother sœur:👧:sister bébé:👶:baby grand-mère:👵:grandmother grand-père:👴:grandfather ami:🤝:friend'],
-    ['École', 'livre:📖:book stylo:🖊️:pen crayon:✏️:pencil cahier:📓:notebook sac:🎒:bag chaise:🪑:chair école:🏫:school règle:📏:ruler horloge:🕰️:clock'],
-    ['Couleurs', 'rouge:🔴:red bleu:🔵:blue vert:🟢:green jaune:🟡:yellow noir:⚫:black blanc:⚪:white orange:🟠:orange marron:🟤:brown violet:🟣:purple'],
+    ['Nourriture', 'pain:🍞:bread lait:🥛:milk fromage:🧀:cheese eau:💧:water œuf:🥚:egg gâteau:🎂:cake riz:🍚:rice'],
     ['Corps', 'main:✋:hand pied:🦶:foot œil:👁️:eye nez:👃:nose bouche:👄:mouth oreille:👂:ear dent:🦷:tooth jambe:🦵:leg cœur:❤️:heart'],
     ['Maison', 'maison:🏠:house porte:🚪:door lit:🛏️:bed voiture:🚗:car vélo:🚲:bicycle train:🚆:train avion:✈️:aeroplane bateau:⛵:boat clé:🔑:key'],
     ['Nature', 'soleil:☀️:sun lune:🌙:moon étoile:⭐:star pluie:🌧️:rain arbre:🌳:tree fleur:🌸:flower mer:🌊:sea neige:❄️:snow feu:🔥:fire'],
@@ -543,7 +553,7 @@ export function syllableOf(lang, x) {
     if (!m) return null;
     const syl = m[0].toLowerCase() === m[0] ? m[0] : null;
     if (!syl) return null;
-    return { syl, wrong: [...'aeiouéè'].filter(v => v !== syl) };
+    return { syl, wrong: [...(syl === 'e' ? 'aiou' : 'aeiouéè')].filter(v => v !== syl) }; // (not é or è for a plain e: too close)
   }
   const signs = Object.keys(SIGNS[lang]), hi = lang === 'hi', s = x.sign, w = x.ch;
   const C = hi ? '[क-ह]़?' : '[ಕ-ಹ]', H = hi ? '्' : '್';
@@ -615,25 +625,33 @@ const SENTENCES = {
     ['जायेगा जायेंगे जायेगी जायेंगी', ['मनोज दुकान __।|जायेगा|जायेंगे,जायेगी,जायेंगी|Manoj will go to the shop.', 'चाचाजी शहर __।|जायेंगे|जायेगा,जायेगी,जायेंगी|Uncle will go to the city.', 'सरिता स्कूल __।|जायेगी|जायेगा,जायेंगे,जायेंगी|Sarita will go to school.',
       'महिलाएँ मेला देखने __।|जायेंगी|जायेगा,जायेंगे,जायेगी|The women will go to see the fair.', 'लड़के खिलौने __।|लायेंगे|लायेगा,लायेगी,लायेंगी|The boys will bring toys.', 'भाई किताब __।|लायेगा|लायेंगे,लायेगी,लायेंगी|Brother will bring a book.']],
   ],
-  // French: standard beginner grammar, our own sentences, not from a textbook.
+  // French: the grammar points and their order follow the contents page of "Nouvel Apprenons le français 0"
+  // (lessons 3 to 9: subject pronouns and introductions, être and adjectives, un/une/des and avoir, le/la/les,
+  // -er verbs, aller). The sentences are our own; 'ne … pas' and 'mon ma mes' are not on its contents page.
   fr: [
+    ['je tu il elle', ['__ suis indien.|Je|Tu,Il,Nous|I am Indian.', '__ es français ?|Tu|Je,Il,Vous|Are you French?', '__ est petit.|Il|Je,Tu,Nous|He is small.',
+      '__ est petite.|Elle|Je,Tu,Vous|She is small.', '__ sommes amis.|Nous|Je,Vous,Ils|We are friends.', '__ êtes professeur ?|Vous|Nous,Tu,Elles|Are you a teacher?', '__ sont grandes.|Elles|Je,Tu,Nous|They are tall.']],
+    ['je m\'appelle', ['Je __ Julien.|m\'appelle|t\'appelles,s\'appelle,appelles|My name is Julien.', 'Comment tu __ ?|t\'appelles|m\'appelle,s\'appelle,appelle|What is your name?', 'Il __ Thomas.|s\'appelle|m\'appelle,t\'appelles,appelles|His name is Thomas.',
+      'Elle __ Marie.|s\'appelle|m\'appelle,t\'appelles,appelles|Her name is Marie.', 'J\'ai sept __.|ans|an,âge,jour|I am seven years old.', 'J\'habite __ Bangalore.|à|de,le,un|I live in Bangalore.']],
+    ['être', ['Je __ content.|suis|es,est,sont|I am happy.', 'Tu __ mon ami.|es|suis,est,sommes|You are my friend.', 'Il __ grand.|est|suis,es,sont|He is tall.',
+      'Nous __ à l\'école.|sommes|êtes,sont,est|We are at school.', 'Vous __ en retard.|êtes|sommes,sont,es|You are late.', 'Elles __ petites.|sont|est,sommes,êtes|They are small.']],
+    ['petit petite', ['Le chat est __.|petit|petite,petits,petites|The cat is small.', 'La fille est __.|grande|grand,grands,grandes|The girl is tall.', 'Les garçons sont __.|contents|content,contente,contentes|The boys are happy.',
+      'Les fleurs sont __.|belles|beau,belle,beaux|The flowers are beautiful.', 'La pomme est __.|verte|vert,verts,vertes|The apple is green.', 'Le livre est __.|noir|noire,noirs,noires|The book is black.']],
+    ['un une des', ['C\'est __ chien.|un|une,des,la|It is a dog.', 'C\'est __ voiture.|une|un,des,le|It is a car.', 'Ce sont __ livres.|des|un,une,le|These are books.',
+      'J\'ai __ frère.|un|une,des,la|I have a brother.', 'J\'ai __ sœur.|une|un,des,le|I have a sister.', 'Il mange __ pomme.|une|un,des,le|He is eating an apple.', 'Elle a __ stylos.|des|un,une,le|She has pens.']],
+    ['avoir', ['J\'__ un chat.|ai|as,a,ont|I have a cat.', 'Tu __ un vélo.|as|ai,a,avez|You have a bicycle.', 'Elle __ dix ans.|a|ai,as,ont|She is ten years old.',
+      'Nous __ une maison.|avons|avez,ont,a|We have a house.', 'Vous __ des livres.|avez|avons,ont,as|You have books.', 'Ils __ faim.|ont|a,avons,avez|They are hungry.']],
     ['le la les l\'', ['__ chat est noir.|Le|La,Les,L\'|The cat is black.', '__ maison est grande.|La|Le,Les,L\'|The house is big.', '__ enfants jouent.|Les|Le,La,L\'|The children are playing.',
       '__école est fermée.|L\'|Le,La,Les|The school is closed.', '__ livre est sur la table.|Le|La,Les,L\'|The book is on the table.', '__ pommes sont rouges.|Les|Le,La,L\'|The apples are red.',
       '__ fille chante.|La|Le,Les,L\'|The girl is singing.']],
-    ['un une des', ['C\'est __ chien.|un|une,des,la|It is a dog.', 'C\'est __ voiture.|une|un,des,le|It is a car.', 'Ce sont __ livres.|des|un,une,le|These are books.',
-      'J\'ai __ frère.|un|une,des,la|I have a brother.', 'J\'ai __ sœur.|une|un,des,le|I have a sister.', 'Il mange __ pomme.|une|un,des,le|He is eating an apple.', 'Elle a __ stylos.|des|un,une,le|She has pens.']],
-    ['être', ['Je __ content.|suis|es,est,sont|I am happy.', 'Tu __ mon ami.|es|suis,est,sommes|You are my friend.', 'Il __ grand.|est|suis,es,sont|He is tall.',
-      'Nous __ à l\'école.|sommes|êtes,sont,est|We are at school.', 'Vous __ en retard.|êtes|sommes,sont,es|You are late.', 'Elles __ petites.|sont|est,sommes,êtes|They are small.']],
-    ['avoir', ['J\'__ un chat.|ai|as,a,ont|I have a cat.', 'Tu __ un vélo.|as|ai,a,avez|You have a bicycle.', 'Elle __ dix ans.|a|ai,as,ont|She is ten years old.',
-      'Nous __ une maison.|avons|avez,ont,a|We have a house.', 'Vous __ des livres.|avez|avons,ont,as|You have books.', 'Ils __ faim.|ont|a,avons,avez|They are hungry.']],
     ['-er', ['Je __ français.|parle|parles,parlons,parlez|I speak French.', 'Tu __ au football.|joues|joue,jouons,jouez|You play football.', 'Il __ le chocolat.|aime|aimes,aimons,aiment|He likes chocolate.',
       'Nous __ une pomme.|mangeons|mangez,mangent,mange|We are eating an apple.', 'Vous __ bien.|chantez|chantons,chantent,chante|You sing well.', 'Elles __ dans le parc.|jouent|joue,jouons,jouez|They play in the park.']],
-    ['mon ma mes', ['C\'est __ père.|mon|ma,mes,une|This is my father.', 'C\'est __ mère.|ma|mon,mes,un|This is my mother.', 'Ce sont __ amis.|mes|mon,ma,un|These are my friends.',
-      'Où est __ sac ?|mon|ma,mes,une|Where is my bag?', 'Voici __ sœur.|ma|mon,mes,un|Here is my sister.', 'J\'aime __ parents.|mes|mon,ma,un|I love my parents.']],
-    ['petit petite', ['Le chat est __.|petit|petite,petits,petites|The cat is small.', 'La fille est __.|grande|grand,grands,grandes|The girl is tall.', 'Les garçons sont __.|contents|content,contente,contentes|The boys are happy.',
-      'Les fleurs sont __.|belles|beau,belle,beaux|The flowers are beautiful.', 'La pomme est __.|verte|vert,verts,vertes|The apple is green.', 'Le livre est __.|noir|noire,noirs,noires|The book is black.']],
     ['ne … pas', ['Je ne suis __ fatigué.|pas|ne,non,et|I am not tired.', 'Il __ mange pas.|ne|pas,non,n\'|He is not eating.', 'Elle __aime pas le lait.|n\'|ne,pas,non|She does not like milk.',
       'Nous ne jouons __.|pas|ne,non,et|We are not playing.', 'Tu __ parles pas anglais.|ne|n\',pas,non|You do not speak English.']],
+    ['aller', ['Je __ à l\'école.|vais|vas,va,allons|I go to school.', 'Tu __ au parc.|vas|vais,va,allez|You go to the park.', 'Il __ à la maison.|va|vais,vas,vont|He goes home.',
+      'Nous __ au cinéma.|allons|allez,vont,va|We go to the cinema.', 'Vous __ à Paris.|allez|allons,vont,vas|You go to Paris.', 'Elles __ au marché.|vont|va,allons,allez|They go to the market.']],
+    ['mon ma mes', ['C\'est __ père.|mon|ma,mes,une|This is my father.', 'C\'est __ mère.|ma|mon,mes,un|This is my mother.', 'Ce sont __ amis.|mes|mon,ma,un|These are my friends.',
+      'Où est __ sac ?|mon|ma,mes,une|Where is my bag?', 'Voici __ sœur.|ma|mon,mes,un|Here is my sister.', 'J\'aime __ parents.|mes|mon,ma,un|I love my parents.']],
   ],
 };
 const DIGITS = { hi: '०१२३४५६७८९', kn: '೦೧೨೩೪೫೬೭೮೯' };
@@ -667,7 +685,7 @@ export function rowsOf(lang, cls = 0) {
   }
   if (cls === 3) { // words: the row is named by its sign on क / ಕ; an item's letter (ch) is the whole word
     return (ROWS[key] = WORD_ROWS[lang].map(([sign, spec]) => [LANGS[lang].latin ? sign : (lang === 'kn' ? 'ಕ' : 'क') + sign, spec.split(' ').map(t => {
-      const [w, e, ...m] = t.split(':'), r = translit(lang, w);
+      const [w0, e, ...m] = t.split(':'), w = LANGS[lang].latin ? w0.replace(/_/g, ' ') : w0, r = translit(lang, w);
       return { ch: w, r, sign, ...(e ? { w, wr: r, e, m: (m[0] || '').replace(/_/g, ' ') } : {}) };
     })]));
   }

@@ -27,3 +27,4 @@ Not on the KTBS site: NCERT's Hindi books for Classes 1-5 (Sarangi, Veena). Hind
 
 The teacher the Hindi side was made for teaches Hindi as a **third language** from a Kiran Publications book (title not
 known yet, not found online). Until that book is seen, Karnataka's own Class 6 third-language book stands in for it.
+- `french-apprenons-0.md`: French, "Nouvel Apprenons le français 0" (New Saraswati House), the owner's child's Grade 2 book. Contents page only.
