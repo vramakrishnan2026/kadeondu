@@ -57,7 +57,18 @@
     });
     document.querySelector('.home-card').classList.toggle('brewing-on', brewing);
     $('brewing').classList.toggle('hidden', !brewing);
-    $('homeTitle').textContent = g.label;
+    const homeTitle = $('homeTitle');
+    homeTitle.textContent = g.label;
+    if (g.id === 'geechu') {
+      const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      mark.setAttribute('class', 'geechu-scribble');
+      mark.setAttribute('viewBox', '0 0 42 28');
+      mark.setAttribute('aria-hidden', 'true');
+      const stroke = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      stroke.setAttribute('d', 'M3 20 C7 5 10 5 12 16 S17 25 20 11 S26 4 27 15 S32 23 39 7');
+      mark.append(stroke);
+      homeTitle.append(mark);
+    }
     $('brewGame').textContent = g.label;
     document.querySelector('.home-card .tagline').textContent = (g === GAMES[0] ? CFG.tagline : g.tagline) || '';
     document.body.dataset.tab = g.id; // the home screen's per-game lines follow this (style.css)

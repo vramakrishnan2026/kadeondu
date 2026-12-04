@@ -21,7 +21,9 @@ async def main():
             await pg.click(TAB); await pg.wait_for_timeout(400); await pg.click('#roomList li button'); await pg.wait_for_selector('#lobby:not(.hidden)')
         a=await page('Arun')
         await a.click(TAB); await a.wait_for_timeout(300)
-        print('tab: title', await a.text_content('#homeTitle'), '| how-to shown', await a.is_visible('.gc-note'), '| no Vs computer', not await a.is_visible('#soloBtn'), '| tabs fit', await a.evaluate("() => [...document.querySelectorAll('.game-tab')].every(t => t.scrollWidth <= t.clientWidth + 1)"))
+        scribble_count = await a.locator('#homeTitle .geechu-scribble').count()
+        print('tab: title', await a.text_content('#homeTitle'), '| scribble', scribble_count, '| how-to shown', await a.is_visible('.gc-note'), '| no Vs computer', not await a.is_visible('#soloBtn'), '| tabs fit', await a.evaluate("() => [...document.querySelectorAll('.game-tab')].every(t => t.scrollWidth <= t.clientWidth + 1)"))
+        assert scribble_count == 1
         await a.screenshot(path='geechu1_home.png')
         await a.click('#createBtn'); await a.wait_for_selector('#lobby:not(.hidden)'); code=(await a.text_content('#lobbyCode')).strip()
         print('waiting room:', await a.text_content('#lobbyGame'), '| settings', await a.is_visible('#gcRoundsInput'), await a.is_visible('#gcPackInput'), '| others hidden', not await a.is_visible('#turnTimeInput') and not await a.is_visible('#addBotBtn') and not await a.is_visible('#handSizeInput') and not await a.is_visible('#gcOwnBox'), '| start:', await a.text_content('#startBtn'), await a.is_disabled('#startBtn'))

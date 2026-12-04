@@ -49,6 +49,8 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1p
 .home-card h1 { font-family: "KO Numbers", system-ui, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(2.6rem, 12vw, 3.8rem);
   margin: 0; color: #fff; text-align: center; -webkit-text-stroke: .045em #15151b; paint-order: stroke fill;
   text-shadow: .04em .04em 0 var(--accent), .08em .08em 0 #15151b; letter-spacing: -.02em; transform: rotate(-3deg); }
+.home-card h1 .geechu-scribble { display: inline-block; width: .62em; height: .48em; margin-left: .12em; overflow: visible; vertical-align: .02em; }
+.home-card h1 .geechu-scribble path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .tagline { text-align: center; color: var(--muted); margin: -.4rem 0 .6rem; }
 .field { display: flex; flex-direction: column; gap: .4rem; font-size: .9rem; color: var(--muted); }
 .field.inline { flex-direction: row; align-items: center; justify-content: space-between; }

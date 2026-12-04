@@ -88,3 +88,4 @@
 - **Vyanjan on a computer screen.** From 900 px wide the Vyanjan home is two columns and the practice screens are wider (memory four across, a bigger trace pad). Phones unchanged. Cache `kade-ondu-v35`.
 - **Vyanjan: French, the third language.** Six classes: alphabet, accents, letter groups, words by topic, numbers 1-50, sentences. Standard beginner content, not from a textbook (marked in the code and docs). Cache `kade-ondu-v36`.
 - **Vyanjan French follows the child's book.** "Nouvel Apprenons le français 0" (Grade 2): word topics and sentence rows now come in the order of its contents page (greetings, school bag, family, fruits and vegetables, colours, days, months; pronouns, introductions, être, avoir, articles, -er verbs, aller). Words and sentences are still ours. Cache `kade-ondu-v37`.
+- **Geechu home title:** added a small original orange scribble after the name, only on the Geechu tab. Cache `kade-ondu-v38`.

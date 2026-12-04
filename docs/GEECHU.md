@@ -33,6 +33,7 @@
 
 ## Screen
 - `public/geechu.js` (`window.KOGeechu`), markup `#geechu` in `index.html`, styles at the end of `style.css` (`.gc-…`).
+- The home title gets a small original orange hand-drawn scribble immediately after **Geechu**, only while the Geechu tab is selected.
 - Fits the phone with no scrolling; the paper keeps 4:3 and shrinks to the room there is.
 - **Keyboard:** while the guess box is in use and the keyboard is up, the screen shrinks to the space the keyboard leaves (class `gc-kb`): word, paper and guess box only. Tested only with a pretend keyboard height in Chromium; real Android and iPhone keyboards have not been tried.
 
