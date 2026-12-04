@@ -25,7 +25,7 @@ Deploying by hand (fallback): `npm install`, then `npx wrangler login` (signed i
 ### Things that went wrong before, and the fixes
 - **Pushes didn't deploy** (the dashboard showed "Manually deployed", plus "This project is disconnected from your Git account"). Fix: Worker → Settings → Build → Disconnect, then Connect again (GitHub, `vramakrishnan2026/kadeondu`, `main`), then push a commit. If the repo isn't listed: GitHub → Settings → Applications → **Cloudflare Workers and Pages** → Configure → add `kadeondu`.
 - **After changing the subdomain:** the Domains tab still showed the old `kadeondu.kadeondu.workers.dev` and the browser showed `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`. Fix: redeploy (push a commit), toggle the workers.dev route off and on if needed, and wait 10–30 min for the certificate.
-- **Claude pushing to GitHub:** needs the Claude GitHub App installed on `vramakrishnan2026` with access to `kadeondu`, and GitHub connected in claude.ai Settings → Connectors.
+- **An AI assistant pushing to GitHub:** it needs write access to `vramakrishnan2026/kadeondu` through its own GitHub connection, which the owner sets up in that assistant's settings and on GitHub (Settings → Applications). Until 4 Dec 2026 that was the Claude GitHub App; the owner can remove it there once the new assistant can push.
 
 ## The second Worker: `vyanjan` (the students' address)
 `https://vyanjan.goarena.workers.dev` is a second Worker built from the same repo, for sharing with students: the page

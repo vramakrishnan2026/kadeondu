@@ -2,7 +2,7 @@
 
 The tougher version of the card game, on its own tab. Built 27 Nov 2026 (the tab had been "Brewing" since 22 Nov).
 
-The owner asked for an equivalent of a well-known "no mercy" card game. **The rules of play are used; the name, card names and artwork are our own** (see rule 1 in `CLAUDE.md`). Cards use the same original card face as Kade Ondu with new symbols.
+The owner asked for an equivalent of a well-known "no mercy" card game. **The rules of play are used; the name, card names and artwork are our own** (see rule 1 in `AGENTS.md`). Cards use the same original card face as Kade Ondu with new symbols.
 
 ## Rules
 Everything works as in Kade Ondu (match colour or symbol, call Ondu on your last card, catch someone who forgets) except:

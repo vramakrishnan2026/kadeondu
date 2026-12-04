@@ -25,7 +25,8 @@ The game supports any number of players: an extra deck is added for every 10 pla
 | [docs/OPEN-ITEMS.md](docs/OPEN-ITEMS.md) | Unfinished work, known issues, ideas |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | What was built, in order |
 | [tests/README.md](tests/README.md) | How to test locally (simulations and browser tests) |
-| [CLAUDE.md](CLAUDE.md) | Briefing for an AI assistant continuing this project |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | **Start here when taking the project over:** repo, hosting, how to work, what is untested, what is waiting on the owner |
+| [AGENTS.md](AGENTS.md) | Briefing and the owner's rules for an AI assistant continuing this project |
 
 ## Quick facts
 

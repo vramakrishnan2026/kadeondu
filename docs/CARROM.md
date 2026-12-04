@@ -56,7 +56,7 @@ The owner asked for premium-sounding coin sounds with a switch on the board scre
 - Four sounds, made in the browser with the Web Audio API (no sound files, so nothing to license or download): coin on coin, striker on coin, a cushion knock, and the drop into a pocket. Harder hits are louder, each knock is pitched very slightly differently, and a short room echo is mixed in. See "Sound" at the top of `public/carrom.js`; the pitches, lengths and levels are in `play()`.
 - The physics notes each knock in `sim.events` when the caller asks for it (the phone does, the server does not), so sounds follow the replay exactly.
 - The 🔇 / 🔊 button beside the striker slider turns them on and off. The choice is kept on the phone (`ko-carrom-sound`).
-- **Off by default** (rule 2 in `CLAUDE.md`). Turning it on plays one knock so you hear it.
+- **Off by default** (rule 2 in `AGENTS.md`). Turning it on plays one knock so you hear it.
 - Browsers only start sound after a tap, so with sound on from an earlier visit the first shot may be silent until the board or slider has been touched.
 - **Owner's feedback, 28 Nov:** the first version "sounded like bamboo pipes". Cause: each knock was built from pure tones that rang on, and a clear lingering pitch is what a hollow tube sounds like. Solid wood has almost no pitch, so the knocks are now shaped noise only (a 6 ms crack and a 20 to 45 ms dull body), with a lower thud for the striker and much less echo. Keep tones out of the coin sounds.
 - **Still not judged by ear by the builder:** they were written and tested for timing, not by ear. The owner should judge them on a phone.

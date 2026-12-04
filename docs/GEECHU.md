@@ -22,7 +22,7 @@
 ## The drawing
 - The paper is a 1000 × 750 sheet (4:3). A stroke is `{ id, c, w, p }`: colour number, width number, points as whole numbers.
 - The drawer's phone sends new points about 20 times a second as `{ t: 'ink', k: 's', n: turn number, id, c, w, p }`. `k: 'u'` is undo, `k: 'c'` is clear, `k: 'b'` is a batch of strokes.
-- **Relayed, never stored** (rule 5 in `CLAUDE.md`): `relayInk` in `src/worker.js` checks the sender is the drawer of the turn that is on, tidies the numbers and passes the message on. Nothing about the picture is kept in the room.
+- **Relayed, never stored** (rule 5 in `AGENTS.md`): `relayInk` in `src/worker.js` checks the sender is the drawer of the turn that is on, tidies the numbers and passes the message on. Nothing about the picture is kept in the room.
 - Because nothing is stored, a phone that arrives or reconnects mid-turn sends `k: 'ask'`; the server passes that to the drawer's phone, which sends the picture so far to that phone only. If the drawer reloads the page their sheet is blank, and everyone's sheet is cleared to match.
 - Pens: eight colours, three sizes, eraser, undo, clear. Limits: 500 strokes, 6000 characters a message.
 
