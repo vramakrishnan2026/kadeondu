@@ -16,7 +16,7 @@ node botsim.mjs     # 1,800 computer-only games; Easy vs Normal win rates; no st
 node timersim.mjs   # everyone always lets the clock run out; checks auto-moves always move the turn on
 node idlesim.mjs    # inactive players: 5 timer-played turns in a row, who may remove them, own move resets the count
 node chatsim.mjs    # room chat on the server: who can post, cleaning, last-200 limit, wipe rules (run prepare-mock.sh once first)
-node statssim.mjs   # join stats: password check, join log, 90-day clean-up, location hand-off (run prepare-mock.sh once first)
+node statssim.mjs   # join stats: password check, join log with game and room code, 90-day clean-up, location hand-off (run prepare-mock.sh once first)
 node ruthlesssim.mjs # Ondu Ruthless: each rule as a set piece, 160 computer-only rounds
 node carromsim.mjs  # Carrom: physics, every rule as a set piece, 96 computer-only games
 node pokersim.mjs   # Poker: hand reading, coach, side pots, 6,000 random hands with chip conservation
@@ -57,6 +57,7 @@ node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, tie
 | `ui_timer.py` | turn timer auto-moves (room and solo) |
 | `ui_table.py` | fans instead of circles, no own seat, scores under names, own card count, fixed Catch! button, button rows, left-handed |
 | `ui_invite.py` | invites ring every 3 s for up to 30 s, stop on Join / Not now, inviter told when there is no answer |
+| `ui_stats_page.py` | stats page sections: real joins record the game and room code; a made-up 90-day log drawn at phone width (tiles, chart, by game, busiest times, regulars, new names, rooms, recent joins), no sideways scroll at 390 and 320 px |
 | `ui_idle.py` | inactive player: ✕ after 5 missed turns (players only), confirm, removal, rejoin by link |
 | `ui_chat.py` | room chat: edge tab and dot, drawer, watchers, history for late joiners, refresh, wipe after 5 min empty, none in Play vs computer |
 | `ui_stats.py` | join stats: joins logged with name + city, reconnects not counted, stats page needs the password, home notice |

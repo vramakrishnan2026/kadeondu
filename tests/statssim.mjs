@@ -20,13 +20,15 @@ ok((await stats('', { ...env, STATS_KEY: undefined })).status === 404, 'no key s
 let r = await stats('a-long-secret-key'); ok(r.status === 200, 'right key'); let body = await r.json(); ok(body.rows.length === 0 && body.keepDays === 90, 'empty log');
 
 // log + read back, newest first, fields cleaned
-await lobby.logJoin({ name: 'Arun', city: 'Bengaluru', region: 'Karnataka', country: 'IN', kind: 'create' });
+await lobby.logJoin({ name: 'Arun', city: 'Bengaluru', region: 'Karnataka', country: 'IN', kind: 'create', game: 'ludo', room: 'AB12' });
 await new Promise(r => setTimeout(r, 5));
-await lobby.logJoin({ name: '<b>Priya</b>', city: 'Mysuru', region: 'Karnataka', country: 'IN', kind: 'whatever' });
+await lobby.logJoin({ name: '<b>Priya</b>', city: 'Mysuru', region: 'Karnataka', country: 'IN', kind: 'whatever', game: '<script>', room: 'bad code!' });
 body = await (await stats('a-long-secret-key')).json();
 ok(body.rows.length === 2 && body.rows[0].city === 'Mysuru' && body.rows[1].kind === 'create' && body.rows[0].kind === 'join', 'rows');
 ok(!body.rows[0].name.includes('<'), 'name cleaned');
-ok(Object.keys(body.rows[0]).sort().join() === 'at,city,country,kind,name,region', 'only the expected fields (no IP)');
+ok(Object.keys(body.rows[0]).sort().join() === 'at,city,country,game,kind,name,region,room', 'only the expected fields (no IP)');
+ok(body.rows[1].game === 'ludo' && body.rows[1].room === 'AB12', 'game and room code kept');
+ok(body.rows[0].game === 'ondu' && body.rows[0].room === '', 'unknown game and bad room code cleaned');
 
 // entries past 90 days are hidden at once and deleted on the next tidy-up
 const old = Date.now() - 91 * 86400000;
@@ -43,4 +45,4 @@ let g = GameRoom.geoFrom(seen); ok(g.city === 'São Paulo' && g.country === 'BR'
 await worker.fetch(new Request('http://x/ws?room=ABCD', { headers: { 'x-geo': encodeURIComponent(JSON.stringify({ city: 'Fake' })) } }), env);
 g = GameRoom.geoFrom(seen); ok(g.city === '' && g.country === '', 'spoofed location ignored');
 ok(GameRoom.geoFrom(new Request('http://x/', { headers: { 'x-geo': '%%%' } })).city === '', 'bad header is harmless');
-console.log('stats: password check, join log, 90-day clean-up and location hand-off ok');
+console.log('stats: password check, join log with game and room, 90-day clean-up and location hand-off ok');

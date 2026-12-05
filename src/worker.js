@@ -26,6 +26,7 @@ const CHAT_GAP_MS = 1000;                 // one message a second per person
 const CHAT_EMPTY_MS = 5 * 60 * 1000;      // chat is wiped once no person has been connected for 5 minutes
 const STATS_KEEP_MS = 90 * 24 * 60 * 60 * 1000; // join log entries are deleted after 90 days
 const STATS_MAX_ROWS = 5000;                    // the stats page shows the most recent joins, up to this many
+const STATS_GAMES = ['ondu', 'ruthless', 'ludo', 'carrom', 'poker', 'geechu', 'vyanjan']; // what the join log may record as the game
 
 // Rough location of a connection, from Cloudflare (based on the IP address; the IP itself is never kept)
 function geoOf(request) {
@@ -213,13 +214,14 @@ export class GameRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // Owner's stats: note who joined and roughly where from (name, city, time). Reconnects aren't counted.
+  // Owner's stats: note who joined, roughly where from, which game and which room. Reconnects aren't counted.
   async logJoin(p, att, kind) {
     if (!this.env.LOBBY) return;
     const g = att.geo || {};
     try {
       await this.env.LOBBY.get(this.env.LOBBY.idFromName('main'))
-        .logJoin({ name: p.name, city: g.city || '', region: g.region || '', country: g.country || '', kind });
+        .logJoin({ name: p.name, city: g.city || '', region: g.region || '', country: g.country || '', kind,
+          game: this.room?.game || 'ondu', room: this.code || '' });
     } catch {}
   }
 
@@ -639,13 +641,16 @@ export class Lobby extends DurableObject {
   }
 
   // Join log for the owner's stats page. Called by rooms (RPC). One small entry per join:
-  // time, name, city / region / country, and whether they created the room or joined it.
+  // time, name, city / region / country, whether they created the room or joined it, the game and the room code.
+  // (Entries from before 5 Dec 2026 have no game or room.)
   async logJoin(e) {
     const now = Date.now();
     const key = `j:${String(now).padStart(14, '0')}:${Math.random().toString(36).slice(2, 8)}`;
+    const game = STATS_GAMES.includes(e?.game) ? e.game : 'ondu';
+    const room = /^[A-Z0-9]{4,8}$/.test(String(e?.room || '')) ? e.room : '';
     await this.ctx.storage.put(key, {
       at: now, name: cleanName(e?.name), city: String(e?.city || '').slice(0, 60), region: String(e?.region || '').slice(0, 60),
-      country: String(e?.country || '').slice(0, 8), kind: e?.kind === 'create' ? 'create' : 'join',
+      country: String(e?.country || '').slice(0, 8), kind: e?.kind === 'create' ? 'create' : 'join', game, room,
     });
     // tidy up entries past the keep time, at most once an hour
     if (now - (this.lastPrune || 0) > 60 * 60 * 1000) {

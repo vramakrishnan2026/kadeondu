@@ -86,7 +86,7 @@ Things only the owner can do: the Cloudflare dashboard, GoDaddy, GitHub app perm
    ```
    Needs Node 18+ and Python with `playwright` (`pip install playwright && playwright install chromium`). Real Cloudflare cannot run locally without `wrangler dev`; the stand-in is what the tests use.
 3. Look at a screenshot for anything visual. The game screen must fit a phone with no scrolling (the UI tests check five sizes).
-4. Bump `CACHE` in `public/sw.js` (now `kade-ondu-v37`) when shipped files change, and add new files to `SHELL`.
+4. Bump `CACHE` in `public/sw.js` (now `kade-ondu-v39`) when shipped files change, and add new files to `SHELL`.
 5. Update the game's doc and `docs/CHANGELOG.md` in the same commit.
 6. Commit, push to `main`, check the build, and tell the owner to **close and reopen the game** to get the new version.
 

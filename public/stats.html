@@ -6,23 +6,44 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Join stats</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --accent: #ff6b2c; --line: #2c2939; --muted: #a0a0ab; --card: #1f1c2b; }
   body { margin: 0; padding: 1rem; font: 16px/1.4 system-ui, sans-serif; background: #14121c; color: #f4f4f6; }
   main { max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 1.3rem; margin: .2rem 0 1rem; } h2 { font-size: 1rem; margin: 1.4rem 0 .5rem; color: #ffb08a; }
-  input, select, button { font: inherit; padding: .6em .8em; border-radius: 10px; border: 1px solid #3a3648; background: #1f1c2b; color: inherit; }
-  button { background: #ff6b2c; border-color: #ff6b2c; color: #fff; font-weight: 700; }
-  button.plain { background: none; border-color: #3a3648; color: #a0a0ab; font-weight: 400; }
+  h1 { font-size: 1.3rem; margin: .2rem 0 1rem; } h2 { font-size: 1rem; margin: 1.6rem 0 .5rem; color: #ffb08a; }
+  input, select, button { font: inherit; padding: .6em .8em; border-radius: 10px; border: 1px solid #3a3648; background: var(--card); color: inherit; min-height: 48px; box-sizing: border-box; }
+  button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.plain { background: none; border-color: #3a3648; color: var(--muted); font-weight: 400; }
   .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
   .row input { flex: 1; min-width: 0; }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-  .tile { background: #1f1c2b; border: 1px solid #2c2939; border-radius: 12px; padding: .7rem; text-align: center; }
-  .tile b { display: block; font-size: 1.5rem; } .tile span { font-size: .78rem; color: #a0a0ab; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .3rem; text-align: center; }
+  .tile b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; } .tile span { font-size: .78rem; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #2c2939; }
-  th { color: #a0a0ab; font-weight: 600; font-size: .78rem; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .muted { color: #a0a0ab; font-size: .82rem; } .hidden { display: none; } #msg { color: #ffb3b3; min-height: 1.4em; }
+  th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td small { display: block; color: var(--muted); font-size: .78rem; }
+  .muted { color: var(--muted); font-size: .82rem; } .hidden { display: none; } #msg { color: #ffb3b3; min-height: 1.4em; }
   .scroll { max-height: 60vh; overflow: auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem; }
+  /* joins per day / hour */
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid #3a3648; }
+  .bars div { flex: 1; min-width: 2px; background: var(--accent); border-radius: 3px 3px 0 0; cursor: pointer; }
+  .bars div.zero { background: none; }
+  .bars div.on { background: #ffb08a; }
+  .axis { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+  .readout { font-size: .85rem; min-height: 1.3em; margin-bottom: .35rem; }
+  /* share bar inside a table cell */
+  .share { height: 6px; border-radius: 3px; background: var(--accent); margin-top: .25rem; min-width: 2px; }
+  /* busiest times */
+  .heat { display: grid; grid-template-columns: 2.4em repeat(24, minmax(0, 1fr)); gap: 2px; font-size: .7rem; color: var(--muted); }
+  .heat .c { aspect-ratio: 1; border-radius: 2px; background: #26222f; cursor: pointer; }
+  .heat .d { align-self: center; }
+  .heat .h { grid-column: span 6; white-space: nowrap; overflow: hidden; }
+  .legend { display: flex; align-items: center; gap: .3rem; font-size: .75rem; color: var(--muted); margin-top: .4rem; }
+  .legend i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .chips span { background: #2a2636; border-radius: 999px; padding: .2rem .6rem; font-size: .85rem; }
+  details > summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: .5rem 0; }
 </style>
 </head>
 <body>
@@ -38,18 +59,52 @@
       <select id="days"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
       <button id="refresh" class="plain">Refresh</button><button id="logout" class="plain">Log out</button>
     </div>
+
     <h2>Summary</h2>
     <div class="tiles">
       <div class="tile"><b id="tJoins">0</b><span>joins</span></div>
       <div class="tile"><b id="tNames">0</b><span>different names</span></div>
+      <div class="tile"><b id="tNew">0</b><span>new names</span></div>
+      <div class="tile"><b id="tRooms">0</b><span>rooms</span></div>
+      <div class="tile"><b id="tGames">0</b><span>games played</span></div>
       <div class="tile"><b id="tCities">0</b><span>cities</span></div>
     </div>
+
+    <h2 id="chartTitle">Joins per day</h2>
+    <div class="card">
+      <div class="readout" id="readout"></div>
+      <div class="bars" id="bars"></div>
+      <div class="axis"><span id="axisFrom"></span><span id="axisTo"></span></div>
+    </div>
+
+    <h2>By game</h2>
+    <table><thead><tr><th>Game</th><th class="n">Joins</th><th class="n">Names</th><th class="n">Rooms</th></tr></thead><tbody id="byGame"></tbody></table>
+
+    <h2>Busiest times</h2>
+    <div class="card">
+      <div class="readout" id="heatReadout"></div>
+      <div class="heat" id="heat"></div>
+      <div class="legend"><span>Fewer</span><i style="background:#26222f"></i><i style="background:rgba(255,107,44,.35)"></i><i style="background:rgba(255,107,44,.65)"></i><i style="background:rgba(255,107,44,1)"></i><span>More joins</span></div>
+    </div>
+
+    <h2>Regulars</h2>
+    <p class="muted" id="regNote">Names that came back on the most different days.</p>
+    <table><thead><tr><th>Name</th><th class="n">Days</th><th class="n">Joins</th><th class="n">Started</th><th class="n">Last seen</th></tr></thead><tbody id="regulars"></tbody></table>
+    <h2>New names</h2>
+    <p class="muted">First seen in this period (within the last <span class="keepDays">90</span> days).</p>
+    <div class="chips" id="newNames"></div>
+
+    <h2>By room</h2>
+    <div class="scroll"><table><thead><tr><th>Room</th><th>Started by</th><th class="n">People</th><th class="n">When</th></tr></thead><tbody id="byRoom"></tbody></table></div>
+
     <h2>By city</h2>
-    <table><thead><tr><th>City</th><th>Region</th><th>Country</th><th class="n">Joins</th><th class="n">Names</th></tr></thead><tbody id="byCity"></tbody></table>
-    <h2>By day</h2>
-    <table><thead><tr><th>Day</th><th class="n">Joins</th><th class="n">Names</th></tr></thead><tbody id="byDay"></tbody></table>
+    <table><thead><tr><th>City</th><th class="n">Joins</th><th class="n">Names</th></tr></thead><tbody id="byCity"></tbody></table>
+    <details><summary>By day (table)</summary>
+      <table><thead><tr><th>Day</th><th class="n">Joins</th><th class="n">Names</th></tr></thead><tbody id="byDay"></tbody></table>
+    </details>
+
     <h2>Recent joins</h2>
-    <div class="scroll"><table><thead><tr><th>When</th><th>Name</th><th>City</th><th>How</th></tr></thead><tbody id="recent"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>When</th><th>Name</th><th>Game</th><th>City</th></tr></thead><tbody id="recent"></tbody></table></div>
     <p id="note" class="muted"></p>
   </div>
 </main>
@@ -57,41 +112,180 @@
 (() => {
   const $ = id => document.getElementById(id);
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+  const GAMES = { ondu: 'Kade Ondu', ruthless: 'Ondu Ruthless', ludo: 'Ludo', carrom: 'Carrom', poker: 'Poker School', geechu: 'Geechu', vyanjan: 'Vyanjan' };
+  const OLD = 'Not recorded'; // joins logged before the game was saved (before 5 Dec 2026)
+  const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   let rows = [];
-  const cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.append(td); };
-  const dayOf = at => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.append(td); return td; };
+  const sub = (td, text) => { if (!text) return; const s = document.createElement('small'); s.textContent = text; td.append(s); };
+  const pad = n => String(n).padStart(2, '0');
+  const dayOf = at => { const d = new Date(at); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const place = r => r.city || '(unknown)';
+  const gameOf = r => (r.game ? GAMES[r.game] || r.game : OLD);
+  const nameKey = r => r.name.trim().toLowerCase();
+  const short = at => new Date(at).toLocaleDateString([], { day: 'numeric', month: 'short' });
+  const time = at => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const when = at => new Date(at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const hourName = h => { // 20 → "8–9 pm", 11 → "11 am–12 pm"
+    const n = (h + 1) % 24, ap = x => (x < 12 ? 'am' : 'pm'), t = x => x % 12 || 12;
+    return ap(h) === ap(n) ? `${t(h)}–${t(n)} ${ap(n)}` : `${t(h)} ${ap(h)}–${t(n)} ${ap(n)}`;
+  };
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const empty = (tb, cols, text) => { const tr = document.createElement('tr'); cell(tr, text).colSpan = cols; tr.firstChild.className = 'muted'; tb.append(tr); };
+
+  // Rooms: group joins by room code. A "Started a room" entry opens a new room even if the code was used before.
+  function roomsOf(list) {
+    const open = new Map(), out = [];
+    for (const r of [...list].sort((a, b) => a.at - b.at)) {
+      if (!r.room) continue;
+      let g = open.get(r.room);
+      if (!g || r.kind === 'create') { g = { code: r.room, game: gameOf(r), at: r.at, by: r.kind === 'create' ? r.name : '', names: new Set(), joins: 0 }; open.set(r.room, g); out.push(g); }
+      g.joins++; g.names.add(nameKey(r));
+    }
+    return out;
+  }
+
+  function chart(list, days, start) {
+    const hourly = days === 1;
+    const n = hourly ? 24 : days, buckets = Array.from({ length: n }, (_, i) => ({ n: 0, names: new Set(), i }));
+    for (const r of list) {
+      const i = hourly ? new Date(r.at).getHours() : Math.floor((new Date(dayOf(r.at) + 'T00:00').getTime() - start.getTime()) / 864e5 + 0.5);
+      if (buckets[i]) { buckets[i].n++; buckets[i].names.add(nameKey(r)); }
+    }
+    const label = i => { if (hourly) return hourName(i); const d = new Date(start); d.setDate(d.getDate() + i); return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const max = Math.max(1, ...buckets.map(b => b.n));
+    $('chartTitle').textContent = hourly ? 'Joins per hour (today)' : 'Joins per day';
+    const bars = $('bars'); bars.replaceChildren();
+    const show = (b, el) => {
+      $('readout').textContent = `${label(b.i)}: ${plural(b.n, 'join')}, ${plural(b.names.size, 'name')}`;
+      for (const x of bars.children) x.classList.toggle('on', x === el);
+    };
+    for (const b of buckets) {
+      const el = document.createElement('div');
+      el.style.height = b.n ? `${Math.max(3, (b.n / max) * 100)}%` : '100%';
+      if (!b.n) el.className = 'zero';
+      el.title = `${label(b.i)}: ${b.n}`;
+      el.onclick = () => show(b, el);
+      bars.append(el);
+    }
+    const best = buckets.reduce((a, b) => (b.n > a.n ? b : a), buckets[0]);
+    $('readout').textContent = list.length ? `Most: ${label(best.i)} with ${plural(best.n, 'join')}. Tap a bar for its numbers.` : 'No joins in this period yet.';
+    $('axisFrom').textContent = hourly ? '12 am' : label(0);
+    $('axisTo').textContent = hourly ? '11 pm' : 'Today';
+  }
+
+  function heat(list) {
+    const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+    for (const r of list) { const d = new Date(r.at); grid[(d.getDay() + 6) % 7][d.getHours()]++; }
+    const max = Math.max(0, ...grid.flat());
+    const h = $('heat'); h.replaceChildren();
+    const add = (cls, text) => { const el = document.createElement('div'); el.className = cls; if (text) el.textContent = text; h.append(el); return el; };
+    add('');
+    for (const t of ['12 am', '6 am', '12 pm', '6 pm']) add('h', t);
+    let best = null;
+    grid.forEach((row, w) => {
+      add('d', WEEK[w]);
+      row.forEach((n, hr) => {
+        const el = add('c');
+        if (n) el.style.background = `rgba(255,107,44,${(0.25 + 0.75 * n / max).toFixed(2)})`;
+        el.title = `${WEEK[w]} ${hourName(hr)}: ${n}`;
+        el.onclick = () => { $('heatReadout').textContent = `${WEEK[w]} ${hourName(hr)}: ${plural(n, 'join')}`; };
+        if (n && (!best || n > best.n)) best = { n, w, hr };
+      });
+    });
+    $('heatReadout').textContent = best ? `Busiest: ${WEEK[best.w]} ${hourName(best.hr)} (${plural(best.n, 'join')}). Tap a square for its count.` : 'No joins in this period yet.';
+  }
 
   function render() {
     const days = Number($('days').value);
     const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (days - 1));
     const list = rows.filter(r => r.at >= start.getTime());
-    const names = new Set(list.map(r => r.name.toLowerCase()));
-    const cities = new Map(), byDay = new Map();
+    const names = new Set(list.map(nameKey));
+
+    // first time each name appears anywhere in the loaded log
+    const firstSeen = new Map();
+    for (const r of rows) { const k = nameKey(r); if (!firstSeen.has(k) || r.at < firstSeen.get(k).at) firstSeen.set(k, r); }
+    const newNames = [...firstSeen.values()].filter(r => r.at >= start.getTime()).sort((a, b) => b.at - a.at);
+
+    const rooms = roomsOf(list);
+    const cities = new Map(), byDay = new Map(), byGame = new Map(), people = new Map();
     for (const r of list) {
       const ck = [place(r), r.region, r.country].join('|');
       const c = cities.get(ck) || { city: place(r), region: r.region, country: r.country, n: 0, names: new Set() };
-      c.n++; c.names.add(r.name.toLowerCase()); cities.set(ck, c);
+      c.n++; c.names.add(nameKey(r)); cities.set(ck, c);
       const d = byDay.get(dayOf(r.at)) || { n: 0, names: new Set() };
-      d.n++; d.names.add(r.name.toLowerCase()); byDay.set(dayOf(r.at), d);
+      d.n++; d.names.add(nameKey(r)); byDay.set(dayOf(r.at), d);
+      const g = byGame.get(gameOf(r)) || { game: gameOf(r), n: 0, names: new Set(), rooms: 0 };
+      g.n++; g.names.add(nameKey(r)); byGame.set(g.game, g);
+      const p = people.get(nameKey(r)) || { name: r.name, days: new Set(), n: 0, started: 0, last: 0 };
+      p.n++; p.days.add(dayOf(r.at)); if (r.kind === 'create') p.started++; if (r.at > p.last) { p.last = r.at; p.name = r.name; } people.set(nameKey(r), p);
     }
-    $('tJoins').textContent = list.length; $('tNames').textContent = names.size;
+    for (const rm of rooms) { const g = byGame.get(rm.game); if (g) g.rooms++; }
+
+    $('tJoins').textContent = list.length; $('tNames').textContent = names.size; $('tNew').textContent = newNames.length;
+    $('tRooms').textContent = rooms.length;
+    $('tGames').textContent = [...byGame.keys()].filter(g => g !== OLD).length;
     $('tCities').textContent = [...cities.values()].filter(c => c.city !== '(unknown)').length;
+
+    chart(list, days, start);
+    heat(list);
+
+    // by game
+    const bg = $('byGame'); bg.replaceChildren();
+    const games = [...byGame.values()].sort((a, b) => (a.game === OLD) - (b.game === OLD) || b.n - a.n || a.game.localeCompare(b.game));
+    const gmax = Math.max(1, ...games.map(g => g.n));
+    for (const g of games) {
+      const tr = document.createElement('tr');
+      const td = cell(tr, g.game);
+      if (g.game === OLD) sub(td, 'joins from before 5 Dec 2026');
+      const bar = document.createElement('div'); bar.className = 'share'; bar.style.width = `${(g.n / gmax) * 100}%`; if (g.game === OLD) bar.style.background = '#3a3648'; td.append(bar);
+      cell(tr, g.n, 'n'); cell(tr, g.names.size, 'n'); cell(tr, g.game === OLD ? '–' : g.rooms, 'n'); bg.append(tr);
+    }
+    const unplayed = Object.values(GAMES).filter(g => !byGame.has(g));
+    if (unplayed.length && list.length) { const tr = document.createElement('tr'); const td = cell(tr, `No rooms: ${unplayed.join(', ')}`); td.colSpan = 4; td.className = 'muted'; bg.append(tr); }
+    if (!list.length) empty(bg, 4, 'No joins in this period yet');
+
+    // regulars: most different days, then most joins
+    const rg = $('regulars'); rg.replaceChildren();
+    const regs = [...people.values()].sort((a, b) => b.days.size - a.days.size || b.n - a.n || a.name.localeCompare(b.name)).slice(0, 15);
+    for (const p of regs) {
+      const tr = document.createElement('tr'); cell(tr, p.name); cell(tr, p.days.size, 'n'); cell(tr, p.n, 'n'); cell(tr, p.started, 'n'); cell(tr, short(p.last), 'n'); rg.append(tr);
+    }
+    if (!regs.length) empty(rg, 5, 'No joins in this period yet');
+    const nn = $('newNames'); nn.replaceChildren();
+    for (const r of newNames) { const s = document.createElement('span'); s.textContent = r.name; s.title = `First seen ${when(r.at)}`; nn.append(s); }
+    if (!newNames.length) { const s = document.createElement('p'); s.className = 'muted'; s.textContent = 'No new names in this period.'; nn.append(s); }
+
+    // by room, newest first
+    const br = $('byRoom'); br.replaceChildren();
+    for (const rm of [...rooms].reverse().slice(0, 200)) {
+      const tr = document.createElement('tr');
+      sub(cell(tr, rm.code), rm.game); cell(tr, rm.by || '(started earlier)'); cell(tr, rm.names.size, 'n'); sub(cell(tr, short(rm.at), 'n'), time(rm.at)); br.append(tr);
+    }
+    if (!rooms.length) empty(br, 4, list.length ? 'No room codes recorded in this period (only joins from 5 Dec 2026 have them)' : 'No joins in this period yet');
+
+    // by city
     const bc = $('byCity'); bc.replaceChildren();
     for (const c of [...cities.values()].sort((a, b) => b.n - a.n || a.city.localeCompare(b.city))) {
-      const tr = document.createElement('tr'); cell(tr, c.city); cell(tr, c.region); cell(tr, c.country); cell(tr, c.n, 'n'); cell(tr, c.names.size, 'n'); bc.append(tr);
+      const tr = document.createElement('tr'); sub(cell(tr, c.city), [c.region, c.country].filter(Boolean).join(', ')); cell(tr, c.n, 'n'); cell(tr, c.names.size, 'n'); bc.append(tr);
     }
+    if (!cities.size) empty(bc, 3, 'No joins in this period yet');
     const bd = $('byDay'); bd.replaceChildren();
     for (const [day, d] of [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
       const tr = document.createElement('tr'); cell(tr, day); cell(tr, d.n, 'n'); cell(tr, d.names.size, 'n'); bd.append(tr);
     }
+
+    // recent joins
     const rc = $('recent'); rc.replaceChildren();
     for (const r of list.slice(0, 300)) {
       const tr = document.createElement('tr');
-      cell(tr, new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
-      cell(tr, r.name); cell(tr, [place(r), r.country].filter(Boolean).join(', ')); cell(tr, r.kind === 'create' ? 'Started a room' : 'Joined'); rc.append(tr);
+      sub(cell(tr, short(r.at)), time(r.at));
+      cell(tr, r.name);
+      sub(cell(tr, gameOf(r)), [r.kind === 'create' ? 'Started' : 'Joined', r.room].filter(Boolean).join(' · '));
+      cell(tr, [place(r), r.country].filter(Boolean).join(', '));
+      rc.append(tr);
     }
-    if (!list.length) { const tr = document.createElement('tr'); cell(tr, 'No joins in this period yet'); tr.firstChild.colSpan = 4; rc.append(tr); }
+    if (!list.length) empty(rc, 4, 'No joins in this period yet');
   }
 
   async function load(key) {
@@ -104,9 +298,11 @@
     rows = data.rows || [];
     store.set('cardgame-stats-key', key);
     $('login').classList.add('hidden'); $('stats').classList.remove('hidden');
+    for (const el of document.querySelectorAll('.keepDays')) el.textContent = data.keepDays;
     $('note').textContent = `City comes from the internet connection, so it is approximate (mobile data often shows a different city). ` +
       `Times are in this device's time zone. Entries are deleted after ${data.keepDays} days; the page shows up to the latest ${data.max} joins. ` +
-      `Play vs computer games are not counted. Names are whatever people typed.`;
+      `Play vs computer games are not counted. Names are whatever people typed, so the same person can appear under two names. ` +
+      `The game and room code are recorded from 5 Dec 2026; older joins show "${OLD}".`;
     render();
     return true;
   }

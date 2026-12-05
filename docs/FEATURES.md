@@ -71,9 +71,9 @@ When it runs out and nobody has finished their cards, the player whose remaining
 
 ## Join stats (owner only)
 
-Every time someone **starts or joins a room**, the server notes the time, the name they typed, their approximate **city / region / country** (from Cloudflare, based on the internet connection; the IP address itself is not kept) and whether they started the room or joined it. Reconnects and Play vs computer games are not counted. Entries are deleted after **90 days**.
+Every time someone **starts or joins a room**, the server notes the time, the name they typed, their approximate **city / region / country** (from Cloudflare, based on the internet connection; the IP address itself is not kept), whether they started the room or joined it, and (from 5 Dec 2026) **which game** and the **room code**. Reconnects and Play vs computer games are not counted. Entries are deleted after **90 days**.
 
-The owner sees them at **`/stats.html`** after typing the stats password: totals, joins by city, joins by day and the recent joins list, for today / 7 / 30 / 90 days. The password is the `STATS_KEY` secret in Cloudflare (see [DEPLOYMENT.md](DEPLOYMENT.md)); until it is set, the page shows nothing to anyone. The home screen tells players: "When you join a room, the game notes your name and approximate city (from your internet connection) for the creator's stats."
+The owner sees them at **`/stats.html`** after typing the stats password, for today / 7 / 30 / 90 days: totals (joins, names, new names, rooms, games played, cities), a joins-per-day chart (per hour for Today), joins by game, busiest times (weekday × hour), regulars and new names, rooms (code, game, who started it, how many people), joins by city and the recent joins list. All the totals are worked out in the browser. "New" means first seen within the 90 days kept; names are whatever people typed, so one person can show up under two names. The password is the `STATS_KEY` secret in Cloudflare (see [DEPLOYMENT.md](DEPLOYMENT.md)); until it is set, the page shows nothing to anyone. The home screen tells players: "When you join a room, the game notes your name and approximate city (from your internet connection) for the creator's stats."
 
 City is approximate: mobile data often shows the carrier's hub city, and a VPN shows the VPN's location.
 
