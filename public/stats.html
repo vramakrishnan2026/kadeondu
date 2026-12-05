@@ -42,6 +42,8 @@
   .legend { display: flex; align-items: center; gap: .3rem; font-size: .75rem; color: var(--muted); margin-top: .4rem; }
   .legend i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
   .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .chips.tight { gap: .25rem; } .chips.tight span { font-size: .8rem; padding: .15rem .5rem; white-space: nowrap; }
+  .chips span.old { color: var(--muted); }
   .chips span { background: #2a2636; border-radius: 999px; padding: .2rem .6rem; font-size: .85rem; }
   details > summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: .5rem 0; }
 </style>
@@ -90,6 +92,9 @@
     <h2>Regulars</h2>
     <p class="muted" id="regNote">Names that came back on the most different days.</p>
     <table><thead><tr><th>Name</th><th class="n">Days</th><th class="n">Joins</th><th class="n">Started</th><th class="n">Last seen</th></tr></thead><tbody id="regulars"></tbody></table>
+    <h2>Who plays what</h2>
+    <p class="muted">Each name's joins by game, most joins first.</p>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Games</th><th class="n">Joins</th></tr></thead><tbody id="whoPlays"></tbody></table></div>
     <h2>New names</h2>
     <p class="muted">First seen in this period (within the last <span class="keepDays">90</span> days).</p>
     <div class="chips" id="newNames"></div>
@@ -217,8 +222,8 @@
       d.n++; d.names.add(nameKey(r)); byDay.set(dayOf(r.at), d);
       const g = byGame.get(gameOf(r)) || { game: gameOf(r), n: 0, names: new Set(), rooms: 0 };
       g.n++; g.names.add(nameKey(r)); byGame.set(g.game, g);
-      const p = people.get(nameKey(r)) || { name: r.name, days: new Set(), n: 0, started: 0, last: 0 };
-      p.n++; p.days.add(dayOf(r.at)); if (r.kind === 'create') p.started++; if (r.at > p.last) { p.last = r.at; p.name = r.name; } people.set(nameKey(r), p);
+      const p = people.get(nameKey(r)) || { name: r.name, days: new Set(), n: 0, started: 0, last: 0, games: new Map() };
+      p.n++; p.games.set(gameOf(r), (p.games.get(gameOf(r)) || 0) + 1); p.days.add(dayOf(r.at)); if (r.kind === 'create') p.started++; if (r.at > p.last) { p.last = r.at; p.name = r.name; } people.set(nameKey(r), p);
     }
     for (const rm of rooms) { const g = byGame.get(rm.game); if (g) g.rooms++; }
 
@@ -252,6 +257,17 @@
       const tr = document.createElement('tr'); cell(tr, p.name); cell(tr, p.days.size, 'n'); cell(tr, p.n, 'n'); cell(tr, p.started, 'n'); cell(tr, short(p.last), 'n'); rg.append(tr);
     }
     if (!regs.length) empty(rg, 5, 'No joins in this period yet');
+    // who plays what: one row per name, games as tags with counts ("Not recorded" last)
+    const wp = $('whoPlays'); wp.replaceChildren();
+    for (const p of [...people.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))) {
+      const tr = document.createElement('tr'); cell(tr, p.name);
+      const td = cell(tr, ''); const box = document.createElement('div'); box.className = 'chips tight';
+      for (const [g, n] of [...p.games.entries()].sort((a, b) => (a[0] === OLD) - (b[0] === OLD) || b[1] - a[1] || a[0].localeCompare(b[0]))) {
+        const s = document.createElement('span'); s.textContent = `${g} ${n}`; if (g === OLD) s.className = 'old'; box.append(s);
+      }
+      td.append(box); cell(tr, p.n, 'n'); wp.append(tr);
+    }
+    if (!people.size) empty(wp, 3, 'No joins in this period yet');
     const nn = $('newNames'); nn.replaceChildren();
     for (const r of newNames) { const s = document.createElement('span'); s.textContent = r.name; s.title = `First seen ${when(r.at)}`; nn.append(s); }
     if (!newNames.length) { const s = document.createElement('p'); s.className = 'muted'; s.textContent = 'No new names in this period.'; nn.append(s); }

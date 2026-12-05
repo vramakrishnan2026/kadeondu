@@ -76,6 +76,12 @@ async def main():
         print('busiest:', await pg.text_content('#heatReadout'), '| squares', await pg.locator('#heat .c').count())
         assert await pg.locator('#heat .c').count() == 168
         print('regulars:', await pg.evaluate("() => [...document.querySelectorAll('#regulars tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' '))"))
+        who = await pg.evaluate("() => [...document.querySelectorAll('#whoPlays tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' '))")
+        print('who plays what:', who); assert len(who) == 3 and 'Not recorded' in who[0]
+        await pg.select_option('#days', '7'); await pg.wait_for_timeout(100)
+        who7 = await pg.evaluate("() => [...document.querySelectorAll('#whoPlays tr')].slice(0, 2).map(r => r.innerText.replace(/\\s+/g, ' '))")
+        print('who plays what (7 days):', who7); assert 'Not recorded' not in ' '.join(who7)
+        await pg.select_option('#days', '30'); await pg.wait_for_timeout(100)
         print('new names:', await pg.text_content('#newNames'))
         print('rooms:', await pg.locator('#byRoom tr').count(), '| first:', (await pg.locator('#byRoom tr').first.inner_text()).replace('\n', ' / '))
         print('recent first:', (await pg.locator('#recent tr').first.inner_text()).replace('\n', ' / '))
