@@ -22,6 +22,7 @@ node carromsim.mjs  # Carrom: physics, every rule as a set piece, 96 computer-on
 node pokersim.mjs   # Poker: hand reading, coach, side pots, 6,000 random hands with chip conservation
 node ludosim.mjs    # Ludo: 576 computer-only games over every mix of house rules, plus set pieces for each rule
 node vyanjansim.mjs  # Vyanjan: letters and words for Classes 1–6 (Kannada Class 1 words use only letters taught so far), gap words and syllables, numbers to 50, Class 6 sentences, 88,800 questions, the course, 300 class-room quizzes
+node cricketsim.mjs  # Cricket: deliveries, timing to runs, 180 matches of every size and setting, leavers, timeouts
 node geechusim.mjs   # Geechu: 168 games in every word pack, leavers and late joiners, the word never leaks to a guesser
 node vyanjansim.mjs  # Vyanjan: letters and words for Classes 1–4 (Kannada Class 1 words use only letters taught so far), gap words and syllables, 68,800 questions, the course, 300 class-room quizzes
 node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, ties, scoring, late moves, off by default
@@ -42,6 +43,7 @@ node roundsim.mjs   # round time limit (3 / 5 min): lowest card points wins, tie
 | `ui_poker_ask.py` | Poker: hands wait vs computer; questions to the AI coach about the session; review stays open |
 | `ui_poker.py` | Poker School: home tab and levels, a lesson and quiz, every drill, vs computer with coach and review, a friends' table, fit at five screen sizes |
 | `ui_only.py` | The students' link: `/vyanjan` shows only Vyanjan (no tabs, its own name), a class-room link keeps it, the main page still has every tab, an unknown `?only=` is ignored |
+| `ui_cricket.py` | Cricket: tab, vs computer start to end (aim, bowl, bat on timing), a room with two phones (same ball, same score), scorecard, fit at five sizes. Needs WebGL: it starts Chromium with SwiftShader |
 | `ui_geechu.py` | Geechu: tab and waiting room, own words, choosing a word, drawing seen on the other phones, undo / clear, late joiner gets the picture, wrong / close / right guesses, a Kannada pick room, game end, keyboard layout, fit at five sizes |
 | `ui_vyanjan_desktop.py` | Vyanjan on a computer screen: two-column home, wider practice card, memory four across, the big trace pad checked with a mouse, phone and upright tablet unchanged |
 | `ui_vyanjan_french.py` | Vyanjan in French: the third language button, six classes with their own names, a question of every class and kind fits the phone, a class room in French |

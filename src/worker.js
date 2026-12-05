@@ -6,10 +6,11 @@ import * as CR from '../public/shared/carrom.js';
 import * as VY from '../public/shared/vyanjan.js';
 import * as GC from '../public/shared/geechu.js';
 import * as RU from '../public/shared/ruthless.js';
+import * as CK from '../public/shared/cricket.js';
 
 // A room plays one game, chosen when it is created: Kade Ondu (the card game, the default) or Ludo.
 // Both rules engines offer the same functions, so the room server below works for either.
-const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : game === 'geechu' ? GC : G);
+const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : game === 'geechu' ? GC : game === 'cricket' ? CK : G);
 const E = room => engineFor(room?.game);
 
 const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000; // forget a room 24 h after its last activity
@@ -26,7 +27,7 @@ const CHAT_GAP_MS = 1000;                 // one message a second per person
 const CHAT_EMPTY_MS = 5 * 60 * 1000;      // chat is wiped once no person has been connected for 5 minutes
 const STATS_KEEP_MS = 90 * 24 * 60 * 60 * 1000; // join log entries are deleted after 90 days
 const STATS_MAX_ROWS = 5000;                    // the stats page shows the most recent joins, up to this many
-const STATS_GAMES = ['ondu', 'ruthless', 'ludo', 'carrom', 'poker', 'geechu', 'vyanjan']; // what the join log may record as the game
+const STATS_GAMES = ['ondu', 'ruthless', 'ludo', 'carrom', 'cricket', 'poker', 'geechu', 'vyanjan']; // what the join log may record as the game
 
 // Rough location of a connection, from Cloudflare (based on the IP address; the IP itself is never kept)
 function geoOf(request) {

@@ -75,6 +75,7 @@
           <li class="tab-poker"><b>Learn</b> Texas Hold'em at your own level, then practise with play chips</li>
           <li class="tab-vyanjan"><b>Learn</b> Hindi, Kannada and French letters and words by sound, picture and tracing</li>
           <li class="tab-geechu"><b>Draw</b> the word on your phone while your friends race to guess it</li>
+          <li class="tab-cricket"><b>Bowl</b> where you like and <b>bat</b> on timing: friends against friends, or the computer</li>
         </ol>
       </section>
 
@@ -127,6 +128,12 @@
         <div class="block tab-geechu gc-note">
           <b>✏️ How Geechu works</b>
           <span>Everyone takes a turn to draw. The drawer picks one of three words and draws it; the others guess. The quicker you guess, the more points, and the drawer scores when people get it. Needs 2 to 8 players.</span>
+        </div>
+
+        <!-- Cricket (shown on the Cricket tab only; see cricket.js) -->
+        <div class="block tab-cricket ck-note">
+          <b>🏏 How Cricket works</b>
+          <span>Two sides, 1, 2 or 5 overs each. Bowling: tap the pitch where the ball should land, pick fast, medium, slow or spin, and bowl. Batting: touch the screen as the ball reaches you. Tap to drive, swipe up to hit it in the air, swipe down to block, left or right to aim. The better your timing, the further it goes.</span>
         </div>
 
         <!-- Vyanjan: Hindi and Kannada consonants (shown on the Vyanjan tab only; see vyanjan.js) -->
@@ -220,6 +227,14 @@
         <label class="field inline only-carrom">Rules
           <select id="crRulesInput"><option value="classic" selected>Classic: black against white</option><option value="points">Points: any coin scores</option></select>
         </label>
+        <!-- Cricket -->
+        <label class="field inline only-cricket">Overs a side
+          <select id="ckOversInput"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="5">5 overs</option></select>
+        </label>
+        <label class="field inline only-cricket">Wickets
+          <select id="ckWicketsInput"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select>
+        </label>
+        <p id="ckTeams" class="only-cricket muted small-text"></p>
         <!-- Vyanjan class room -->
         <label class="field inline only-vyanjan">Language
           <select id="vyLangInput"><option value="hi">हिन्दी Hindi</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="fr">Français French</option></select>
@@ -427,6 +442,34 @@
     </div>
   </main>
 
+  <!-- Cricket. The stadium is 3D (cricket3d.js, three.js). Bowl: tap the pitch, pick the kind of ball, Bowl.
+       Bat: touch as the ball arrives (tap drives, swipe up lofts, swipe down blocks, left / right aims). -->
+  <main id="cricket" class="screen hidden">
+    <div class="ck-stage">
+      <canvas id="ckCanvas" aria-label="Cricket ground"></canvas>
+      <div id="ckLoading" class="ck-loading hidden">Getting the ground ready…</div>
+      <div id="ckScore" class="ck-score hidden">
+        <div class="ck-line"><span id="ckBatTeam" class="ck-team"></span><b id="ckRuns">0/0</b><span id="ckOvers" class="ck-ov"></span></div>
+        <div id="ckNeed" class="ck-need"></div>
+        <div class="ck-line ck-who"><span id="ckBatter"></span><span id="ckBowler"></span></div>
+        <div id="ckOver" class="ck-over" aria-label="This over"></div>
+      </div>
+      <div id="ckBanner" class="ck-banner"></div>
+      <div id="ckHint" class="ck-hint"></div>
+    </div>
+    <div id="ckWatchers" class="watchers hidden"></div>
+    <div id="ckStatus" class="status" aria-live="polite"></div>
+    <div id="ckActions" class="actions ck-actions">
+      <div class="act-main">
+        <div id="ckBowlRow" class="ck-bowl hidden">
+          <div id="ckTypes" class="ck-types" role="group" aria-label="Kind of ball"></div>
+          <button id="ckBowlBtn" class="primary ck-bowl-btn" disabled>Bowl</button>
+        </div>
+        <button id="ckAgain" class="primary hidden">Play again</button>
+      </div>
+    </div>
+  </main>
+
   <!-- Vyanjan practice: one child on their own (Hear & pick, Picture match, Trace, Memory pairs). This screen may scroll. -->
   <main id="vyanjan" class="screen hidden">
     <div class="sc-card vy-card-wrap">
@@ -536,6 +579,40 @@
       <p class="muted small-text">In doubles the player opposite you is your partner. With points rules everyone scores for themselves.</p>
       <button id="csoloStart" class="primary big">Start game</button>
       <button id="csoloCancel" class="ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Cricket: play vs computer set-up -->
+  <div id="cricketSoloModal" class="overlay hidden">
+    <div class="modal">
+      <h3>🏏 Cricket vs computer</h3>
+      <label class="field inline">Match
+        <select id="ksoloSize"><option value="1" selected>You against 1 computer player</option><option value="2">You and a computer partner against 2</option></select>
+      </label>
+      <label class="field inline">Overs a side
+        <select id="ksoloOvers"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="5">5 overs</option></select>
+      </label>
+      <label class="field inline">Wickets
+        <select id="ksoloWickets"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select>
+      </label>
+      <label class="field inline">They play
+        <select id="ksoloLevel"><option value="easy" selected>Easy</option><option value="normal">Normal</option></select>
+      </label>
+      <p class="muted small-text">A coin toss decides who bats first. You bowl and bat in turn with your side.</p>
+      <button id="ksoloStart" class="primary big">Start match</button>
+      <button id="ksoloCancel" class="ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Cricket: the result and the scorecard -->
+  <div id="ckEnd" class="overlay hidden">
+    <div class="modal">
+      <h2 id="ckEndTitle"></h2>
+      <p id="ckEndSub" class="muted"></p>
+      <div id="ckEndCard" class="ck-card"></div>
+      <button id="ckEndAgain" class="primary big hidden">Play again</button>
+      <p id="ckEndWait" class="muted hidden">Waiting for the host to start a new match…</p>
+      <button id="ckEndClose" class="ghost">Close</button>
     </div>
   </div>
 
@@ -791,6 +868,7 @@
   <script src="carrom.js"></script>
   <script src="vyanjan.js"></script>
   <script src="geechu.js"></script>
+  <script src="cricket.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

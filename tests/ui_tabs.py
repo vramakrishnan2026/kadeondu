@@ -23,7 +23,7 @@ async def main():
         print('Ludo: title', await a.text_content('#homeTitle'), '| no brewing', not await a.is_visible('#brewing'), '| name step', await a.is_visible('#nameStep'), '| tagline:', await a.text_content('.home-card .tagline'),
               '| how:', await a.locator('.how li:visible').last.inner_text())
         await a.screenshot(path='tabs2_ludo.png')
-        for i,name in ((7,'Coming Up'),):  # the pretend not-ready tab is the last one (after the seven real tabs)
+        for i,name in ((await a.locator('.game-tab').count() - 1,'Coming Up'),):  # the pretend not-ready tab is the last one (after the real tabs)
             await a.click(f'.game-tab >> nth={i}'); await a.wait_for_timeout(900)
             print(f'{name}: brewing shown', await a.is_visible('#brewing'), '| cup', await a.is_visible('#brewing .cup'), '| text:', ' '.join((await a.inner_text('#brewing')).split()),
                   '| game hidden', not await a.is_visible('#nameStep') and not await a.is_visible('#menu'), '| title:', await a.text_content('#homeTitle'),

@@ -1,6 +1,6 @@
 # Kade Ondu
 
-Multiplayer games for friends, played in the browser and installable as a phone app: **Kade Ondu**, a last-card game, **Ludo**, **Carrom**, **Poker School**, which teaches Texas Hold'em with play chips, and **Vyanjan**, which teaches children the Hindi and Kannada consonants.
+Multiplayer games for friends, played in the browser and installable as a phone app: **Kade Ondu**, a last-card game, **Ludo**, **Carrom**, **Cricket** (in a 3D stadium), **Poker School**, which teaches Texas Hold'em with play chips, and **Vyanjan**, which teaches children the Hindi and Kannada consonants.
 **Live:** https://kadeondu.goarena.workers.dev
 
 Created by **Vinay Ramakrishnan**.
@@ -17,6 +17,7 @@ The game supports any number of players: an extra deck is added for every 10 pla
 | [docs/RUTHLESS.md](docs/RUTHLESS.md) | Ondu Ruthless: the tougher rules, the deck, how it is built |
 | [docs/CARROM.md](docs/CARROM.md) | Carrom: rules, physics, how a shot is replayed |
 | [docs/VYANJAN.md](docs/VYANJAN.md) | Vyanjan: Hindi and Kannada consonants, practice activities, class room |
+| [docs/CRICKET.md](docs/CRICKET.md) | Cricket: bowling and timing shots, the 3D stadium and cameras, settings, where the rules came from |
 | [docs/GEECHU.md](docs/GEECHU.md) | Geechu: draw and guess, words, how the drawing travels between phones |
 | [docs/POKER.md](docs/POKER.md) | Poker School: levels, lessons, drills, the table and the coach |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works: Cloudflare Worker, room servers, message protocol, files |
@@ -51,6 +52,8 @@ public/            the game page (served as static files)
   shared/vyanjan.js Vyanjan letters, words and class-room rules
   vyanjan.js       Vyanjan screens
   shared/geechu.js Geechu (draw and guess) words and rules
+  shared/cricket.js Cricket rules and computer players
+  cricket.js       Cricket screen; cricket3d.js the 3D stadium (three.js, in vendor/three.js)
   geechu.js        Geechu screen
   shared/poker.js  Texas Hold'em rules, hand reading and the coach
   poker.js         Poker School screens (home tab, lessons, drills, table)
@@ -69,6 +72,7 @@ docs/              documentation
 ## Credits
 
 - Game, artwork, table and rangoli pattern: original to this project. Card designs are deliberately original, not based on any commercial card game.
+- Cricket: **three.js** (© three.js authors, MIT licence; `public/vendor/three.LICENSE`). Timing windows, kinds of ball, swing/turn and the carry-to-runs scale adapted from **HardHit** by Parth Kaushal (MIT, https://github.com/p8kaushal/HardHit).
 - Card numbers: **Inter Black Italic** (© The Inter Project Authors, SIL Open Font License 1.1; see `public/fonts/LICENSE-Inter.txt`).
 - Wild +4 laugh sound: "evil laugh" by freesound_community, supplied by the project owner. The file name indicates Pixabay, whose licence allows use in games.
 - Wild +4 photo and the sticker reactions: photos of the owner's friends, supplied by the owner.
