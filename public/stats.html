@@ -45,6 +45,8 @@
   .chips.tight { gap: .25rem; } .chips.tight span { font-size: .8rem; padding: .15rem .5rem; white-space: nowrap; }
   .chips span.old { color: var(--muted); }
   .chips span { background: #2a2636; border-radius: 999px; padding: .2rem .6rem; font-size: .85rem; }
+  .demo { background: #3a2a1c; border: 1px solid #ff6b2c; border-radius: 10px; padding: .6rem .8rem; font-size: .88rem; margin: 0 0 .8rem; }
+  .demo a { color: #ffb08a; }
   details > summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: .5rem 0; }
 </style>
 </head>
@@ -57,6 +59,7 @@
     <p id="msg"></p>
   </div>
   <div id="stats" class="hidden">
+    <p id="demoNote" class="demo hidden">Demo: made-up players and joins, to try the page. No real data is shown. <a href="stats.html">Real stats</a></p>
     <div class="row">
       <select id="days"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
       <button id="refresh" class="plain">Refresh</button><button id="logout" class="plain">Log out</button>
@@ -321,6 +324,44 @@
       `The game and room code are recorded from 5 Dec 2026; older joins show "${OLD}".`;
     render();
     return true;
+  }
+  // Demo: /stats.html?demo fills the page with made-up joins (never calls the server, never shows real data)
+  function demoRows() {
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const names = ['Arun', 'Priya', 'Kiran', 'Meera', 'Vinay', 'Sahana', 'Rohit', 'Divya', 'Ankit', 'Leela', 'Tara', 'Nikhil'];
+    const cities = [['Bengaluru', 'Karnataka', 'IN'], ['Bengaluru', 'Karnataka', 'IN'], ['Mysuru', 'Karnataka', 'IN'], ['Chennai', 'Tamil Nadu', 'IN'], ['Pune', 'Maharashtra', 'IN']];
+    const games = ['ondu', 'ondu', 'ondu', 'ludo', 'ludo', 'carrom', 'cricket', 'geechu', 'ruthless', 'poker'];
+    const codes = ['ABCD', 'KX7Q', 'M2PL', 'ZZ99', 'R4TU', 'HB52'];
+    const out = [], now = Date.now();
+    for (let d = 85; d >= 0; d--) {
+      const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - d);
+      const weekend = [0, 5, 6].includes(day.getDay());
+      const rooms = d === 0 ? 2 : pick(weekend ? [1, 2, 3, 3] : [0, 1, 1, 2]);
+      for (let k = 0; k < rooms; k++) {
+        let t = day.getTime() + pick(weekend ? [13, 16, 20, 21, 21, 22, 22] : [19, 20, 21, 21, 22]) * 3600000 + Math.floor(rnd() * 3000000);
+        if (t > now) t = now - Math.floor(rnd() * 3 * 3600000) - 60000;
+        const pool = d > 6 ? names.slice(0, 9) : names; // the last two names are "new" this week
+        const host = pick(pool), game = pick(games), room = pick(codes);
+        const people = [host, ...pool.filter(n => n !== host).sort(() => rnd() - .5).slice(0, 1 + Math.floor(rnd() * 3))];
+        people.forEach((name, i) => {
+          const c = rnd() < .6 ? cities[0] : pick(cities);
+          const r = { at: t + i * 40000, name, city: c[0], region: c[1], country: c[2], kind: i ? 'join' : 'create' };
+          if (d < 20) Object.assign(r, { game, room }); // older demo joins look like the real log before games were recorded
+          out.push(r);
+        });
+      }
+    }
+    return out.filter(r => r.at <= now).sort((a, b) => b.at - a.at);
+  }
+  if (new URLSearchParams(location.search).has('demo')) {
+    rows = demoRows();
+    $('login').classList.add('hidden'); $('stats').classList.remove('hidden'); $('demoNote').classList.remove('hidden');
+    $('refresh').classList.add('hidden'); $('logout').classList.add('hidden');
+    $('days').onchange = render;
+    $('note').textContent = 'Demo data only. On the real page, city comes from the internet connection and is approximate, times are in this device\'s time zone, and entries are deleted after 90 days.';
+    render();
+    return;
   }
   $('go').onclick = () => { const k = $('key').value.trim(); if (k) load(k); };
   $('key').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };

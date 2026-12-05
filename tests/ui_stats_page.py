@@ -92,6 +92,21 @@ async def main():
         await sp.goto(BASE + 'stats.html'); await sp.fill('#key', KEY); await sp.click('#go'); await sp.wait_for_selector('#stats:not(.hidden)')
         wide = await sp.evaluate("() => document.documentElement.scrollWidth > innerWidth + 1")
         print('sideways scroll at 320 px:', wide); assert not wide
+        # demo link: no password, made-up data, never asks the server
+        calls = []
+        dm = await (await b.new_context(viewport={'width': 360, 'height': 780}, device_scale_factor=2)).new_page()
+        dm.on('pageerror', lambda e: errs.append(f'demo: {e}')); dm.on('request', lambda r: calls.append(r.url) if '/api/' in r.url else None)
+        await dm.goto(BASE + 'stats.html?demo'); await dm.wait_for_selector('#stats:not(.hidden)')
+        tiles = await dm.evaluate("() => [...document.querySelectorAll('.tile')].map(t => t.innerText.replace('\\n', ' '))")
+        print('demo:', await dm.is_visible('#demoNote'), '| login hidden', not await dm.is_visible('#login'), '| refresh/logout hidden', not await dm.is_visible('#refresh') and not await dm.is_visible('#logout'), '|', ' | '.join(tiles))
+        assert await dm.is_visible('#demoNote') and not await dm.is_visible('#login')
+        for days in ('1', '7', '90', '30'):
+            await dm.select_option('#days', days); await dm.wait_for_timeout(80)
+            assert await dm.locator('#recent tr').count() > 1 and await dm.locator('#whoPlays tr').count() > 1, f'demo {days} days empty'
+        print('demo new names (30 days):', await dm.text_content('#newNames'), '| by game rows', await dm.locator('#byGame tr').count())
+        wide = await dm.evaluate("() => document.documentElement.scrollWidth > innerWidth + 1"); assert not wide
+        print('demo api calls:', calls); assert not calls
+        await dm.screenshot(path='stats_demo.png')
         print('errors:', errs); assert not errs
         await b.close()
 if __name__ == "__main__": asyncio.run(main())

@@ -75,6 +75,8 @@ Every time someone **starts or joins a room**, the server notes the time, the na
 
 The owner sees them at **`/stats.html`** after typing the stats password, for today / 7 / 30 / 90 days: totals (joins, names, new names, rooms, games played, cities), a joins-per-day chart (per hour for Today), joins by game, busiest times (weekday × hour), regulars, who plays what (each name's joins per game), new names, rooms (code, game, who started it, how many people), joins by city and the recent joins list. All the totals are worked out in the browser. "New" means first seen within the 90 days kept; names are whatever people typed, so one person can show up under two names. The password is the `STATS_KEY` secret in Cloudflare (see [DEPLOYMENT.md](DEPLOYMENT.md)); until it is set, the page shows nothing to anyone. The home screen tells players: "When you join a room, the game notes your name and approximate city (from your internet connection) for the creator's stats."
 
+**Demo:** `/stats.html?demo` shows the same page filled with made-up players and joins, with no password. It never asks the server, so it shows no real data; use it to try the layout.
+
 City is approximate: mobile data often shows the carrier's hub city, and a VPN shows the VPN's location.
 
 ## Computer players
