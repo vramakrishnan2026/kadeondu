@@ -6,7 +6,7 @@ Read this file, then [`AGENTS.md`](../AGENTS.md) (the owner's rules and how he l
 
 ## 1. What this is
 
-One web app with seven games behind tabs on the home screen. Friends open a link, type a name, and join or start a room. It installs as a phone app (PWA).
+One web app with eight games behind tabs on the home screen. Friends open a link, type a name, and join or start a room. It installs as a phone app (PWA).
 
 | Tab | What it is | Rules / engine | Screen | Doc |
 |---|---|---|---|---|
@@ -15,10 +15,11 @@ One web app with seven games behind tabs on the home screen. Friends open a link
 | Ludo | 2 to 4 players, computer players | `shared/ludo.js` | `app.js` | `LUDO.md` |
 | Carrom | 2 or 4 players, physics, sounds | `shared/carrom.js` | `public/carrom.js` | `CARROM.md` |
 | Poker School | Texas Hold'em lessons, drills, practice table, AI coach's note. **Play chips only** | `shared/poker.js`, `poker-learn.js` | `public/poker.js` | `POKER.md` |
+| Cricket | 3D stadium (three.js), bowling and timing shots, 2 to 8 players in two sides, computer players | `shared/cricket.js` | `public/cricket.js`, `public/cricket3d.js` | `CRICKET.md` |
 | Geechu | Draw and guess, 2 to 8 players | `shared/geechu.js` | `public/geechu.js` | `GEECHU.md` |
 | Vyanjan | Hindi, Kannada and French for children, with a class room | `shared/vyanjan.js` | `public/vyanjan.js` | `VYANJAN.md`, `docs/syllabus/` |
 
-Plain JavaScript, HTML and CSS. No framework, no build step, no bundler. About 10,500 lines of JavaScript.
+Plain JavaScript, HTML and CSS. No framework, no build step, no bundler. The one library is three.js for Cricket, already bundled in `public/vendor/three.js` (rebuild only with `tools/build-three.sh`). About 10,500 lines of JavaScript.
 
 ## 2. Repo
 
@@ -86,7 +87,7 @@ Things only the owner can do: the Cloudflare dashboard, GoDaddy, GitHub app perm
    ```
    Needs Node 18+ and Python with `playwright` (`pip install playwright && playwright install chromium`). Real Cloudflare cannot run locally without `wrangler dev`; the stand-in is what the tests use.
 3. Look at a screenshot for anything visual. The game screen must fit a phone with no scrolling (the UI tests check five sizes).
-4. Bump `CACHE` in `public/sw.js` (now `kade-ondu-v37`) when shipped files change, and add new files to `SHELL`.
+4. Bump `CACHE` in `public/sw.js` (now `kade-ondu-v39`) when shipped files change, and add new files to `SHELL`.
 5. Update the game's doc and `docs/CHANGELOG.md` in the same commit.
 6. Commit, push to `main`, check the build, and tell the owner to **close and reopen the game** to get the new version.
 
@@ -107,6 +108,7 @@ Adding a game: copy how Geechu is wired (it is the most recent and smallest): an
 
 Everything was tested in desktop Chromium at phone sizes against the local stand-in. Be straight with the owner about this list:
 
+- **Cricket** (added 5 Dec 2026) has not been played on a real phone: smoothness, batting timing and the 3D download on mobile data need the owner's check. See `CRICKET.md`.
 - **Real phones:** Ludo, Carrom (aiming feel, sounds), Poker School, Ondu Ruthless, Geechu and most of Vyanjan have not been confirmed on a real Android or iPhone by the builder. Voice notes work on the owner's Android; sending from iPhone Safari was fixed but not re-confirmed.
 - **Geechu keyboard:** while typing a guess the screen should shrink to word, paper and guess box. Tested only with a pretend keyboard height.
 - **Geechu Kannada and Hindi word lists** were written by the builder and not checked by a reader of those languages. (Vyanjan's words, by contrast, come from the school textbooks listed in `VYANJAN.md`.)

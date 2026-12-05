@@ -20,6 +20,9 @@ window.GAME_CONFIG = {
     { id: 'ruthless', label: 'Ondu Ruthless', ready: true, tagline: 'The card game with the gloves off. Play if you can, stack the draw cards, and 25 cards puts you out.' },
     // Carrom: flick the striker, pocket the coins. (The id 'carrom' is what the room server knows it by.)
     { id: 'carrom', label: 'Carrom', ready: true, tagline: 'Flick the striker and clear your coins. 2 or 4 players, or play the computer.' },
+    // Cricket: bowl and bat in a 3D stadium. 2 to 8 players in two sides, or play the computer.
+    // (The id 'cricket' is what the room server knows it by: don't change it. Rules are in shared/cricket.js.)
+    { id: 'cricket', label: 'Cricket', ready: true, tagline: 'Bowl it where you want, time your shot, clear the rope. 1 v 1 or sides of up to 4, or play the computer.' },
     // Poker School: lessons, drills and practice tables for Texas Hold'em, by level. Play chips only.
     // (The id 'poker' is what the room server knows it by: don't change it. Lessons are in poker-learn.js.)
     { id: 'poker', label: 'Poker School', ready: true, tagline: "Learn Texas Hold'em at your own level. Lessons, drills and practice tables with play chips." },

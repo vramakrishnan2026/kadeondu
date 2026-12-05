@@ -6,10 +6,11 @@ import * as CR from '../public/shared/carrom.js';
 import * as VY from '../public/shared/vyanjan.js';
 import * as GC from '../public/shared/geechu.js';
 import * as RU from '../public/shared/ruthless.js';
+import * as CK from '../public/shared/cricket.js';
 
 // A room plays one game, chosen when it is created: Kade Ondu (the card game, the default) or Ludo.
 // Both rules engines offer the same functions, so the room server below works for either.
-const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : game === 'geechu' ? GC : G);
+const engineFor = game => (game === 'ludo' ? L : game === 'poker' ? PK : game === 'carrom' ? CR : game === 'ruthless' ? RU : game === 'vyanjan' ? VY : game === 'geechu' ? GC : game === 'cricket' ? CK : G);
 const E = room => engineFor(room?.game);
 
 const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000; // forget a room 24 h after its last activity

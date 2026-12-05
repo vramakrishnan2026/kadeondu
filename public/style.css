@@ -1184,3 +1184,62 @@ body.lefty #geechu.with-chat .gc-feed { padding-right: 0; padding-left: 46px; }
 
 /* Vyanjan: three languages */
 .vy-langs { grid-template-columns: repeat(3, 1fr); }
+
+/* ── Cricket: a 3D stadium (cricket3d.js) with a glass scoreboard and big result text over it ── */
+body[data-tab="cricket"] .tab-ondu, body:not([data-tab="cricket"]) .tab-cricket { display: none; }
+.ck-note { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; }
+.ck-note span { color: var(--muted); }
+#cricket { padding: .4rem; gap: .3rem; justify-content: flex-start; }
+body.in-game #cricket { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: .3rem .5rem calc(.25rem + env(safe-area-inset-bottom)); gap: .3rem; }
+.ck-stage { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 760px; border-radius: 16px; overflow: hidden; background: #0b0e1c;
+  box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+.ck-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ck-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; background: radial-gradient(circle at 50% 60%, #1c2a1f, #0b0e1c 70%); }
+/* scoreboard: a broadcast-style glass strip */
+.ck-score { position: absolute; left: .45rem; right: .45rem; top: .45rem; padding: .4rem .6rem .45rem; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,16,30,.78), rgba(14,16,30,.6)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.1); box-shadow: 0 6px 18px rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+.ck-line { display: flex; align-items: baseline; gap: .5rem; min-width: 0; }
+.ck-team { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: .86rem; letter-spacing: .02em; text-transform: uppercase; color: #ffd6bd; }
+#ckRuns { font-size: 1.5rem; line-height: 1; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 14px rgba(255,106,43,.45); }
+.ck-ov { font-size: .8rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.ck-need { font-size: .78rem; font-weight: 700; color: #ffd66b; min-height: 1em; margin-top: .1rem; }
+.ck-who { margin-top: .15rem; font-size: .76rem; color: #d7dbea; justify-content: space-between; }
+.ck-who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-over { display: flex; gap: .25rem; margin-top: .3rem; }
+.ck-ball { flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; font-style: normal; font-size: .72rem; font-weight: 800;
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.12); }
+.ck-ball.empty { background: transparent; border-style: dashed; border-color: rgba(255,255,255,.18); }
+.ck-ball.dot { color: var(--muted); }
+.ck-ball.four { background: #1f7ae0; border-color: #6db0ff; }
+.ck-ball.six { background: linear-gradient(135deg, #ff6a2b, #f2b705); border-color: #ffd66b; }
+.ck-ball.w { background: var(--red); border-color: #ff9a9d; }
+/* big result text */
+.ck-banner { position: absolute; left: 0; right: 0; top: 42%; display: flex; flex-direction: column; align-items: center; gap: .2rem; pointer-events: none;
+  opacity: 0; transform: translateY(10px) scale(.9); transition: opacity .25s ease, transform .35s cubic-bezier(.2,1.4,.4,1); }
+.ck-banner.on { opacity: 1; transform: none; }
+.ck-banner b { font-size: clamp(2.2rem, 12vw, 4rem); white-space: nowrap; font-weight: 900; font-style: italic; letter-spacing: .02em; line-height: 1; color: #fff;
+  text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 26px rgba(255,255,255,.35); }
+.ck-banner span { font-size: .85rem; font-weight: 700; color: #eef; background: rgba(10,12,24,.6); padding: .2rem .6rem; border-radius: 99px; }
+.ck-banner span:empty { display: none; }
+.ck-banner.six b { background: linear-gradient(180deg, #fff3c4, #ffb020 55%, #ff6a2b); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 10px rgba(255,120,30,.6)); }
+.ck-banner.four b { color: #e9f3ff; text-shadow: 0 0 22px rgba(60,140,255,.9), 0 4px 0 rgba(0,0,0,.35); }
+.ck-banner.out b { color: #ffd9da; text-shadow: 0 0 22px rgba(229,72,77,.95), 0 4px 0 rgba(0,0,0,.35); }
+.ck-banner.runs b, .ck-banner.dot b { font-size: clamp(1.6rem, 9vw, 2.6rem); }
+.ck-hint { position: absolute; left: .6rem; right: .6rem; bottom: .6rem; text-align: center; font-size: .82rem; font-weight: 700; color: #fff; pointer-events: none;
+  background: rgba(10,12,24,.66); padding: .45rem .6rem; border-radius: 10px; opacity: 0; transition: opacity .3s; }
+.ck-hint.on { opacity: 1; }
+/* bowling: the kinds of ball, then Bowl */
+.ck-actions .act-main { width: 100%; max-width: 760px; }
+.ck-bowl { width: 100%; display: flex; flex-direction: column; gap: .35rem; }
+.ck-types { display: flex; gap: .3rem; }
+.ck-type { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 .2rem; border-radius: 12px; background: #1d1b26; border: 2px solid #3b3748; color: #d7dbea; font-weight: 800; font-size: clamp(.68rem, 3.2vw, .85rem); white-space: nowrap; }
+.ck-type[aria-pressed="true"] { border-color: var(--accent); background: rgba(255,106,43,.16); color: #fff; }
+.ck-bowl-btn { width: 100%; min-height: 52px; font-size: 1.1rem; border-radius: 14px; }
+.ck-actions.with-chat .act-main { padding-right: 44px; }
+body.lefty .ck-actions.with-chat .act-main { padding-right: 0; padding-left: 44px; }
+#cricket.ck-batting .ck-stage { box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,106,43,.55); }
+/* the scorecard at the end */
+.ck-card { display: flex; flex-direction: column; gap: .15rem; max-height: 45vh; overflow: auto; text-align: left; margin: .4rem 0 .6rem; }
+.ck-card-h { display: flex; justify-content: space-between; gap: .5rem; margin-top: .4rem; padding: .3rem .5rem; border-radius: 8px; background: rgba(255,255,255,.06); }
+.ck-card-row { display: grid; grid-template-columns: 1fr auto auto; gap: .6rem; padding: .15rem .5rem; font-size: .88rem; }

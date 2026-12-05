@@ -78,8 +78,9 @@
     window.KOCarrom?.onTab(g.id);
     window.KOVyanjan?.onTab(g.id);
     window.KOGeechu?.onTab(g.id);
+    window.KOCricket?.onTab(g.id);
   }
-  const tabGame = () => (['ludo', 'poker', 'carrom', 'ruthless', 'vyanjan', 'geechu'].includes(currentGame) ? currentGame : ''); // what the room server calls the game on the open tab
+  const tabGame = () => (['ludo', 'poker', 'carrom', 'ruthless', 'vyanjan', 'geechu', 'cricket'].includes(currentGame) ? currentGame : ''); // what the room server calls the game on the open tab
   if (GAMES.length > 1) {
     const tabs = $('gameTabs');
     tabs.innerHTML = '';
@@ -128,11 +129,11 @@
     toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 7000);
   }
   function show(screen) {
-    for (const id of ['home', 'lobby', 'game', 'ludo', 'poker', 'school', 'carrom', 'vyanjan', 'vyroom', 'geechu']) $(id).classList.toggle('hidden', id !== screen);
+    for (const id of ['home', 'lobby', 'game', 'ludo', 'poker', 'school', 'carrom', 'vyanjan', 'vyroom', 'geechu', 'cricket']) $(id).classList.toggle('hidden', id !== screen);
     if (screen !== 'home' && GAMES.length && !GAMES.find(g => g.id === currentGame)?.ready) selectGame(GAMES[0].id); // joined a room from a "Brewing" tab (an invite): come back to a real game's home
-    document.body.classList.toggle('in-game', screen === 'game' || screen === 'ludo' || screen === 'poker' || screen === 'carrom' || screen === 'vyroom' || screen === 'geechu'); // game screens fit the phone, no scrolling
+    document.body.classList.toggle('in-game', screen === 'game' || screen === 'ludo' || screen === 'poker' || screen === 'carrom' || screen === 'vyroom' || screen === 'geechu' || screen === 'cricket'); // game screens fit the phone, no scrolling
     // the small-buttons row (reactions, mute, skip, scores, mic) is shared: it sits under whichever game is on screen
-    const side = document.querySelector('.act-side'), host = $(screen === 'ludo' ? 'ludoActions' : screen === 'poker' ? 'pokerActions' : screen === 'carrom' ? 'carromActions' : screen === 'vyroom' ? 'vyActions' : screen === 'geechu' ? 'gcActions' : 'gameActions');
+    const side = document.querySelector('.act-side'), host = $(screen === 'ludo' ? 'ludoActions' : screen === 'poker' ? 'pokerActions' : screen === 'carrom' ? 'carromActions' : screen === 'vyroom' ? 'vyActions' : screen === 'geechu' ? 'gcActions' : screen === 'cricket' ? 'ckActions' : 'gameActions');
     if (side.parentNode !== host) { host.append(side); host.after($('micEnable')); }
     placeChatTab();
     requestAnimationFrame(placeChatTab); // again once the new screen has been laid out
@@ -161,6 +162,7 @@
     $('pokerActions').classList.toggle('with-chat', on);
     $('carromActions').classList.toggle('with-chat', on);
     $('vyActions').classList.toggle('with-chat', on);
+    $('ckActions').classList.toggle('with-chat', on);
     $('geechu').classList.toggle('with-chat', on);
     tab.classList.toggle('hidden', !on || chatOpen);
     if (!on) { if (chatOpen) setChatOpen(false); return; }
@@ -176,6 +178,10 @@
       const host = $(!$('poker').classList.contains('hidden') ? 'pokerActions' : !$('carrom').classList.contains('hidden') ? 'carromActions' : 'vyActions');
       // (a Vyanjan student has no buttons in the top row, which is then hidden: use the whole row of buttons instead)
       const main = host.querySelector('.act-main'), r = (main.offsetParent ? main : host).getBoundingClientRect();
+      tab.style.top = `${Math.max(60, r.top + (r.height - tab.offsetHeight) / 2)}px`;
+    } else if (!$('cricket').classList.contains('hidden')) {
+      // beside the status line under the stadium (the controls row may be empty while batting)
+      const r = $('ckStatus').getBoundingClientRect();
       tab.style.top = `${Math.max(60, r.top + (r.height - tab.offsetHeight) / 2)}px`;
     } else if (!$('geechu').classList.contains('hidden')) {
       // beside the line of guesses under the paper (that line leaves room for it)
@@ -308,7 +314,7 @@
       case 'lmove': return e.cap ? `${e.p} sent ${e.cap[0].q} back home!` : e.home ? `${e.p} got a token home` : e.from === -1 ? `${e.p} brought a token out` : `${e.p} moved ${e.d}`;
       case 'done': return `${e.p} finished ${ordinal(e.x)}!`;
       case 'lend': return e.p ? `${e.p} wins the game` : 'Game over';
-      default: return window.KOPoker?.logText(e) || window.KOCarrom?.logText(e) || window.KOVyanjan?.logText(e) || window.KOGeechu?.logText(e) || '';
+      default: return window.KOPoker?.logText(e) || window.KOCarrom?.logText(e) || window.KOVyanjan?.logText(e) || window.KOGeechu?.logText(e) || window.KOCricket?.logText(e) || '';
     }
   }
 
@@ -402,6 +408,7 @@
     window.KOCarrom?.reset();
     window.KOVyanjan?.reset();
     window.KOGeechu?.reset();
+    window.KOCricket?.reset();
     setNet();
     myName = $('nameInput').value.trim();
     inviteRoom = '';
@@ -466,9 +473,9 @@
     const me = s.players.find(p => p.id === s.you);
     const isHost = s.hostId === s.you;
     const name = id => s.players.find(p => p.id === id)?.name ?? '?';
-    const ludo = s.game === 'ludo', poker = s.game === 'poker', carrom = s.game === 'carrom', ruthless = s.game === 'ruthless', vyanjan = s.game === 'vyanjan', geechu = s.game === 'geechu';
+    const ludo = s.game === 'ludo', poker = s.game === 'poker', carrom = s.game === 'carrom', ruthless = s.game === 'ruthless', vyanjan = s.game === 'vyanjan', geechu = s.game === 'geechu', cricket = s.game === 'cricket';
     // the home tab follows the game of the room you are in, so Leave brings you back to that game's home
-    const tab = ludo ? 'ludo' : poker ? 'poker' : carrom ? 'carrom' : ruthless ? 'ruthless' : vyanjan ? 'vyanjan' : geechu ? 'geechu' : GAMES[0]?.id;
+    const tab = ludo ? 'ludo' : poker ? 'poker' : carrom ? 'carrom' : ruthless ? 'ruthless' : vyanjan ? 'vyanjan' : geechu ? 'geechu' : cricket ? 'cricket' : GAMES[0]?.id;
     if (GAMES.length > 1 && tab && currentGame !== tab && GAMES.some(g => g.id === tab)) selectGame(tab);
 
     // log + toasts for new events
@@ -509,24 +516,26 @@
       }
       $('hostSettings').classList.toggle('hidden', !isHost);
       // which game this room plays decides which settings are shown
-      document.querySelectorAll('#lobby .only-ondu').forEach(x => x.classList.toggle('hidden', ludo || poker || carrom || vyanjan || geechu));
+      document.querySelectorAll('#lobby .only-ondu').forEach(x => x.classList.toggle('hidden', ludo || poker || carrom || vyanjan || geechu || cricket));
       document.querySelectorAll('#lobby .only-ludo').forEach(x => x.classList.toggle('hidden', !ludo));
       document.querySelectorAll('#lobby .only-poker').forEach(x => x.classList.toggle('hidden', !poker));
       document.querySelectorAll('#lobby .only-carrom').forEach(x => x.classList.toggle('hidden', !carrom));
       document.querySelectorAll('#lobby .only-vyanjan').forEach(x => x.classList.toggle('hidden', !vyanjan));
       document.querySelectorAll('#lobby .no-vyanjan').forEach(x => x.classList.toggle('hidden', vyanjan || geechu));
       document.querySelectorAll('#lobby .only-geechu').forEach(x => x.classList.toggle('hidden', !geechu));
+      document.querySelectorAll('#lobby .only-cricket').forEach(x => x.classList.toggle('hidden', !cricket));
       document.querySelectorAll('#lobby .only-ruthless').forEach(x => x.classList.toggle('hidden', !ruthless));
       if (ruthless) for (const id of ['stackingInput', 'wd4FxInput']) $(id).closest('label').classList.add('hidden'); // stacking is always on, and there is no +4 animation
-      $('lobbyGame').classList.toggle('hidden', !ludo && !poker && !carrom && !ruthless && !vyanjan && !geechu);
-      $('lobbyGame').textContent = ludo ? '· 🎲 Ludo' : poker ? '· ♠ Poker table' : carrom ? '· 🎯 Carrom' : ruthless ? '· 🔥 Ondu Ruthless' : vyanjan ? '· 🔤 Vyanjan class room' : geechu ? '· ✏️ Geechu' : '';
+      $('lobbyGame').classList.toggle('hidden', !ludo && !poker && !carrom && !ruthless && !vyanjan && !geechu && !cricket);
+      $('lobbyGame').textContent = ludo ? '· 🎲 Ludo' : poker ? '· ♠ Poker table' : carrom ? '· 🎯 Carrom' : ruthless ? '· 🔥 Ondu Ruthless' : vyanjan ? '· 🔤 Vyanjan class room' : geechu ? '· ✏️ Geechu' : cricket ? '· 🏏 Cricket' : '';
       const watching = s.spectators || [];
       $('lobbyWatchers').classList.toggle('hidden', !watching.length);
-      $('lobbyWatchers').textContent = watching.length ? `👀 Watching (${poker ? 'the table is full' : geechu ? 'all 8 places are taken' : 'all 4 seats are taken'}): ${watching.map(p => p.name + (p.id === s.you ? ' (you)' : '')).join(', ')}` : '';
+      $('lobbyWatchers').textContent = watching.length ? `👀 Watching (${poker ? 'the table is full' : geechu || cricket ? 'all 8 places are taken' : 'all 4 seats are taken'}): ${watching.map(p => p.name + (p.id === s.you ? ' (you)' : '')).join(', ')}` : '';
       if (poker) return window.KOPoker.lobby(s, isHost);
       if (carrom) return window.KOCarrom.lobby(s, isHost);
       if (vyanjan) return window.KOVyanjan.lobby(s, isHost);
       if (geechu) return window.KOGeechu.lobby(s, isHost);
+      if (cricket) return window.KOCricket.lobby(s, isHost);
       if (ludo) {
         for (const [id, key] of LUDO_RULES) $(id).checked = !!s.settings[key];
         $('privateInput').checked = !!s.settings.private;
@@ -574,6 +583,7 @@
     if (carrom) { $('endOverlay').classList.add('hidden'); return window.KOCarrom.render(s, fresh, firstState); }
     if (vyanjan) { $('endOverlay').classList.add('hidden'); return window.KOVyanjan.render(s, fresh, firstState); }
     if (geechu) { $('endOverlay').classList.add('hidden'); return window.KOGeechu.render(s, fresh, firstState); }
+    if (cricket) { $('endOverlay').classList.add('hidden'); return window.KOCricket.render(s, fresh, firstState); }
     $('nextRoundBtn').textContent = 'Next round'; // (the Ludo screen borrows this pop-up and renames the button)
     show('game');
     const myTurn = s.phase === 'playing' && s.turnId === s.you;
@@ -1397,6 +1407,7 @@
     if (S?.game === 'carrom') return window.KOCarrom.tick();
     if (S?.game === 'vyanjan') return window.KOVyanjan.tick();
     if (S?.game === 'geechu') return window.KOGeechu.tick();
+    if (S?.game === 'cricket') return window.KOCricket.tick();
     tickRoundClock();
     const st = $('status');
     st.querySelector('.secs')?.remove();
@@ -1861,8 +1872,8 @@
     if (inRoom() || solo) return; // already playing somewhere
     if (ONLY && (m.game || 'ondu') !== ONLY) return; // a one-game page: no invites to the other games
     currentInvite = m;
-    const ludoInvite = m.game === 'ludo' || m.game === 'poker' || m.game === 'carrom' || m.game === 'vyanjan' || m.game === 'geechu'; // (these let a late joiner watch)
-    $('inviteTitle').textContent = m.game === 'poker' ? `${m.from} invited you to a poker practice table` : m.game === 'carrom' ? `${m.from} invited you to play Carrom` : m.game === 'ruthless' ? `${m.from} invited you to play Ondu Ruthless` : m.game === 'vyanjan' ? `${m.from} invited you to a Vyanjan class room` : m.game === 'geechu' ? `${m.from} invited you to draw and guess in Geechu` : `${m.from} invited you to play ${ludoInvite ? (GAMES.find(g => g.id === 'ludo')?.label || 'Ludo') : CFG.name}`;
+    const ludoInvite = m.game === 'ludo' || m.game === 'poker' || m.game === 'carrom' || m.game === 'vyanjan' || m.game === 'geechu' || m.game === 'cricket'; // (these let a late joiner watch)
+    $('inviteTitle').textContent = m.game === 'poker' ? `${m.from} invited you to a poker practice table` : m.game === 'carrom' ? `${m.from} invited you to play Carrom` : m.game === 'ruthless' ? `${m.from} invited you to play Ondu Ruthless` : m.game === 'vyanjan' ? `${m.from} invited you to a Vyanjan class room` : m.game === 'geechu' ? `${m.from} invited you to draw and guess in Geechu` : m.game === 'cricket' ? `${m.from} invited you to a cricket match` : `${m.from} invited you to play ${ludoInvite ? (GAMES.find(g => g.id === 'ludo')?.label || 'Ludo') : CFG.name}`;
     $('inviteSub').textContent = m.phase === 'playing'
       ? (ludoInvite ? `${m.roomHost}'s room (${m.room}) is in the middle of a game. You can watch.` : `${m.roomHost}'s room (${m.room}) is mid-round. You'll watch, then get dealt in next round.`)
       : `${m.roomHost}'s room · ${m.room}`;
@@ -2069,7 +2080,7 @@
   $('skipTurnBtn').onclick = () => send({ t: 'skipturn' });
   $('leaveBtn').onclick = () => {
     if (solo) { if (confirm('Quit this game?')) goHome(); return; }
-    if (!confirm(S?.game === 'ludo' ? 'Leave this room? Your tokens come off the board.' : S?.game === 'poker' ? 'Leave this table? Your cards are folded.' : S?.game === 'carrom' ? 'Leave this room? The board ends for everyone.' : S?.game === 'vyanjan' ? 'Leave this class room? Your score in this quiz goes.' : S?.game === 'geechu' ? 'Leave this room? Your points in this game go.' : 'Leave this room? Your cards go back in the deck.')) return;
+    if (!confirm(S?.game === 'ludo' ? 'Leave this room? Your tokens come off the board.' : S?.game === 'poker' ? 'Leave this table? Your cards are folded.' : S?.game === 'carrom' ? 'Leave this room? The board ends for everyone.' : S?.game === 'vyanjan' ? 'Leave this class room? Your score in this quiz goes.' : S?.game === 'geechu' ? 'Leave this room? Your points in this game go.' : S?.game === 'cricket' ? 'Leave this match? Your side plays on without you.' : 'Leave this room? Your cards go back in the deck.')) return;
     leaving = true;
     if (ws?.readyState === 1) return send({ t: 'leave' });
     // Not connected right now (the phone was asleep, or the app has just been reopened). Going home quietly here
@@ -2156,6 +2167,7 @@
     if (needName()) return;
     if (currentGame === 'poker') return window.KOPoker.soloOpen();
     if (currentGame === 'carrom') return window.KOCarrom.soloOpen();
+    if (currentGame === 'cricket') return window.KOCricket.soloOpen();
     // the same set-up serves Ondu Ruthless, without the two options that do not apply there
     for (const id of ['soloStacking', 'soloWd4Fx']) $(id).closest('label')?.classList.toggle('solo-na', currentGame === 'ruthless');
     $(currentGame === 'ludo' ? 'ludoSoloModal' : 'soloModal').classList.remove('hidden');
@@ -2284,6 +2296,7 @@
   window.KOCarrom?.init(bridge);
   window.KOVyanjan?.init(bridge);
   window.KOGeechu?.init(bridge);
+  window.KOCricket?.init(bridge);
   if (currentGame === 'vyanjan') window.KOVyanjan?.onTab('vyanjan');
   if (currentGame === 'poker') window.KOPoker?.onTab('poker');
 
